@@ -40,12 +40,86 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run audit:data
+      - name: Ensure PyYAML for the refresh dry-run builder test (CI-only, pinned)
+        run: python3 -c 'import yaml' 2>/dev/null || python3 -m pip install --disable-pip-version-check --break-system-packages pyyaml==6.0.2
       - run: python3 -m unittest discover -s tests -p 'test_*.py'
       - name: Check that published manifest matches checked-in source artifacts
         run: python3 scripts/sync_data_manifest.py --check
       - name: Strict real-data validation for all 138 FBS role assignments
         run: python scripts/audit_all_fbs_roles.py --roster public/data/rosters-2026.json --weekly public/data/weekly-lineups-2026.json --players public/data/players-2026 --out /tmp/personnel-audit-2026.json --strict
       - run: npm run build
+
+  refresh-dry-run:
+    name: Weekly refresh dry run on today's upstream data (publishes nothing)
+    # Pull requests only: replays the real refresh workflow's steps (minus its
+    # commit step) so a data-coupled test failure shows up before merge. This
+    # lives in Verify, not in the refresh workflow, because a successful refresh
+    # run of any branch triggers the Pages deploy workflow.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install the dry-run builder's YAML parser (CI-only, pinned)
+        run: python -m pip install --disable-pip-version-check pyyaml==6.0.2
+      - name: Replay refresh-season-data.yml without its publishing step
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/gridiron-ingest
+          python scripts/refresh_dry_run.py --ingest-dir /tmp/gridiron-ingest --out /tmp/refresh-dry-run.sh
+          bash /tmp/refresh-dry-run.sh
+      - name: Before/after model metrics (committed snapshot vs today's data)
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY" | tee /tmp/refresh-metrics.md
+          import json, subprocess
+          def load(path, ref=None):
+              try:
+                  raw = subprocess.check_output(['git', 'show', f'{ref}:{path}']) if ref else open(path, 'rb').read()
+                  return json.loads(raw)
+              except Exception:
+                  return None
+          rows = [
+              ('research-2026 holdout n', 'public/data/research-2026.json', lambda o: o['holdout']['evaluatedGames']),
+              ('research-2026 holdout Brier', 'public/data/research-2026.json', lambda o: o['holdout']['calibratedElo']['brier']),
+              ('season-2026 last completed game', 'public/data/season-2026.json', lambda o: o['lastCompletedGame']),
+              ('model-compare 2026 games', 'public/data/model-compare-2026.json', lambda o: o['gamesBySeason']['2026']),
+              ('score-evaluation 2026 margin 80% coverage', 'public/data/score-evaluation-2026.json', lambda o: o['evaluations']['2026']['margin']['interval80Coverage']),
+              ('playable calibration enabled', 'public/data/playable-calibration-2026.json', lambda o: o['enabled']),
+              ('playable 2025 margin 80% coverage', 'public/data/playable-calibration-2026.json', lambda o: o['validation2025']['coverage80Margin']),
+              ('player-model 2026 n', 'public/data/player-model-evaluation-2026.json', lambda o: o['model']['n']),
+              ('player-model 2026 Brier', 'public/data/player-model-evaluation-2026.json', lambda o: o['model']['brier']),
+          ]
+          print('### Refresh dry run: committed vs today\'s upstream data\n')
+          print('| Metric | Committed (HEAD) | Fresh data (dry run) |')
+          print('|---|---|---|')
+          for label, path, get in rows:
+              vals = []
+              for ref in ('HEAD', None):
+                  o = load(path, ref)
+                  try:
+                      vals.append(str(get(o)))
+                  except Exception:
+                      vals.append('n/a')
+              print(f'| {label} | {vals[0]} | {vals[1]} |')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: refresh-dry-run-metrics
+          path: /tmp/refresh-metrics.md
+          if-no-files-found: ignore
+          retention-days: 14
 
   real-browser:
     name: Hosted-module Chromium & WebKit

@@ -147,3 +147,9 @@ a{color:inherit;text-underline-offset:4px}a:hover{color:var(--lime)}::selection{
 @media(max-width:400px){.snapshot-head{align-items:flex-start;flex-direction:column;gap:8px}.ledger-intro h3{font-size:34px}}
 
 .ledger-cross{display:flex;gap:8px 19px;flex-wrap:wrap;margin-top:19px;padding:12px 0 0;border-top:1px solid var(--rule);color:var(--sub);font:500 12px/1.45 var(--font)}.ledger-cross>b{color:var(--cream);font-weight:700;min-width:100%}.ledger-cross strong{color:var(--lime);font:600 11px var(--mono)}
+/* Stale-data guard (Phase 1). Driven by public/data/manifest.json via src/dataFreshness.js. */
+.topbar .topbar-meta .data-chip{border:1px solid currentColor;padding:2px 6px;letter-spacing:.06em;white-space:nowrap}
+.topbar .topbar-meta .data-chip-stale{color:#F5B53D;border-color:#F5B53D}
+.stale-data-banner{position:relative;z-index:5;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:10px 16px;background:#F5B53D;color:#0B0E14;font:500 14px/1.4 system-ui,sans-serif;border-bottom:2px solid #0B0E14}
+.stale-data-banner strong{font-weight:700;letter-spacing:.02em}
+@media (forced-colors:active){.stale-data-banner{border:2px solid CanvasText}}
