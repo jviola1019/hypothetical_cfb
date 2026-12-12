@@ -1,0 +1,107 @@
+# Redesign baseline (Phase 0)
+
+Recorded on 2026-12-12 against `main` @ `7ae82b3`, before any redesign change. Later
+redesign PRs compare against these numbers. Everything here was measured by running
+the repository; nothing is estimated unless marked.
+
+## 1. Gates on the baseline branch
+
+Run locally on the Phase 0 branch (baseline code plus the new golden test and harness only):
+
+| Command | Exit | Result |
+|---|---|---|
+| `npm run check` | 0 | OK |
+| `npm test` | 0 | 178 tests: 178 pass, 0 fail, 0 skipped, 0 todo (172 existing + 6 golden) |
+| `npm run audit:data` | 0 | OK |
+| `python3 -m unittest discover -s tests -p 'test_*.py'` | 0 | 46 OK |
+| `python3 scripts/sync_data_manifest.py --check` | 0 | OK |
+| `npm run build` | 0 | OK |
+
+CI jobs on `.github/workflows/ci.yml` must also be green on the PR head; see the PR.
+
+## 2. Model golden (`tests/model_golden.test.js`)
+
+- Fixture: `tests/fixtures/model-golden-7ae82b3.json`, written once by
+  `node scripts/generate_model_golden.mjs` on this baseline.
+- Covers 24 seeded matchups (all three venues, 2025 and 2026 seasons, pace and
+  strength-shift variants, one research-conditioned `pregameScoring` game). Each
+  records the final score, scoring mode and SHA-256 of the full `simulateGame`
+  output, plus a 120-game `simulateBatch` pA and hash. It also covers one seeded
+  tournament for every bracket format (2, 4, 8, 12, 16, 24 (CFP and FCS-style), 32,
+  48, 64, 68, 96, 128, 138), recording the champion, game count (N−1) and a hash of
+  every round.
+- Two contexts: **code-only** (no snapshots installed) and **pinned-7ae82b3** (the
+  frozen research and season snapshots in `tests/fixtures/`). Live `public/data` is
+  deliberately not an input. The weekly refresh therefore cannot break the golden test,
+  and only an engine or tournament code change can. This is stricter than "fails if
+  outputs differ while public/data is unchanged": outputs are compared no matter what
+  the live data does.
+- The fixture also records SHA-256 hashes of all 288 `public/data/**/*.json` files at
+  `7ae82b3`, for reference. The UI-PR data gate is the
+  `git diff --stat origin/main -- … public/data` check, which must stay empty.
+- **Verified sensitivity:** editing one golden score fails the code-only check, and
+  changing the engine's home-field constant from 55 to 56 Elo fails both
+  pinned-context checks. Both edits were reverted.
+- Do not regenerate the fixture to make the test pass. A golden diff is a model change.
+
+## 3. Screens
+
+Harness: `tests/redesign_baseline_browser.py`. It captures Game, Playoffs and Model &
+Validation at 320, 390, 430, 768, 1024, 1366 and 1920 px. In CI it runs in both
+Chromium and WebKit (job `redesign-baseline`, artifact `redesign-baseline`).
+
+Local run (Chromium 158 headless, this session; WebKit is not installed here):
+21 screenshots, **0 px page-level horizontal overflow on every tab at every width,
+0 uncaught page errors**.
+
+Observed while reviewing, and left unchanged: at 1024 px the bracket board clips the
+champion panel at its right edge inside the board's own scroll area. This is not
+page-level overflow.
+
+## 4. Phone performance (Chromium, local run)
+
+Profile: Pixel-class 412×915 @2.625×, mobile and touch, 4× CPU throttle (CDP), and
+DevTools-style Slow 4G (562.5 ms latency, 1.44 Mbps down, 675 kbps up). The site is
+served by the harness's own gzip (level 6) static server, as GitHub Pages compresses.
+Byte sizes are gzip level 6 as computed by Python. Three local runs are shown where
+they varied.
+
+| Metric | Baseline | Budget (brief §7.4) |
+|---|---|---|
+| LCP | 5.67 to 5.72 s | ≤ 2.5 s |
+| CLS after load | 0.0002 | ≤ 0.1 |
+| Interaction-to-paint proxy, tap on PLAYOFFS | 600 to 760 ms | ≤ 200 ms |
+| Long tasks during load | 4 to 6, max 632 to 708 ms, total about 1.9 s | none over 50 ms in transitions |
+| Long tasks during the tab transition | 1 to 2, max 160 to 246 ms | none over 50 ms |
+| First-load JS (25 main-thread modules) | 245.1 KB raw, **89.0 KB gzip** | ≤ +10% of baseline |
+| Worker (`worker.js`, loaded at start) | 2.8 KB raw, 1.1 KB gzip | |
+| First-load CSS, local (8 stacked files) | 241.9 KB raw, **61.7 KB gzip** | ≤ 45 KB after Phase 2 |
+| First-load CSS, Google Fonts (6 stylesheets via `@import`) | 89.2 KB raw, 5.0 KB gzip | 0 after Phase 2 |
+| Fonts (all remote, `fonts.gstatic.com`) | 6 woff2 at load plus 1 on the Playoffs tab, 187.6 KB | ≤ 120 KB, self-hosted |
+| Images at load | 7 files, 172.6 KB (largest: `retro-night-stadium.webp` 80.6 KB) | new art ≤ 150 KB |
+| Data JSON at load | 12 files, 304 KB gzip; `rosters-2026.json` 136 KB and `rosters-2025.json` 137 KB | |
+
+Notes:
+- The brief estimated about 81 KB of JS and 53 KB of CSS, gzipped. Measured here with
+  gzip level 6 on the actual first-load request set, it is 89.0 KB and 61.7 KB.
+  Later PRs use the same harness and method, so the comparison is like for like.
+- There are **6** remote Google Fonts stylesheets, not 4. They load through `@import`
+  inside the local CSS and pull in more families than the four named in the brief.
+  Phase 2 removes all of them.
+- About 273 KB gzip of the startup data is the 2025 and 2026 roster files. This is the
+  largest single network cost on Slow 4G. It is noted for the performance pass and is
+  not changed here (`public/data` stays byte-identical in UI phases).
+- The baseline is far over the brief's phone budgets on LCP, the tap response and long
+  tasks. Phases 2 to 7 should report against these numbers, not assume the budgets
+  already hold.
+- Desktop numbers, WebKit performance (no CDP) and real iPhone or Android hardware
+  are **not measured**.
+
+## 5. Reproduce
+
+```bash
+npm run build
+pip install playwright==1.57.0   # CI uses mcr.microsoft.com/playwright/python:v1.57.0-noble
+GRIDIRON_ENGINES=chromium,webkit python3 tests/redesign_baseline_browser.py
+# output: /tmp/redesign-baseline/{baseline.json,screens/*.png}
+```
