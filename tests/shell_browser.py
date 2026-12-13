@@ -60,15 +60,19 @@ def no_overflow(page, label):
     assert over <= 1, f'{label}: document overflows by {over}px'
 
 
-def fresh_load(page, url):
-    """A full load of url, never leaving a page while its boot requests are in flight:
-    WebKit reports requests aborted by navigation as page errors ("... due to access
-    control checks"), which would be noise from the test, not the app."""
-    if page.url != 'about:blank':
-        page.wait_for_load_state('networkidle', timeout=30000)
+def fresh_page(ctx, url, errors, previous=None):
+    """A full load of url in a new page. The previous page is closed, never navigated
+    away: WebKit reports requests that a navigation aborts ("... due to access control
+    checks") as page errors even when the app catches them, which would be noise from
+    the test, not the app. Each page reports errors only while it is under test."""
+    if previous is not None:
+        previous._gl_live['on'] = False
+        previous.close()
+    page = ctx.new_page()
+    page._gl_live = live = {'on': True}
+    page.on('pageerror', lambda e: errors.append(str(e)) if live['on'] else None)
     page.goto(url, wait_until='domcontentloaded', timeout=30000)
-    page.wait_for_load_state('networkidle', timeout=30000)
-    page.reload(wait_until='domcontentloaded')  # a fresh load, not a same-document hash change
+    return page
 
 
 def launch(pw, engine):
@@ -191,18 +195,17 @@ def shell_long_tasks(browser):
 
 def deep_links(browser, engine):
     ctx = browser.new_context(viewport={'width': 390, 'height': 844})
-    page = ctx.new_page()
+    page = None
     errors = []
-    page.on('pageerror', lambda e: errors.append(str(e)))
     for hsh, sel in (('#/menu', '.ng-menu-screen'), ('#/settings', '.ng-settings'), ('#/play', '.fixture-score-number'),
                      ('#/postseason', '[data-action="playoff-run"]'), ('#/film', '.audit-section'), ('#/season', '.ng-menu-screen'),
                      ('#/does-not-exist', '.ng-menu-screen'), ('#/', '.ng-title')):
-        fresh_load(page, BASE + hsh)
+        page = fresh_page(ctx, BASE + hsh, errors, page)
         on_screen(page, sel, hsh)
         if hsh in ('#/season', '#/does-not-exist'):
             assert state(page)['hash'] == '#/menu', f'{hsh} should settle on #/menu, got {state(page)}'
     # In-page anchors are not routes: the skip link keeps the current screen.
-    fresh_load(page, BASE + '#/play')
+    page = fresh_page(ctx, BASE + '#/play', errors, page)
     on_screen(page, '.fixture-score-number', 'play')
     page.locator('.skip-link').focus()
     page.keyboard.press('Enter')
@@ -223,8 +226,8 @@ def deep_links(browser, engine):
 def motion(browser, engine):
     # System reduced motion: html[data-motion=reduced], paged ticker, no running animations on the menu.
     ctx = browser.new_context(viewport={'width': 1024, 'height': 800}, reduced_motion='reduce')
-    page = ctx.new_page()
-    page.goto(BASE + '#/menu', wait_until='domcontentloaded')
+    errors = []
+    page = fresh_page(ctx, BASE + '#/menu', errors)
     on_screen(page, '.ng-menu-screen', 'menu reduced')
     assert state(page)['motion'] == 'reduced', state(page)
     assert page.locator('.ng-ticker.is-paged').count() == 1 and page.locator('.ng-ticker-track').count() == 0, f'reduced ticker should be paged: {state(page)}'
@@ -234,24 +237,23 @@ def motion(browser, engine):
     assert page.locator('.ng-ticker-page li b').first.text_content() != first, 'next page shows other records'
     running = page.evaluate("() => document.getAnimations().filter(a => a.playState === 'running' && a.effect?.getTiming().iterations === Infinity).length")
     assert running == 0, f'{running} infinite animations under reduced motion'
-    fresh_load(page, BASE + '#/')
+    page = fresh_page(ctx, BASE + '#/', errors, page)
     on_screen(page, '.ng-title', 'title reduced')
     running = page.evaluate("() => document.getAnimations().filter(a => a.playState === 'running' && a.effect?.getTiming().iterations === Infinity).length")
     assert running == 0, f'{running} looping title animations under reduced motion'
+    assert not errors, f'{engine} JS errors: {errors}'
     ctx.close()
 
     # Settings radio: Off, persisted across reload, wins over a full-motion system.
     ctx = browser.new_context(viewport={'width': 1024, 'height': 800}, reduced_motion='no-preference')
-    page = ctx.new_page()
-    page.goto(BASE + '#/settings', wait_until='domcontentloaded')
+    page = fresh_page(ctx, BASE + '#/settings', errors)
     on_screen(page, '.ng-settings .ng-motion', 'settings')
     assert state(page)['motion'] == 'full', f'expected full motion, got {state(page)}'
     page.locator('input[data-field="motion"][value="off"]').check()
     poll(page, "() => document.documentElement.dataset.motion === 'off'", what='motion off')
     assert page.locator('input[data-field="motion"][value="off"]').is_checked(), 'Off radio not checked'
     assert 'Off' in page.locator('.ng-settings-now').text_content(), page.locator('.ng-settings-now').text_content()
-    page.wait_for_load_state('networkidle', timeout=30000)
-    page.reload(wait_until='domcontentloaded')
+    page = fresh_page(ctx, BASE + '#/settings', errors, page)  # a fresh load; localStorage persists in the context
     on_screen(page, '.ng-settings .ng-motion', 'settings after reload')
     assert state(page)['motion'] == 'off' and page.locator('input[value="off"]').is_checked(), 'Off persists across reload'
     page.keyboard.press('Escape')
@@ -266,6 +268,7 @@ def motion(browser, engine):
     poll(page, "() => document.documentElement.dataset.motion === 'full'", what='motion full')
     page.keyboard.press('Escape')
     on_screen(page, '.ng-menu-screen .ng-ticker-track', 'ticker crawl')
+    assert not errors, f'{engine} JS errors: {errors}'
     ctx.close()
 
 
@@ -328,15 +331,13 @@ def ceremony_guard(browser, engine):
 
 
 def layouts(browser, engine):
-    ctx = browser.new_context(viewport={'width': 320, 'height': 800})
-    page = ctx.new_page()
     errors = []
-    page.on('pageerror', lambda e: errors.append(str(e)))
     rows = []
     for width in WIDTHS:
-        page.set_viewport_size({'width': width, 'height': 800 if width < 1000 else 900})
+        ctx = browser.new_context(viewport={'width': width, 'height': 800 if width < 1000 else 900})
+        page = None
         for hsh, sel in (('#/', '.ng-title .ng-start'), ('#/menu', '.ng-menu-screen .ng-slab'), ('#/settings', '.ng-settings .ng-motion')):
-            fresh_load(page, BASE + hsh)
+            page = fresh_page(ctx, BASE + hsh, errors, page)
             on_screen(page, sel, f'{hsh} {width}')
             page.wait_for_timeout(250)
             no_overflow(page, f'{engine} {width} {hsh}')
@@ -348,8 +349,9 @@ def layouts(browser, engine):
             name = {'#/': 'title', '#/menu': 'menu', '#/settings': 'settings'}[hsh]
             page.screenshot(path=str(OUT / f'{engine}-{width}-{name}.png'), full_page=width < 600, animations='disabled')
             rows.append(f'{width}:{name}')
+        page._gl_live['on'] = False
+        ctx.close()
     assert not errors, f'{engine} JS errors: {errors}'
-    ctx.close()
     if engine == 'chromium':  # forced-colors emulation is Chromium-only in Playwright
         ctx = browser.new_context(viewport={'width': 390, 'height': 844}, forced_colors='active')
         page = ctx.new_page()
