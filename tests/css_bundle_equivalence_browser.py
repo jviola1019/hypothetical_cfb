@@ -178,6 +178,7 @@ def main():
     full_css = Path(args.full).read_text(encoding='utf-8')
     removed = json.loads(Path(args.report).read_text(encoding='utf-8'))['removed']
     winners = sorted({w['winner'] for r in removed for w in r['winners']})
+    pairs = [[r['removed'], w['winner']] for r in removed for w in r['winners']]
     engines = [e for e in os.environ.get('GRIDIRON_ENGINES', 'chromium,webkit').split(',') if e]
     httpd, url = serve()
     failures, summary = [], []
@@ -194,12 +195,19 @@ def main():
                     # 1. Every winning declaration is accepted by this engine.
                     probe = browser.new_page()
                     probe.goto(url + 'index.html', wait_until='domcontentloaded')
-                    rejected = probe.evaluate("""(ws) => ws.filter(t => { const k = t.indexOf(':'); const p = t.slice(0, k).trim();
-                        const v = t.slice(k + 1).replace(/!\\s*important\\s*$/i, '').trim(); return !CSS.supports(p, v); })""", winners)
+                    # Unsafe only if this engine accepts the removed declaration but rejects its winner:
+                    # then the removed one would have applied. If it rejects both, neither ever applied.
+                    rejected = probe.evaluate("""(pairs) => { const ok = t => { const k = t.indexOf(':'); const p = t.slice(0, k).trim();
+                        const v = t.slice(k + 1).replace(/!\\s*important\\s*$/i, '').trim(); return CSS.supports(p, v); };
+                        const unsafe = [], both = [];
+                        for (const [rem, win] of pairs) { if (ok(win)) continue; (ok(rem) ? unsafe : both).push(rem + '  ->  ' + win); }
+                        return {unsafe, both}; }""", pairs)
                     probe.close()
-                    for t in rejected:
-                        failures.append(f'{engine_name}: winning declaration not supported, so the removed one could have applied: {t}')
-                    summary.append(f'{engine_name}: {len(winners)} distinct winning declarations checked with CSS.supports, {len(rejected)} rejected')
+                    for t in rejected['unsafe']:
+                        failures.append(f'{engine_name}: winner rejected but removed declaration accepted, so removal changes rendering: {t}')
+                    for t in rejected['both']:
+                        print(f'{engine_name}: note, engine rejects both removed and winner (no effect): {t}')
+                    summary.append(f'{engine_name}: {len(pairs)} removed/winner pairs checked with CSS.supports: {len(rejected["unsafe"])} unsafe, {len(rejected["both"])} rejected on both sides')
                     for width in WIDTHS:
                         pages, offsite = [], []
                         for variant in ('full', 'bundle'):
@@ -239,7 +247,7 @@ def main():
     if failures:
         print('FAILURES:\n' + '\n'.join(failures[:60]))
         raise SystemExit(1)
-    print(f'PASS: pruned bundle is computed-style identical to the full cascade; {len(removed)} removed declarations all have supported winners')
+    print(f'PASS: pruned bundle is computed-style identical to the full cascade; no removal of the {len(removed)} declarations can change rendering in this engine')
 
 
 if __name__ == '__main__':
