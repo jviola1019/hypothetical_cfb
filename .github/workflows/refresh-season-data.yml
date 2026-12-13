@@ -165,6 +165,15 @@ jobs:
             --curated research/weekly-lineups/2026-11-21.json \
             --date "$(date -u +%F)" \
             --out public/data/weekly-lineups-2026.json
+          # The personnel audit is derived from the weekly file and must carry the
+          # same generatedOn date (audit_published_data.mjs asserts it). Without
+          # this step every refresh on a later day than the last weekly-lineups
+          # run failed the published-data audit (found by the CI dry run, 2026-12-13).
+          python scripts/audit_all_fbs_roles.py \
+            --roster public/data/rosters-2026.json \
+            --weekly public/data/weekly-lineups-2026.json \
+            --players public/data/players-2026 \
+            --out public/data/personnel-audit-2026.json --strict
       - name: Synchronize release provenance after refreshing source snapshots
         run: python3 scripts/sync_data_manifest.py
       - name: Unit and ingestion tests
