@@ -86,6 +86,12 @@ def launch(pw, engine):
     return getattr(pw, engine).launch(**kw)
 
 
+def wait_shell(page, selector):
+    page.locator(selector).first.wait_for(timeout=45000)
+    page.wait_for_function("document.fonts ? document.fonts.status==='loaded' : true", timeout=20000)
+    page.wait_for_timeout(400)
+
+
 def wait_ready(page):
     page.locator('.fixture-score-number').first.wait_for(timeout=45000)
     page.wait_for_function("document.fonts ? document.fonts.status==='loaded' : true", timeout=20000)
@@ -101,10 +107,21 @@ def screens(pw, engine, url):
             page = ctx.new_page()
             errors = []
             page.on('pageerror', lambda e: errors.append(str(e)))
+            row = {'engine': engine, 'width': width, 'shots': [], 'pageOverflowPx': {}}
+            # Phase 3 shell: title (#/) and main menu (#/menu), captured before the content tabs.
             resp = page.goto(url, wait_until='domcontentloaded', timeout=45000)
             assert resp and resp.ok, f'{engine} {width}: page did not load'
+            wait_shell(page, '.ng-title .ng-start')
+            for name, ready_sel in (('title', None), ('menu', '.ng-menu-screen .ng-slab')):
+                if ready_sel:
+                    page.keyboard.press('Enter')
+                    wait_shell(page, ready_sel)
+                row['pageOverflowPx'][name] = page.evaluate('document.documentElement.scrollWidth-document.documentElement.clientWidth')
+                shot = OUT / 'screens' / f'{engine}-{width}-{name}.png'
+                page.screenshot(path=str(shot), full_page=width < 600, animations='disabled')
+                row['shots'].append(shot.name)
+            resp = page.goto(url + '#/play', wait_until='domcontentloaded', timeout=45000)
             wait_ready(page)
-            row = {'engine': engine, 'width': width, 'shots': [], 'pageOverflowPx': {}}
             for name, action in TABS:
                 if name != 'game':
                     page.locator(f'[data-action="{action}"]').first.click()
@@ -159,7 +176,8 @@ def performance(pw, url):
             resources[r.url] = {'type': kind, 'raw': len(body), 'gzip': len(gzip.compress(body, 6)), 'startEpochMs': start}
         page.on('response', on_response)
         t0 = time.time()
-        page.goto(url, wait_until='load', timeout=120000)
+        # Game screen entered directly, as in the Phase 0 baseline (comparable LCP and bytes).
+        page.goto(url + '#/play', wait_until='load', timeout=120000)
         wait_ready(page)
         page.wait_for_timeout(3000)
         load_wall = time.time() - t0
@@ -195,9 +213,36 @@ def performance(pw, url):
             'remoteFontHosts': fonts_remote,
             'wallClockToReadySec': round(load_wall, 1),
             'resources': resources,
+            'title': title_screen(browser, url),
         }
     finally:
         browser.close()
+
+
+def title_screen(browser, url):
+    """Phase 3 entry point (#/): LCP and long tasks on the same throttled phone profile."""
+    ctx = browser.new_context(**PHONE)
+    ctx.add_init_script(OBSERVERS)
+    page = ctx.new_page()
+    cdp = ctx.new_cdp_session(page)
+    cdp.send('Network.enable')
+    cdp.send('Network.emulateNetworkConditions', SLOW_4G)
+    cdp.send('Emulation.setCPUThrottlingRate', {'rate': CPU_THROTTLE})
+    try:
+        page.goto(url, wait_until='load', timeout=120000)
+        wait_shell(page, '.ng-title .ng-start')
+        page.wait_for_timeout(3000)
+        first = page.evaluate('({lcp:__perf.lcp,cls:__perf.cls,longtasks:__perf.longtasks.slice()})')
+        before = page.evaluate('performance.now()')
+        page.keyboard.press('Enter')
+        page.locator('.ng-menu-screen .ng-slab').first.wait_for(timeout=45000)
+        page.wait_for_timeout(1500)
+        after = page.evaluate('__perf.longtasks.filter(t=>t.start>=%f)' % before)
+        return {'lcpMs': round(first['lcp'], 1), 'clsAfterLoad': round(first['cls'], 4),
+                'longTasksDuringLoad': {'count': len(first['longtasks']), 'maxMs': round(max([t['duration'] for t in first['longtasks']] or [0]), 1)},
+                'titleToMenuLongTasks': {'count': len(after), 'maxMs': round(max([t['duration'] for t in after] or [0]), 1)}}
+    finally:
+        ctx.close()
 
 
 def main():
@@ -217,6 +262,7 @@ def main():
     if p:
         print('PERF', json.dumps({k: p[k] for k in ('lcpMs', 'clsAfterLoad', 'longTasksDuringLoad', 'firstLoadBytes', 'remoteFontHosts')}), flush=True)
         print('PERF menuTap', json.dumps({k: v for k, v in p['menuTap'].items() if k != 'eventsObserved'}), flush=True)
+        print('PERF title', json.dumps(p['title']), flush=True)
     print(f'Baseline written to {OUT}/baseline.json', flush=True)
 
 

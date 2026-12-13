@@ -7,6 +7,7 @@ import {FORMATS,FORMAT_MAP,createTournament,simulateRound,simulateTournament,mon
 import {observed,loadPublicData,sourceStatus,rosterForTeam,rosterSourceForTeam,namedPlayer} from './observed.js';
 import {lineupRole,weeklySummary,currentLineup} from './weeklyLineup.js';
 import {loadManifestFreshness} from './dataFreshness.js';
+import {ROUTES,parseRoute,hashFor,isContentScreen,MENU_ITEMS,moveCursor,MOTION_PREFS,MOTION_STORAGE_KEY,normalizeMotionPref,effectiveMotion,tickerItems,tickerPage,cutoffLabel,tipFor,loadProgress} from './shell.js';
 import {evaluatedMatchup,loadResearchSnapshot,researchStatus,researchSnapshot} from './research.js';
 import {loadPlayableCalibration,playableCalibrationSnapshot} from './playableCalibration.js';
 import {getPlayerEvidence,loadPlayerEvidence,observedPropRows} from './playerEvidence.js';
@@ -27,7 +28,7 @@ import {COMMITTEE_2026,CFP_SCHEDULE_2026,committeeRank,provisionalEliteGap} from
 const root=document.querySelector('#app');
 const firstGameSeed=freshSimulationSeed();
 const firstBracketSeed=freshSimulationSeed(firstGameSeed);
-const state={freshness:null,tournamentRuns:0,tab:'game',consolePane:'box',config:{...DEFAULT_CONFIG,seed:firstGameSeed},game:null,forecast:null,runNumber:1,running:false,progress:0,
+const state={screen:'title',menuIndex:0,motionPref:'system',motion:'full',tickerPaused:false,tickerPage:0,attractPaused:false,loadSettled:0,loadTotal:7,tipIndex:0,freshness:null,tournamentRuns:0,tab:'game',consolePane:'box',config:{...DEFAULT_CONFIG,seed:firstGameSeed},game:null,forecast:null,runNumber:1,running:false,progress:0,
   worker:null,task:0,error:'',loading:true,datasets:[],selectedProp:null,format:'fbs12',
   tournament:createTournament('fbs12',undefined,firstBracketSeed),tournamentMC:null,lastTitleStudySeed:null,selectedMatch:null,playoffBusy:false,mcBusy:false,
   sourcesReady:false,bracketViewRound:0,bracketViewPage:0,bracketQuadrant:'all',seedFrom:0,seedTo:1,finale:null,finaleTimer:null,bracketMode:'atlas',showcase:null,showcaseToken:0,showcaseTimers:[],showcaseTicker:null,report:null};
@@ -46,7 +47,7 @@ const locationName=c=>c.venue==='a'?`${name(c.a)} home`:c.venue==='b'?`${name(c.
 const subtitle=(n,title,note)=>`<div class="chapter-head"><div class="chapter-kicker"><span>${n}</span><span class="chapter-rule"></span></div><div class="chapter-heading"><h2>${title}</h2>${note?`<p>${note}</p>`:''}</div></div>`;
 const safeLink=(url,label)=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} <span aria-hidden="true">↗</span></a>`;
 
-function header(){return `<a class="skip-link" href="#main">Skip to main content</a><header class="topbar"><div class="topbar-inner"><a href="#main" class="brand" aria-label="GRIDIRON LAB — independent college football simulator"><span class="brand-mark" aria-hidden="true"><b>GL</b></span><span class="brand-copy"><strong>GRIDIRON<span class="brand-slash">/</span>LAB <em class="era-logo-year">26</em></strong><small>COLLEGE FOOTBALL SIMULATOR · ORIGINAL FAN PROJECT</small></span></a><nav class="navigation" aria-label="Primary">${Object.entries(tabNames).map(([id,text])=>`<button type="button" class="nav-item ${state.tab===id?'active':''}" data-action="tab-${id}" aria-current="${state.tab===id?'page':'false'}">${esc(text)}</button>`).join('')}</nav><div class="topbar-meta"><span class="season-marker">2026</span><span>FBS / 138 TEAMS</span>${freshnessChip()}</div></div></header>${staleBanner()}`;}
+function header(){return `<a class="skip-link" href="#main">Skip to main content</a><header class="topbar"><div class="topbar-inner"><a href="#/menu" class="brand" aria-label="GRIDIRON LAB: main menu"><span class="brand-mark" aria-hidden="true"><b>GL</b></span><span class="brand-copy"><strong>GRIDIRON<span class="brand-slash">/</span>LAB <em class="era-logo-year">26</em></strong><small>COLLEGE FOOTBALL SIMULATOR · ORIGINAL FAN PROJECT</small></span></a><nav class="navigation" aria-label="Primary">${Object.entries(tabNames).map(([id,text])=>`<button type="button" class="nav-item ${state.tab===id?'active':''}" data-action="tab-${id}" aria-current="${state.tab===id?'page':'false'}">${esc(text)}</button>`).join('')}</nav><div class="topbar-meta"><a class="menu-return" href="#/menu">Main menu</a><span class="season-marker">2026</span><span>FBS / 138 TEAMS</span>${freshnessChip()}</div></div></header>${staleBanner()}`;}
 // Stale-data hook: driven only by public/data/manifest.json (see src/dataFreshness.js).
 function freshnessChip(){const f=state.freshness;if(!f?.cutoffLabel)return '';return `<span class="data-chip${f.stale?' data-chip-stale':''}" title="Published scores through ${esc(f.cutoff)}">DATA THRU ${esc(f.cutoffLabel.toUpperCase())}</span>`;}
 function staleBanner(){const f=state.freshness;if(!f?.stale)return '';const what=f.cutoffLabel?`Data through ${esc(f.cutoffLabel)}.`:'Data cutoff unknown.';return `<div class="stale-data-banner" role="status"><strong>${what} Refresh pending.</strong><span class="stale-data-detail"> Ratings and records may be out of date.</span></div>`;}
@@ -437,6 +438,66 @@ function consoleResearchShell(){
 
 function researchPage(){const status=researchStatus();return `${consoleResearchShell()}<div class="era-reports"><div class="era-report-heading"><span>RESEARCH FILES</span><strong>FULL METHODS & SOURCE EVIDENCE</strong></div>${topper('MODEL & VALIDATION','THE MODEL.<br><em>EXPLAINED.</em>','A separate research desk. This is where every number is challenged before it earns a place in the game.')}${callout('<strong>Read this first:</strong> Historical win predictions have empirical evaluation. The drive-by-drive engine and named-player game props remain synthetic. Monte Carlo error is not model accuracy.','important')}${subtitle('01','Evidence before precision','Real observations, fitted research and simulated outcomes are different layers.')}${actualData()}${seedingAudit()}<section id="research-calibration" class="audit-section">${subtitle('02','Which model held up?','Chronological baselines trained on older seasons; no postgame features in pregame research.')}${calibrationGraphic()}<div class="two-viz"><article class="viz-sheet"><div class="viz-head"><span>RELIABILITY STUDY</span><h3>Predicted versus observed</h3><p>Dashed diagonal = ideal calibration. Vertical lines = uncertainty.</p></div>${reliabilityPlot()}</article><article class="viz-sheet audit-explainer"><h3>How to read this chart</h3><p>If games assigned a 60% chance actually win only 45% of the time, the model is too confident in that group.</p><p><b>Brier score</b> penalizes inaccurate probability forecasts. Lower is better; 0.25 represents always predicting 50/50 in two-outcome games.</p><p><b>2026 is not pristine holdout data.</b> Earlier iterations already examined it.</p></article></div></section><section id="research-uncertainty" class="audit-section">${subtitle('03','How wide is the uncertainty?','Historical score-distribution validation, not drive or player calibration.')}${scoreEvaluation()}${replayEvaluation()}</section><section id="research-player" class="audit-section">${subtitle('04','What do player stats prove?','A recorded stat-event probability cannot be sold as a full-game player prop.')}${playerEvaluation()}</section><section id="research-methods" class="audit-section">${subtitle('05','Methods, sources & caveats','The project remains inspectable and reproducible.')}${dataSources()}</section><div class="research-stamp">MODEL VERSION ${esc(status.version||'unavailable')} · LAST RECORDED GAME ${esc(String(status.lastScoredGame||'not installed').slice(0,10))} · ${esc(ENGINE_VERSION)}</div></div>`;}
 function footer(){return `<footer class="footer"><div><b>GRIDIRON<span>/</span>LAB <small>26</small></b><p>An independent college-football simulation studio. Fictional games and illustrative player lines; not official NCAA data, odds or endorsements.</p></div><div class="footer-links">${safeLink('https://github.com/jviola1019/hypothetical_cfb','SOURCE & METHODOLOGY')}<span>2026 / SATURDAY NIGHT EDITION</span></div></footer>`;}
+/* ---------- Night Game 26 shell (Phase 3): title, main menu, settings ---------- */
+const MOTION_LABELS={system:'Match my device',full:'Full',reduced:'Reduced',off:'Off'};
+const MOTION_NOTES={system:'Follows your operating system’s reduced-motion setting.',full:'Screen sweeps, the scrolling ticker and ceremony effects.',reduced:'Short cross-fades only. The ticker becomes a paged list.',off:'No decorative motion at all. Results still appear on the same schedule.'};
+function seasonCutoff(){return cutoffLabel(sourceStatus.seasons[2026]?.asOf||state.freshness?.cutoff);}
+function wordmark(level='h1'){return `<${level} class="ng-wordmark"><span class="ng-wordmark-top">Gridiron</span><span class="ng-wordmark-bottom">Lab <b>26</b></span></${level}>`;}
+function titleScreen(){
+ const pct=loadProgress(state.loadSettled,state.loadTotal),tip=tipFor(state.tipIndex);
+ return `<main id="main" class="ng-screen ng-title" tabindex="-1" data-attract="${state.attractPaused?'paused':'running'}">
+ <div class="ng-backdrop" aria-hidden="true"><span class="ng-lights"></span><span class="ng-scan"></span></div>
+ <div class="ng-title-body">${wordmark('h1')}
+  <p class="ng-title-sub">An independent college football simulator. Not affiliated with the NCAA, any conference or any school.</p>
+  <button type="button" class="ng-start" data-action="start"><span class="ng-start-pulse">Press Enter or tap to kick off</span></button>
+ </div>
+ <div class="ng-title-foot">
+  <div class="ng-load"><div class="ng-load-bar" role="progressbar" aria-label="Loading 2026 data" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="transform:scaleX(${pct/100})"></span></div>
+   <p class="ng-load-text" aria-live="polite">${loadText(pct)}</p></div>
+  <p class="ng-tip"><b>Tip</b> ${esc(tip.text)}</p>
+  <button type="button" class="ng-ghost" data-action="attract-toggle" aria-pressed="${state.attractPaused}">${state.attractPaused?'Play background':'Pause background'}</button>
+ </div></main>`;
+}
+function menuStage(){
+ const c=state.config,g=state.game;
+ const side=(id,label)=>`<div class="ng-stage-team" style="${kitStyle(id)}"><span class="ng-stage-stripe" aria-hidden="true"></span><small>${label}</small><strong>${esc(name(id))}</strong></div>`;
+ return `<section class="ng-stage" aria-labelledby="ng-stage-title"><h2 id="ng-stage-title" class="ng-panel-title">Next kickoff</h2>
+  <div class="ng-stage-match">${side(c.a,'Team A')}<span class="ng-stage-vs" aria-hidden="true">vs</span>${side(c.b,'Team B')}</div>
+  <p class="ng-stage-meta">${esc(locationName(c))}${g?` · Last generated game ${esc(short(c.a))} ${g.final[0]}–${g.final[1]} ${esc(short(c.b))}, seed ${esc(c.seed)}`:''}</p>
+  <p class="ng-stage-note">Generated games are synthetic. Change the teams on the Play now screen.</p></section>`;
+}
+function menuSlabs(){
+ return `<nav class="ng-menu" aria-label="Main menu"><ul>${MENU_ITEMS.map((m,i)=>{
+  const current=i===state.menuIndex,common=`class="ng-slab${m.locked?' is-locked':''}" data-slab-index="${i}" tabindex="${current?0:-1}"`;
+  const inner=`<span class="ng-cursor" aria-hidden="true"></span><span class="ng-slab-label">${esc(m.label)}</span><small class="ng-slab-detail" id="ng-slab-${i}">${esc(m.detail)}</small>`;
+  return `<li>${m.locked?`<button type="button" ${common} aria-disabled="true" aria-describedby="ng-slab-${i}">${inner}</button>`:`<a href="${esc(hashFor(m.id))}" ${common} aria-describedby="ng-slab-${i}">${inner}</a>`}</li>`;}).join('')}</ul></nav>`;
+}
+function ticker(){
+ const records=fbs.map(t=>{const o=observed(t.id,2026);return o?{id:t.id,name:t.name,wins:o.wins,losses:o.losses,pointsFor:o.pointsFor,pointsAgainst:o.pointsAgainst}:null;}).filter(Boolean);
+ const items=tickerItems(records),cut=seasonCutoff();
+ if(!items.length)return `<section class="ng-ticker ng-ticker-empty" aria-label="2026 season records"><p>2026 records appear once the season snapshot loads.</p></section>`;
+ const label=`2026 records${cut?` through ${cut}`:''}`;
+ const item=(i,hidden=false)=>`<li${hidden?' aria-hidden="true"':''}><b>${esc(i.name)}</b><span class="ng-tick-record">${esc(i.record)}</span><small>${fmt(i.pointsFor)}–${fmt(i.pointsAgainst)} points per game</small></li>`;
+ const flag=`<h2 class="ng-ticker-flag" aria-label="${esc(label)}">2026 records${cut?`<small>through ${esc(cut)}</small>`:''}</h2>`;
+ if(state.motion!=='full'){
+  const pg=tickerPage(items,state.tickerPage);
+  return `<section class="ng-ticker is-paged" aria-label="${esc(label)}">${flag}<ul class="ng-ticker-page">${pg.items.map(i=>item(i)).join('')}</ul><div class="ng-ticker-pager"><button type="button" class="ng-ghost" data-action="ticker-prev" aria-label="Previous records">‹</button><span>${pg.page+1} / ${pg.pages}</span><button type="button" class="ng-ghost" data-action="ticker-next" aria-label="Next records">›</button></div></section>`;
+ }
+ return `<section class="ng-ticker" aria-label="${esc(label)}" data-paused="${state.tickerPaused}">${flag}<div class="ng-ticker-viewport" tabindex="0" aria-label="Scrolling records; focus or hover pauses it"><ul class="ng-ticker-track" style="--ticker-count:${items.length}">${items.map(i=>item(i)).join('')}${items.map(i=>item(i,true)).join('')}</ul></div><button type="button" class="ng-ghost ng-ticker-toggle" data-action="ticker-toggle" aria-pressed="${state.tickerPaused}">${state.tickerPaused?'Play ticker':'Pause ticker'}</button></section>`;
+}
+function menuScreen(){
+ return `<main id="main" class="ng-screen ng-menu-screen" tabindex="-1"><header class="ng-menu-head">${wordmark('p')}<div class="ng-menu-chips">${freshnessChip()}</div></header>${staleBanner()}
+ <h1 class="sr-only">Main menu</h1><div class="ng-menu-grid">${menuSlabs()}${menuStage()}</div>${ticker()}</main>`;
+}
+function settingsScreen(){
+ const eff=state.motion;
+ return `<main id="main" class="ng-screen ng-settings" tabindex="-1"><header class="ng-menu-head">${wordmark('p')}<a class="ng-ghost ng-back" href="#/menu">Back to menu</a></header>
+ <div class="ng-panel"><h1 class="ng-panel-title" tabindex="-1">Settings</h1>
+ <fieldset class="ng-motion"><legend>Motion</legend>${MOTION_PREFS.map(p=>`<label class="ng-choice"><input type="radio" name="motion" value="${p}" data-field="motion" ${state.motionPref===p?'checked':''}><span><b>${esc(MOTION_LABELS[p])}</b>${p==='system'?` <i>(now ${esc(MOTION_LABELS[effectiveMotion('system',reducedQuery?.matches)])})</i>`:''}<small>${esc(MOTION_NOTES[p])}</small></span></label>`).join('')}</fieldset>
+ <p class="ng-settings-now" aria-live="polite">Motion in use: <b>${esc(MOTION_LABELS[eff])}</b>.</p>
+ <h2 class="ng-panel-title">About this simulator</h2><p>Games, brackets and awards are generated from source-dated 2026 data and fixed rules. They are fictional, not calibrated odds and not official NCAA results. School names are shown as plain text; there are no school or league logos.</p>
+ ${dataSources()}</div></main>`;
+}
 function render(){
  const previousOverlay=root.querySelector('#dynasty-showcase');
  const previousOverlayTop=previousOverlay?.scrollTop||0;
@@ -445,6 +506,16 @@ function render(){
  const field=root.contains(current)?current?.dataset?.field:null;
  const action=root.contains(current)?current?.dataset?.action:null;
  const keepFocus=!!(field||action);
+ if(!isContentScreen(state.screen)){
+  const slab=root.contains(current)?current?.dataset?.slabIndex:null;
+  root.innerHTML=state.screen==='title'?titleScreen():state.screen==='settings'?settingsScreen():menuScreen();
+  document.body.style.overflow='';
+  document.title=`${ROUTES[state.screen].label} | GRIDIRON LAB`;
+  const again=slab!=null?root.querySelector(`.ng-slab[data-slab-index="${slab}"]`):
+   field?root.querySelector(field==='motion'?`[data-field="motion"][value="${state.motionPref}"]`:`[data-field="${field}"]`):action?root.querySelector(`[data-action="${action}"]`):null;
+  again?.focus({preventScroll:true});
+  return;
+ }
  // While a ceremony runs, the page behind it is inert and fully covered. Rebuilding
  // it on every phase (the 138-team bracket included) stalled WebKit's main thread
  // for up to 1.4 s per phase and pushed the stage timers late, so only the overlay
@@ -480,7 +551,7 @@ function render(){
     const honors=overlay.querySelector('.awards-showcase');
     if(honors){
      const y=honors.getBoundingClientRect().top-overlay.getBoundingClientRect().top+overlay.scrollTop-16;
-     overlay.scrollTo({top:Math.max(0,y),behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+     overlay.scrollTo({top:Math.max(0,y),behavior:state.motion==='full'?'smooth':'auto'});
     }
    }
   }
@@ -499,7 +570,7 @@ function refreshForecast(){stopTask();const task=state.task;state.forecast=null;
 }
 function fallbackForecast(task){try{const value=simulateBatch(state.config,450);if(task!==state.task)return;state.forecast=value;state.running=false;render();}catch(e){state.running=false;state.error=e.message;render();}}
 function newGame(){state.runNumber++;state.config.seed=freshSimulationSeed(state.config.seed);state.game=simulateGame(state.config,state.config.seed);refreshForecast();}
-function changeField(field,value){try{state.error='';if(field==='a'||field==='b'){if(!TEAM_MAP[value]||TEAM_MAP[value].division!=='fbs')throw Error('Select a supported FBS team');const other=field==='a'?'b':'a';if(state.config[other]===value)state.config[other]=state.config[field];state.config[field]=value;state.runNumber=1;state.config.seed=freshSimulationSeed(state.config.seed);state.game=simulateGame(state.config,state.config.seed);refreshForecast();const selected=[state.config.a,state.config.b];Promise.allSettled(selected.map(id=>loadPlayerEvidence(id))).then(()=>{if(state.config.a===selected[0]&&state.config.b===selected[1]){state.game=simulateGame(state.config,state.config.seed);refreshForecast();}});}
+function changeField(field,value){if(field==='motion'){setMotionPref(value);return;}try{state.error='';if(field==='a'||field==='b'){if(!TEAM_MAP[value]||TEAM_MAP[value].division!=='fbs')throw Error('Select a supported FBS team');const other=field==='a'?'b':'a';if(state.config[other]===value)state.config[other]=state.config[field];state.config[field]=value;state.runNumber=1;state.config.seed=freshSimulationSeed(state.config.seed);state.game=simulateGame(state.config,state.config.seed);refreshForecast();const selected=[state.config.a,state.config.b];Promise.allSettled(selected.map(id=>loadPlayerEvidence(id))).then(()=>{if(state.config.a===selected[0]&&state.config.b===selected[1]){state.game=simulateGame(state.config,state.config.seed);refreshForecast();}});}
  else if(field==='venue'){if(!['a','b','neutral'].includes(value))throw Error('Invalid venue');state.config.venue=value;state.runNumber=1;state.config.seed=freshSimulationSeed(state.config.seed);state.game=simulateGame(state.config,state.config.seed);refreshForecast();}
  else if(field==='format'){if(!FORMAT_MAP[value])throw Error('Unknown bracket format');stopTask();state.format=value;state.bracketMode='atlas';state.report=null;state.finale=null;if(state.finaleTimer)clearTimeout(state.finaleTimer);state.tournament=createTournament(value,undefined,freshSimulationSeed(state.tournament.seed));state.bracketViewRound=0;state.bracketViewPage=0;state.bracketQuadrant='all';state.seedFrom=0;state.seedTo=1;state.selectedMatch=null;state.tournamentMC=null;render();}
  else if(field==='swap-from'||field==='swap-to'){const i=Number(value);if(!Number.isInteger(i)||i<0||i>=state.tournament.participants.length)throw Error('Invalid swap position');state[field==='swap-from'?'seedFrom':'seedTo']=i;}
@@ -616,19 +687,111 @@ function titleMCFallback(task,t,base){
  };
  setTimeout(pump,0);
 }
-function action(a){if(a.startsWith('era-nav-')){const n=a.slice(8);if(tabNames[n]){state.tab=n;render();window.scrollTo?.(0,0);}return;}if(a.startsWith('era-pane-')){const n=a.slice(9);if(['box','players','drives','ledger'].includes(n)){state.consolePane=n;render();}return;}if(a==='showcase-cancel'){stopShowcase(true);render();return;}if(a==='showcase-dismiss'){if(state.showcase?.phase!=='finish')return;stopShowcase(false);state.bracketMode='full';render();const honors=root.querySelector('.awards-showcase');if(honors){honors.tabIndex=-1;honors.focus({preventScroll:true});honors.scrollIntoView({block:'start',behavior:'smooth'});}return;}if(state.showcase)return;if(a.startsWith('tab-')){const next=a.slice(4);if(!tabNames[next])return;state.tab=next;render();window.scrollTo?.(0,0);return;}if(a==='new-game'){newGame();return;}if(a==='playoff-run'||a==='playoff-next'){if(!state.sourcesReady){state.error='2026 data is still loading';render();return;}runTournament(a==='playoff-next');return;}if(a==='playoff-mc'){titleMC();return;}if(a==='playoff-reset'){state.report=null;state.finale=null;if(state.finaleTimer)clearTimeout(state.finaleTimer);state.tournament=createTournament(state.format,state.tournament.participants,freshSimulationSeed(state.tournament.seed));state.bracketViewRound=0;state.bracketViewPage=0;state.bracketQuadrant='all';state.tournamentMC=null;state.selectedMatch=null;render();return;}
+function action(a){if(a.startsWith('era-nav-')){const n=a.slice(8);if(tabNames[n])navigate(n);return;}if(a.startsWith('era-pane-')){const n=a.slice(9);if(['box','players','drives','ledger'].includes(n)){state.consolePane=n;render();}return;}if(a==='showcase-cancel'){stopShowcase(true);render();return;}if(a==='showcase-dismiss'){if(state.showcase?.phase!=='finish')return;stopShowcase(false);state.bracketMode='full';render();const honors=root.querySelector('.awards-showcase');if(honors){honors.tabIndex=-1;honors.focus({preventScroll:true});honors.scrollIntoView({block:'start',behavior:'smooth'});}return;}if(state.showcase)return;if(a.startsWith('tab-')){const next=a.slice(4);if(!tabNames[next])return;navigate(next);return;}if(a==='new-game'){newGame();return;}if(a==='playoff-run'||a==='playoff-next'){if(!state.sourcesReady){state.error='2026 data is still loading';render();return;}runTournament(a==='playoff-next');return;}if(a==='playoff-mc'){titleMC();return;}if(a==='playoff-reset'){state.report=null;state.finale=null;if(state.finaleTimer)clearTimeout(state.finaleTimer);state.tournament=createTournament(state.format,state.tournament.participants,freshSimulationSeed(state.tournament.seed));state.bracketViewRound=0;state.bracketViewPage=0;state.bracketQuadrant='all';state.tournamentMC=null;state.selectedMatch=null;render();return;}
  if(a==='restore-ranked'){state.report=null;state.finale=null;if(state.finaleTimer)clearTimeout(state.finaleTimer);state.tournament=createTournament(state.format,undefined,freshSimulationSeed(state.tournament.seed));state.bracketViewRound=0;state.bracketViewPage=0;state.bracketQuadrant='all';state.tournamentMC=null;state.selectedMatch=null;render();return;}
  if(a==='swap-seeds'){try{state.tournament=swapTournamentSeeds(state.tournament,state.seedFrom,state.seedTo);state.report=null;state.tournamentMC=null;state.selectedMatch=null;state.error='';}catch(e){state.error=e.message;}render();return;}
  if(a==='bracket-full'||a==='bracket-atlas'){state.bracketMode=a==='bracket-full'?'full':'atlas';render();return;}if(a.startsWith('round:')){const n=Number(a.slice(6));if(Number.isInteger(n)&&n>=0&&n<=state.tournament.rounds.length){state.bracketViewRound=n;state.bracketViewPage=0;state.bracketQuadrant='all';render();}return;}
  if(a.startsWith('page:')){const n=Number(a.slice(5));if(Number.isInteger(n)&&n>=0&&n<=30){state.bracketViewPage=n;render();}return;}if(a==='close-inspector'){state.selectedMatch=null;render();return;}if(a.startsWith('inspect:')){const [_,r,i]=a.split(':');openMatch(Number(r),Number(i));return;}if(a.startsWith('prop:')){state.selectedProp=a.slice(5);render();root.querySelector('.expanded-chart')?.scrollIntoView({block:'nearest',behavior:'smooth'});}}
+/* ---------- shell navigation, motion setting, keyboard ---------- */
+const reducedQuery=window.matchMedia?.('(prefers-reduced-motion: reduce)')||null;
+function readMotionPref(){try{return normalizeMotionPref(localStorage.getItem(MOTION_STORAGE_KEY));}catch{return 'system';}}
+function applyMotion(){state.motion=effectiveMotion(state.motionPref,Boolean(reducedQuery?.matches));document.documentElement.dataset.motion=state.motion;}
+function setMotionPref(value){state.motionPref=normalizeMotionPref(value);try{localStorage.setItem(MOTION_STORAGE_KEY,state.motionPref);}catch{}applyMotion();render();}
+function focusScreen(from){
+ const el=state.screen==='menu'?root.querySelector('.ng-slab[tabindex="0"]'):state.screen==='title'?root.querySelector('.ng-start'):
+  state.screen==='settings'?root.querySelector('.ng-settings h1'):(!isContentScreen(from)?root.querySelector('main'):null);
+ el?.focus({preventScroll:true});
+}
+/** Move to a screen. Same-document View Transition (slab sweep, or a 120 ms
+ * cross-fade under Reduced); plain CSS entrance where unsupported; none when Off. */
+let activeTransition=null;
+function navigate(screen,{push=true}={}){
+ if(state.showcase)return;
+ if(!ROUTES[screen])screen='menu';
+ const from=state.screen;
+ if(screen==='menu'&&from!=='title'){const i=MENU_ITEMS.findIndex(m=>m.id===from);if(i>=0)state.menuIndex=i;}
+ state.screen=screen;if(isContentScreen(screen))state.tab=screen;
+ if(push&&location.hash!==hashFor(screen))history.pushState({screen},'',hashFor(screen));
+ const update=()=>{render();if(from!==screen)window.scrollTo?.(0,0);focusScreen(from);};
+ if(from===screen||state.motion==='off'){update();return;}
+ if(typeof document.startViewTransition==='function'){
+  // A newer navigation interrupts the running transition instead of queueing behind it.
+  activeTransition?.skipTransition();
+  const vt=document.startViewTransition(update);activeTransition=vt;
+  for(const p of [vt.ready,vt.finished,vt.updateCallbackDone])p?.catch(()=>{});
+  vt.finished?.finally(()=>{if(activeTransition===vt)activeTransition=null;});
+  return;
+ }
+ update();root.querySelector('main')?.classList.add('ng-enter');
+}
+function loadText(pct){const cut=seasonCutoff();return `${pct>=100?'2026 data loaded':`Loading 2026 data… ${pct}%`}${cut?` <span class="ng-cutoff">Data through ${esc(cut)}</span>`:''}`;}
+function updateLoad(){
+ if(state.screen!=='title')return;
+ const pct=loadProgress(state.loadSettled,state.loadTotal),bar=root.querySelector('.ng-load-bar');
+ if(bar){bar.setAttribute('aria-valuenow',String(pct));bar.firstElementChild.style.transform=`scaleX(${pct/100})`;}
+ const text=root.querySelector('.ng-load-text');if(text)text.innerHTML=loadText(pct);
+}
+const trackLoad=p=>Promise.resolve(p).finally(()=>{state.loadSettled++;updateLoad();});
+function shellAction(a,el){
+ if(a==='start'||a==='go-menu'){navigate('menu');return true;}
+ if(a==='attract-toggle'){state.attractPaused=!state.attractPaused;root.querySelector('.ng-title')?.setAttribute('data-attract',state.attractPaused?'paused':'running');
+  if(el){el.setAttribute('aria-pressed',String(state.attractPaused));el.textContent=state.attractPaused?'Play background':'Pause background';}return true;}
+ if(a==='ticker-toggle'){state.tickerPaused=!state.tickerPaused;root.querySelector('.ng-ticker')?.setAttribute('data-paused',String(state.tickerPaused));
+  if(el){el.setAttribute('aria-pressed',String(state.tickerPaused));el.textContent=state.tickerPaused?'Play ticker':'Pause ticker';}return true;}
+ if(a==='ticker-prev'||a==='ticker-next'){state.tickerPage+=a==='ticker-next'?1:-1;const old=root.querySelector('.ng-ticker');
+  if(old){const t=document.createElement('template');t.innerHTML=ticker();old.replaceWith(t.content);root.querySelector(`[data-action="${a}"]`)?.focus();}return true;}
+ return false;
+}
+setInterval(()=>{if(state.screen!=='title'||state.attractPaused||document.hidden)return;state.tipIndex++;const t=root.querySelector('.ng-tip');if(t)t.innerHTML=`<b>Tip</b> ${esc(tipFor(state.tipIndex).text)}`;},8000);
+window.addEventListener('popstate',()=>{
+ const s=parseRoute(location.hash);if(!s||s===state.screen)return;
+ if(state.showcase){history.pushState({screen:state.screen},'',hashFor(state.screen));return;}
+ navigate(s,{push:false});
+});
+document.addEventListener('keydown',e=>{
+ if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey)return;
+ const t=e.target instanceof Element?e.target:null;
+ if(state.screen==='title'){if((e.key==='Enter'||e.key===' ')&&!t?.closest('button,a,input,select')){e.preventDefault();navigate('menu');}return;}
+ if(state.screen==='menu'){
+  const slab=t?.closest('.ng-slab');
+  if(slab&&['ArrowDown','ArrowUp','Home','End'].includes(e.key)){
+   e.preventDefault();state.menuIndex=moveCursor(Number(slab.dataset.slabIndex),e.key);
+   for(const el of root.querySelectorAll('.ng-slab'))el.tabIndex=Number(el.dataset.slabIndex)===state.menuIndex?0:-1;
+   root.querySelector(`.ng-slab[data-slab-index="${state.menuIndex}"]`)?.focus();return;
+  }
+  if(slab&&e.key===' '&&slab.tagName==='A'){e.preventDefault();slab.click();}
+  if(e.key==='Escape'){e.preventDefault();navigate('title');}
+  return;
+ }
+ if(state.screen==='settings'&&e.key==='Escape'){e.preventDefault();navigate('menu');}
+});
+root.addEventListener('focusin',e=>{const slab=e.target.closest?.('.ng-slab');if(!slab)return;state.menuIndex=Number(slab.dataset.slabIndex);for(const el of root.querySelectorAll('.ng-slab'))el.tabIndex=el===slab?0:-1;});
+root.addEventListener('click',e=>{
+ const link=e.target.closest('a[href^="#"]');
+ if(link&&!(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)){
+  const href=link.getAttribute('href'),screen=parseRoute(href);
+  if(screen){e.preventDefault();navigate(screen);return;}
+  // In-page anchors scroll without replacing the screen's route in the URL.
+  const target=href.length>1?document.getElementById(decodeURIComponent(href.slice(1))):null;
+  if(target){e.preventDefault();target.scrollIntoView({block:'start',behavior:state.motion==='full'?'smooth':'auto'});
+   if(!target.matches('a[href],button,input,select,textarea,[tabindex]'))target.tabIndex=-1;target.focus({preventScroll:true});return;}
+ }
+ const b=e.target.closest('[data-action]');
+ if(b&&shellAction(b.dataset.action,b)){e.preventDefault();return;}
+ if(state.screen==='title'&&!e.target.closest('button,a')){navigate('menu');}
+});
+state.motionPref=readMotionPref();applyMotion();
+reducedQuery?.addEventListener?.('change',()=>{applyMotion();render();});
+{const s=parseRoute(location.hash);state.screen=s||'title';if(isContentScreen(state.screen))state.tab=state.screen;
+ if(!s||location.hash!==hashFor(state.screen))history.replaceState({screen:state.screen},'',hashFor(state.screen));}
 root.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(b){e.preventDefault();action(b.dataset.action);}});
 root.addEventListener('change',e=>{const b=e.target.closest('[data-field]');if(b)changeField(b.dataset.field,b.value);});
 // Immediately render an independently seeded hypothetical game even if the source
 // artifacts have not downloaded. Loading metadata never blocks the core game.
 state.game=simulateGame(state.config,state.config.seed);
 render();
-loadManifestFreshness().then(f=>{if(f){state.freshness=f;render();}});
-Promise.allSettled([loadPublicData(),loadResearchSnapshot(),loadModelComparison(),loadScoreEvidence(),loadPlayerModelEvaluation(),loadPlayableCalibration()]).then(results=>{
+trackLoad(loadManifestFreshness()).then(f=>{if(f){state.freshness=f;render();}});
+Promise.allSettled([loadPublicData(),loadResearchSnapshot(),loadModelComparison(),loadScoreEvidence(),loadPlayerModelEvaluation(),loadPlayableCalibration()].map(trackLoad)).then(results=>{
  const data=results[0].status==='fulfilled'?results[0].value:null;state.datasets=data?.payloads||[];const empirical=researchSnapshot(),cal=playableCalibrationSnapshot();if(empirical)state.datasets.push({prefix:'research',payload:empirical});if(cal)state.datasets.push({prefix:'playable-calibration',payload:cal});
  state.loading=false;state.sourcesReady=true;state.tournament=createTournament(state.format,undefined,state.tournament.seed);state.report=null;state.bracketViewRound=0;
  Promise.allSettled([loadPlayerEvidence(state.config.a),loadPlayerEvidence(state.config.b)]).then(()=>{state.game=simulateGame(state.config,state.config.seed);refreshForecast();});

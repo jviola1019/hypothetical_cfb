@@ -148,6 +148,21 @@ def states():
 
     seq += [('ceremony-finish', finish), ('trophy-case', trophy)]
     seq += [('research', lambda p: (p.locator('[data-action="tab-research"]').first.click(), p.locator('.audit-section').first.wait_for(timeout=30000), p.wait_for_timeout(1200)))]
+
+    # Phase 3 shell screens (layer 09): menu with crawling ticker, settings,
+    # Reduced motion (paged ticker), title. Animations are paused at t=0 by SNAPSHOT.
+    def shell(action, selector):
+        def act(p):
+            action(p)
+            p.locator(selector).first.wait_for(timeout=20000)
+            p.wait_for_function("document.fonts.status==='loaded'", timeout=20000)
+            p.wait_for_timeout(700)
+        return act
+    seq += [('shell-menu', shell(lambda p: p.locator('a.brand').first.click(), '.ng-menu-screen .ng-ticker-track'))]
+    seq += [('shell-settings', shell(lambda p: p.locator('a.ng-slab[href="#/settings"]').click(), '.ng-settings .ng-motion'))]
+    seq += [('shell-settings-reduced', shell(lambda p: p.locator('input[data-field="motion"][value="reduced"]').check(), 'html[data-motion="reduced"] .ng-settings'))]
+    seq += [('shell-menu-reduced', shell(lambda p: p.locator('a.ng-back').click(), '.ng-menu-screen .ng-ticker.is-paged'))]
+    seq += [('shell-title', shell(lambda p: p.keyboard.press('Escape'), '.ng-title .ng-start'))]
     return seq
 
 
@@ -217,7 +232,7 @@ def main():
                                 ctx.route('**/src/design/bundle.css', lambda r: r.fulfill(status=200, content_type='text/css', body=full_css))
                             page = ctx.new_page()
                             page.on('request', lambda r: offsite.append(r.url) if not r.url.startswith(url) and not r.url.startswith('data:') else None)
-                            page.goto(url, wait_until='domcontentloaded', timeout=45000)
+                            page.goto(url + '#/play', wait_until='domcontentloaded', timeout=45000)  # '#/' is now the title screen
                             ready(page)
                             pages.append(page)
                         compared = 0
