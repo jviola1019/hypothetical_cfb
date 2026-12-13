@@ -506,6 +506,7 @@ function render(){
  const field=root.contains(current)?current?.dataset?.field:null;
  const action=root.contains(current)?current?.dataset?.action:null;
  const keepFocus=!!(field||action);
+ const mainFocused=current?.id==='main'&&root.contains(current);
  if(!isContentScreen(state.screen)){
   const slab=root.contains(current)?current?.dataset?.slabIndex:null;
   root.innerHTML=state.screen==='title'?titleScreen():state.screen==='settings'?settingsScreen():menuScreen();
@@ -561,6 +562,8 @@ function render(){
   const next=[...controls].find(el=>field?el.dataset.field===field:el.dataset.action===action);
   next?.focus({preventScroll:true});
  }
+ // A re-render (e.g. async results arriving) must not drop focus from the screen to <body>.
+ else if(mainFocused&&!state.showcase)root.querySelector('#main')?.focus({preventScroll:true});
 }
 function stopTask(){state.task++;if(state.worker){state.worker.terminate();state.worker=null;}state.running=false;state.mcBusy=false;}
 function refreshForecast(){stopTask();const task=state.task;state.forecast=null;state.running=true;state.progress=0;render();
@@ -719,7 +722,7 @@ function navigate(screen,{push=true}={}){
   activeTransition?.skipTransition();
   const vt=document.startViewTransition(update);activeTransition=vt;
   for(const p of [vt.ready,vt.finished,vt.updateCallbackDone])p?.catch(()=>{});
-  vt.finished?.finally(()=>{if(activeTransition===vt)activeTransition=null;});
+  vt.finished?.finally(()=>{if(activeTransition===vt)activeTransition=null;if(document.activeElement===document.body&&state.screen===screen)focusScreen(from);});
   return;
  }
  update();root.querySelector('main')?.classList.add('ng-enter');

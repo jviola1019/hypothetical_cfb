@@ -59,7 +59,10 @@ DETERMINISM = """
 
 SNAPSHOT = """
 () => {
-  for (const a of document.getAnimations()) { try { a.pause(); a.currentTime = 0; } catch (e) {} }
+  // A screen-change View Transition still in flight is finished, not frozen: pausing its
+  // ::view-transition animations (WebKit lists them here) would leave the overlay up and
+  // block every later click. Element animations are paused at t=0 as before.
+  for (const a of document.getAnimations()) { try { if (String(a.effect && a.effect.pseudoElement || '').startsWith('::view-transition')) a.finish(); else { a.pause(); a.currentTime = 0; } } catch (e) {} }
   const out = [];
   const els = [...document.querySelectorAll('*')];
   const fnv = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); };

@@ -79,7 +79,7 @@ def keyboard_walk(browser, engine):
     page.goto(BASE, wait_until='domcontentloaded', timeout=30000)
     on_screen(page, '.ng-title .ng-start', 'title')
     assert state(page)['hash'] in ('', '#/'), state(page)
-    assert page.title().startswith('Title | ')
+    assert page.title().startswith('Title | '), f'title: {page.title()}'
     poll(page, "() => document.querySelector('.ng-load-bar')?.getAttribute('aria-valuenow') === '100'", what='load bar 100%')
     page.screenshot(path=str(OUT / f'{engine}-title.png'), animations='disabled')
 
@@ -94,7 +94,7 @@ def keyboard_walk(browser, engine):
     on_screen(page, '.ng-menu-screen .ng-slab', 'menu')
     s = state(page)
     assert s['hash'] == '#/menu' and 'ng-slab' in s['active'], s
-    assert page.title().startswith('Main menu | ')
+    assert page.title().startswith('Main menu | '), f'title: {page.title()}'
     assert page.locator('.ng-slab[tabindex="0"]').count() == 1, 'exactly one slab in the tab order'
     page.screenshot(path=str(OUT / f'{engine}-menu.png'), animations='disabled')
 
@@ -103,7 +103,7 @@ def keyboard_walk(browser, engine):
 
     # Season hub (index 1) is locked: Enter and Space do nothing.
     page.keyboard.press('ArrowDown')
-    assert page.evaluate("document.activeElement.getAttribute('aria-disabled')") == 'true'
+    assert page.evaluate("document.activeElement.getAttribute('aria-disabled')") == 'true', f'expected locked Season hub focused, got {state(page)}'
     page.keyboard.press('Enter')
     page.keyboard.press(' ')
     page.wait_for_timeout(300)
@@ -121,7 +121,14 @@ def keyboard_walk(browser, engine):
         on_screen(page, ready, label)
         s = state(page)
         assert s['hash'] == hsh, (label, s)
-        assert s['active'] == focus, f'{label}: focus should move to .{focus}, got {s}'
+        # Focus lands when the screen change completes (a View Transition is at most 260 ms).
+        try:
+            poll(page, "(f) => (document.activeElement && (document.activeElement.className || document.activeElement.tagName)) === f", focus, timeout=3, what='focus')
+        except AssertionError:
+            raise AssertionError(f'{label}: focus should move to .{focus}, got {state(page)}')
+        page.wait_for_timeout(1500)  # async results re-render the screen; focus must survive it
+        s = state(page)
+        assert s['active'] == focus, f'{label}: focus lost after re-render, got {s}'
         no_overflow(page, f'{engine} {label}')
         # Return to the menu by keyboard: Escape on Settings, browser Back elsewhere.
         if hsh == '#/settings':
@@ -211,7 +218,7 @@ def motion(browser, engine):
     page.goto(BASE + '#/menu', wait_until='domcontentloaded')
     on_screen(page, '.ng-menu-screen', 'menu reduced')
     assert state(page)['motion'] == 'reduced', state(page)
-    assert page.locator('.ng-ticker.is-paged').count() == 1 and page.locator('.ng-ticker-track').count() == 0
+    assert page.locator('.ng-ticker.is-paged').count() == 1 and page.locator('.ng-ticker-track').count() == 0, f'reduced ticker should be paged: {state(page)}'
     first = page.locator('.ng-ticker-page li b').first.text_content()
     page.locator('[data-action="ticker-next"]').click()
     page.wait_for_timeout(200)
@@ -230,11 +237,11 @@ def motion(browser, engine):
     page = ctx.new_page()
     page.goto(BASE + '#/settings', wait_until='domcontentloaded')
     on_screen(page, '.ng-settings .ng-motion', 'settings')
-    assert state(page)['motion'] == 'full'
+    assert state(page)['motion'] == 'full', f'expected full motion, got {state(page)}'
     page.locator('input[data-field="motion"][value="off"]').check()
     poll(page, "() => document.documentElement.dataset.motion === 'off'", what='motion off')
-    assert page.locator('input[data-field="motion"][value="off"]').is_checked()
-    assert 'Off' in page.locator('.ng-settings-now').text_content()
+    assert page.locator('input[data-field="motion"][value="off"]').is_checked(), 'Off radio not checked'
+    assert 'Off' in page.locator('.ng-settings-now').text_content(), page.locator('.ng-settings-now').text_content()
     page.reload(wait_until='domcontentloaded')
     on_screen(page, '.ng-settings .ng-motion', 'settings after reload')
     assert state(page)['motion'] == 'off' and page.locator('input[value="off"]').is_checked(), 'Off persists across reload'
@@ -242,7 +249,7 @@ def motion(browser, engine):
     on_screen(page, '.ng-menu-screen', 'menu off')
     page.wait_for_timeout(300)
     assert page.evaluate('document.getAnimations().length') == 0, 'Off: no CSS animations at all'
-    assert page.locator('.ng-ticker.is-paged').count() == 1
+    assert page.locator('.ng-ticker.is-paged').count() == 1, f'Off ticker should be paged: {state(page)}'
     # Back to Full: the crawling ticker returns.
     page.goto(BASE + '#/settings', wait_until='domcontentloaded')
     on_screen(page, '.ng-settings .ng-motion', 'settings')
@@ -264,7 +271,7 @@ def ticker(browser, engine):
     flag = page.locator('.ng-ticker-flag').get_attribute('aria-label')
     assert flag.startswith('2026 records through '), flag
     first = page.locator('.ng-ticker-track li').first
-    assert first.locator('.ng-tick-record').text_content().count('–') == 1
+    assert first.locator('.ng-tick-record').text_content().count('–') == 1, first.text_content()
     # Hover pauses.
     page.locator('.ng-ticker-viewport').hover()
     poll(page, is_state, 'paused', what='hover pause')
@@ -277,9 +284,9 @@ def ticker(browser, engine):
     poll(page, is_state, 'running', what='resume after blur')
     # Button pauses and survives re-render.
     btn = page.locator('[data-action="ticker-toggle"]')
-    assert btn.get_attribute('aria-pressed') == 'false'
+    assert btn.get_attribute('aria-pressed') == 'false', btn.get_attribute('aria-pressed')
     btn.click()
-    assert btn.get_attribute('aria-pressed') == 'true' and btn.text_content() == 'Play ticker'
+    assert btn.get_attribute('aria-pressed') == 'true' and btn.text_content() == 'Play ticker', (btn.get_attribute('aria-pressed'), btn.text_content())
     page.mouse.move(5, 5)
     poll(page, is_state, 'paused', what='button pause')
     btn.click()
@@ -305,7 +312,7 @@ def ceremony_guard(browser, engine):
     page.go_back()
     page.wait_for_timeout(600)
     assert state(page)['hash'] == '#/postseason', f'Back during a ceremony must not leave the screen: {state(page)}'
-    assert page.locator('#dynasty-showcase').count() == 1
+    assert page.locator('#dynasty-showcase').count() == 1, 'showcase gone after Back'
     page.locator('#dynasty-showcase.stage-finish').wait_for(timeout=40000)
     assert not errors, f'{engine} JS errors: {errors}'
     ctx.close()
