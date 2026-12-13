@@ -5,20 +5,29 @@ on:
 permissions:
   contents: read
 jobs:
-  diag:
+  loop:
     runs-on: ubuntu-24.04
     container:
       image: mcr.microsoft.com/playwright/python:v1.57.0-noble
-    timeout-minutes: 40
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: [main, claude/fix-ceremony-render]
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          path: diagsrc
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ matrix.ref }}
+          path: site
       - run: python -m pip install --disable-pip-version-check playwright==1.57.0
-      - run: |
+      - name: Loop the real WebKit check
+        working-directory: site
+        run: |
           python -m http.server 4173 --bind 127.0.0.1 >/tmp/http.log 2>&1 &
           for i in $(seq 1 25); do curl -fsS http://127.0.0.1:4173/index.html >/dev/null && break || sleep 1; done
-      - run: python diag/ceremony_timeline.py
-        env:
-          W: "320,1024"
-          REPS: "8"
+          python ../diagsrc/diag/loop_live.py
