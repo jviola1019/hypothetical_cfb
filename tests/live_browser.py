@@ -15,6 +15,16 @@ URL=os.environ.get("GRIDIRON_TEST_URL","http://127.0.0.1:4173/")
 OUT=Path(os.environ.get("GRIDIRON_SCREENSHOTS","/tmp/gridiron-browser"))
 OUT.mkdir(parents=True,exist_ok=True)
 
+def wait_stage(page,stage,timeout,start_clock):
+    """Same wait and timeout as before; on timeout, report what the page was doing."""
+    try:
+        page.locator(f'#dynasty-showcase.stage-{stage}').wait_for(timeout=timeout)
+    except Exception as err:
+        state=page.evaluate("""() => { const o=document.querySelector('#dynasty-showcase'); const e=document.querySelector('.error-strip');
+            return {overlay: !!o, phase: o ? o.dataset.phase : null, timecode: (document.querySelector('#showcase-timecode')||{}).textContent || null,
+                    error: e ? e.textContent : null}; }""")
+        raise AssertionError(f"stage-{stage} not reached within {timeout} ms ({time.monotonic()-start_clock:.1f}s since run): {json.dumps(state)}") from err
+
 def check(browser_type,engine,width):
     args={"headless":True}
     if engine=="chromium":
@@ -156,8 +166,8 @@ def check(browser_type,engine,width):
         assert page.locator('#dynasty-showcase').evaluate("(e)=>getComputedStyle(e).position")=="fixed"
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+2'), "Broadcast overlay horizontal overflow"
         # It must progress through actual rounds while the viewer is watching.
-        page.locator('#dynasty-showcase.stage-round').wait_for(timeout=9000)
-        page.locator('#dynasty-showcase.stage-champion').wait_for(timeout=21000)
+        wait_stage(page,'round',9000,start_clock)
+        wait_stage(page,'champion',21000,start_clock)
         elapsed=time.monotonic()-start_clock
         assert elapsed>=10.0, f"Champion revealed too early ({elapsed:.2f}s)"
         if engine=='chromium' and width in (390,1366):
@@ -166,7 +176,7 @@ def check(browser_type,engine,width):
         assert page.locator('#dynasty-showcase .era-ceremony-trophy').count()==1, "Original trophy illustration missing"
         assert page.locator('#dynasty-showcase .era-title-final').count()==1, "Generated championship score presentation missing"
         assert ':' in page.locator('#dynasty-showcase .era-title-final strong').inner_text(), "Championship score format missing"
-        page.locator('#dynasty-showcase.stage-awards').wait_for(timeout=21000)
+        wait_stage(page,'awards',21000,start_clock)
         assert page.locator('#dynasty-showcase .award-card').count()==4, "MVP OPOY DPOY and title-game MVP missing"
         if width>=1100:
             award=page.locator('#dynasty-showcase .awards-showcase .award-card').first.bounding_box()
@@ -178,7 +188,7 @@ def check(browser_type,engine,width):
             assert 0<=award_position['top']<award_position['height'] and award_position['bottom']>0, f"Mobile award ceremony announced off-screen: {award_position}"
         if engine=='chromium' and width in (390,1366):
             page.screenshot(path=str(OUT/f"{engine}-{width}-award-ceremony.png"),full_page=False,animations="allow")
-        page.locator('#dynasty-showcase.stage-finish').wait_for(timeout=23000)
+        wait_stage(page,'finish',23000,start_clock)
         if width<680:
             head_position=page.locator('#dynasty-showcase .awards-head').evaluate("(e)=>e.getBoundingClientRect().top")
             assert 0<=head_position<page.evaluate('innerHeight'), f"Final ceremony unexpectedly reset mobile trophy case scroll: {head_position}"
