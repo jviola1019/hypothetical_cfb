@@ -445,12 +445,24 @@ function render(){
  const field=root.contains(current)?current?.dataset?.field:null;
  const action=root.contains(current)?current?.dataset?.action:null;
  const keepFocus=!!(field||action);
- root.innerHTML=`${header()}<main id="main" class="site-main" tabindex="-1"><div class="site-width">${state.tab==='game'?gamePage():state.tab==='playoff'?playoffPage():researchPage()}</div></main>${footer()}${showcaseOverlay()}`;
- for(const el of [root.querySelector('main'),root.querySelector('.topbar'),root.querySelector('footer')])if(el)el.inert=Boolean(state.showcase);
+ // While a ceremony runs, the page behind it is inert and fully covered. Rebuilding
+ // it on every phase (the 138-team bracket included) stalled WebKit's main thread
+ // for up to 1.4 s per phase and pushed the stage timers late, so only the overlay
+ // is replaced. The whole page renders again on finish, cancel or error.
+ const overlayOnly=Boolean(state.showcase&&previousOverlay&&root.querySelector('main'));
+ if(overlayOnly){
+  const fresh=document.createElement('template');
+  fresh.innerHTML=showcaseOverlay();
+  previousOverlay.replaceWith(fresh.content);
+ }else{
+  root.innerHTML=`${header()}<main id="main" class="site-main" tabindex="-1"><div class="site-width">${state.tab==='game'?gamePage():state.tab==='playoff'?playoffPage():researchPage()}</div></main>${footer()}${showcaseOverlay()}`;
+  for(const el of [root.querySelector('main'),root.querySelector('.topbar'),root.querySelector('footer')])if(el)el.inert=Boolean(state.showcase);
+ }
  document.body.style.overflow=state.showcase?'hidden':'';
  document.title=`${tabNames[state.tab]} | GRIDIRON LAB`;
- mountRetroPortraits(root);
- for(const table of root.querySelectorAll('.table-scroll')){
+ const scope=overlayOnly?root.querySelector('#dynasty-showcase'):root;
+ if(overlayOnly)mountRetroPortraits(scope);else mountRetroPortraits(root);
+ for(const table of scope.querySelectorAll('.table-scroll')){
   table.tabIndex=0;
   const caption=table.querySelector('caption')?.textContent?.trim();
   table.setAttribute('role','region');
