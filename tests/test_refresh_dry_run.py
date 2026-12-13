@@ -27,6 +27,21 @@ class RefreshDryRunTests(unittest.TestCase):
         self.assertNotIn("/tmp/gridiron-ingest", self.script)
         self.assertNotIn("${{", self.script)
 
+    def test_personnel_audit_is_rebuilt_whenever_weekly_lineups_are(self):
+        # audit_published_data.mjs requires weekly.generatedOn == personnel.generatedOn,
+        # so any refresh that rewrites the weekly file must rewrite the audit after it
+        # and before the data audit runs.
+        def pos(needle):  # first command line (not comment) that runs it
+            m = re.search(r"^(?!\s*#).*" + re.escape(needle), self.script, re.M)
+            self.assertIsNotNone(m, needle)
+            return m.start()
+        weekly = pos("scripts/refresh_weekly_lineups.py")
+        personnel = pos("scripts/audit_all_fbs_roles.py")
+        audit = pos("npm run audit:data")
+        self.assertLess(weekly, personnel)
+        self.assertLess(personnel, audit)
+        self.assertIn("--out public/data/personnel-audit-2026.json --strict", self.script)
+
     def test_refuses_a_workflow_without_the_known_publish_step(self):
         original = mod.PUBLISH_STEP
         try:
