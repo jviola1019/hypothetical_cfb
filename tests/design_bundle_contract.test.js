@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync,readdirSync,statSync} from 'node:fs';
 import {gzipSync} from 'node:zlib';
-import {SOURCES,build} from '../scripts/build_css_bundle.mjs';
+import {SOURCES,build} from '../tools/build_css_bundle.mjs';
 
 const root=new URL('../',import.meta.url);
 const read=p=>readFileSync(new URL(p,root),'utf8');

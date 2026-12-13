@@ -180,9 +180,9 @@ jobs:
         run: python -m pip install --disable-pip-version-check playwright==1.57.0
       - name: Build the unpruned concatenation and the pruning report
         run: |
-          node scripts/build_css_bundle.mjs --check
-          node scripts/build_css_bundle.mjs --no-prune --out /tmp/full-cascade.css
-          node scripts/build_css_bundle.mjs --check --report > /tmp/removed.json
+          node tools/build_css_bundle.mjs --check
+          node tools/build_css_bundle.mjs --no-prune --out /tmp/full-cascade.css
+          node tools/build_css_bundle.mjs --check --report > /tmp/removed.json
       - name: Compare computed styles of every element across tabs, bracket, ceremony and research
         env:
           GRIDIRON_ENGINES: ${{ matrix.engine }}

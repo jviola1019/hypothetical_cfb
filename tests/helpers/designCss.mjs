@@ -12,7 +12,7 @@
  */
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {SOURCES,build} from '../../scripts/build_css_bundle.mjs';
+import {SOURCES,build} from '../../tools/build_css_bundle.mjs';
 
 export const LAYER=Object.freeze({
  styles:'01-base','stadium-edition':'02-stadium-edition',cartridge:'03-cartridge','heritage-dynasty':'04-heritage-dynasty',
