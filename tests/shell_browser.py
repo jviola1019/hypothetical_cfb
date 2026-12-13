@@ -60,6 +60,17 @@ def no_overflow(page, label):
     assert over <= 1, f'{label}: document overflows by {over}px'
 
 
+def fresh_load(page, url):
+    """A full load of url, never leaving a page while its boot requests are in flight:
+    WebKit reports requests aborted by navigation as page errors ("... due to access
+    control checks"), which would be noise from the test, not the app."""
+    if page.url != 'about:blank':
+        page.wait_for_load_state('networkidle', timeout=30000)
+    page.goto(url, wait_until='domcontentloaded', timeout=30000)
+    page.wait_for_load_state('networkidle', timeout=30000)
+    page.reload(wait_until='domcontentloaded')  # a fresh load, not a same-document hash change
+
+
 def launch(pw, engine):
     kw = {'headless': True}
     if engine == 'chromium':
@@ -186,14 +197,12 @@ def deep_links(browser, engine):
     for hsh, sel in (('#/menu', '.ng-menu-screen'), ('#/settings', '.ng-settings'), ('#/play', '.fixture-score-number'),
                      ('#/postseason', '[data-action="playoff-run"]'), ('#/film', '.audit-section'), ('#/season', '.ng-menu-screen'),
                      ('#/does-not-exist', '.ng-menu-screen'), ('#/', '.ng-title')):
-        page.goto(BASE + hsh, wait_until='domcontentloaded', timeout=30000)
-        page.reload(wait_until='domcontentloaded')  # a fresh load, not a same-document hash change
+        fresh_load(page, BASE + hsh)
         on_screen(page, sel, hsh)
         if hsh in ('#/season', '#/does-not-exist'):
             assert state(page)['hash'] == '#/menu', f'{hsh} should settle on #/menu, got {state(page)}'
     # In-page anchors are not routes: the skip link keeps the current screen.
-    page.goto(BASE + '#/play', wait_until='domcontentloaded')
-    page.reload(wait_until='domcontentloaded')
+    fresh_load(page, BASE + '#/play')
     on_screen(page, '.fixture-score-number', 'play')
     page.locator('.skip-link').focus()
     page.keyboard.press('Enter')
@@ -225,8 +234,7 @@ def motion(browser, engine):
     assert page.locator('.ng-ticker-page li b').first.text_content() != first, 'next page shows other records'
     running = page.evaluate("() => document.getAnimations().filter(a => a.playState === 'running' && a.effect?.getTiming().iterations === Infinity).length")
     assert running == 0, f'{running} infinite animations under reduced motion'
-    page.goto(BASE + '#/', wait_until='domcontentloaded')
-    page.reload(wait_until='domcontentloaded')
+    fresh_load(page, BASE + '#/')
     on_screen(page, '.ng-title', 'title reduced')
     running = page.evaluate("() => document.getAnimations().filter(a => a.playState === 'running' && a.effect?.getTiming().iterations === Infinity).length")
     assert running == 0, f'{running} looping title animations under reduced motion'
@@ -242,6 +250,7 @@ def motion(browser, engine):
     poll(page, "() => document.documentElement.dataset.motion === 'off'", what='motion off')
     assert page.locator('input[data-field="motion"][value="off"]').is_checked(), 'Off radio not checked'
     assert 'Off' in page.locator('.ng-settings-now').text_content(), page.locator('.ng-settings-now').text_content()
+    page.wait_for_load_state('networkidle', timeout=30000)
     page.reload(wait_until='domcontentloaded')
     on_screen(page, '.ng-settings .ng-motion', 'settings after reload')
     assert state(page)['motion'] == 'off' and page.locator('input[value="off"]').is_checked(), 'Off persists across reload'
@@ -327,8 +336,7 @@ def layouts(browser, engine):
     for width in WIDTHS:
         page.set_viewport_size({'width': width, 'height': 800 if width < 1000 else 900})
         for hsh, sel in (('#/', '.ng-title .ng-start'), ('#/menu', '.ng-menu-screen .ng-slab'), ('#/settings', '.ng-settings .ng-motion')):
-            page.goto(BASE + hsh, wait_until='domcontentloaded')
-            page.reload(wait_until='domcontentloaded')
+            fresh_load(page, BASE + hsh)
             on_screen(page, sel, f'{hsh} {width}')
             page.wait_for_timeout(250)
             no_overflow(page, f'{engine} {width} {hsh}')
