@@ -6,6 +6,7 @@ import {TEAMS,TEAM_MAP,DEFAULT_CONFIG,ENGINE_VERSION,simulateGame,simulateBatch,
 import {FORMATS,FORMAT_MAP,createTournament,simulateRound,simulateTournament,monteCarloTournament,ranked2026Field,swapTournamentSeeds,playablePairs} from './tournament.js';
 import {observed,loadPublicData,sourceStatus,rosterForTeam,rosterSourceForTeam,namedPlayer} from './observed.js';
 import {lineupRole,weeklySummary,currentLineup} from './weeklyLineup.js';
+import {loadManifestFreshness} from './dataFreshness.js';
 import {evaluatedMatchup,loadResearchSnapshot,researchStatus,researchSnapshot} from './research.js';
 import {loadPlayableCalibration,playableCalibrationSnapshot} from './playableCalibration.js';
 import {getPlayerEvidence,loadPlayerEvidence,observedPropRows} from './playerEvidence.js';
@@ -26,7 +27,7 @@ import {COMMITTEE_2026,CFP_SCHEDULE_2026,committeeRank,provisionalEliteGap} from
 const root=document.querySelector('#app');
 const firstGameSeed=freshSimulationSeed();
 const firstBracketSeed=freshSimulationSeed(firstGameSeed);
-const state={tournamentRuns:0,tab:'game',consolePane:'box',config:{...DEFAULT_CONFIG,seed:firstGameSeed},game:null,forecast:null,runNumber:1,running:false,progress:0,
+const state={freshness:null,tournamentRuns:0,tab:'game',consolePane:'box',config:{...DEFAULT_CONFIG,seed:firstGameSeed},game:null,forecast:null,runNumber:1,running:false,progress:0,
   worker:null,task:0,error:'',loading:true,datasets:[],selectedProp:null,format:'fbs12',
   tournament:createTournament('fbs12',undefined,firstBracketSeed),tournamentMC:null,lastTitleStudySeed:null,selectedMatch:null,playoffBusy:false,mcBusy:false,
   sourcesReady:false,bracketViewRound:0,bracketViewPage:0,bracketQuadrant:'all',seedFrom:0,seedTo:1,finale:null,finaleTimer:null,bracketMode:'atlas',showcase:null,showcaseToken:0,showcaseTimers:[],showcaseTicker:null,report:null};
@@ -45,7 +46,10 @@ const locationName=c=>c.venue==='a'?`${name(c.a)} home`:c.venue==='b'?`${name(c.
 const subtitle=(n,title,note)=>`<div class="chapter-head"><div class="chapter-kicker"><span>${n}</span><span class="chapter-rule"></span></div><div class="chapter-heading"><h2>${title}</h2>${note?`<p>${note}</p>`:''}</div></div>`;
 const safeLink=(url,label)=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} <span aria-hidden="true">↗</span></a>`;
 
-function header(){return `<a class="skip-link" href="#main">Skip to main content</a><header class="topbar"><div class="topbar-inner"><a href="#main" class="brand" aria-label="GRIDIRON LAB — independent college football simulator"><span class="brand-mark" aria-hidden="true"><b>GL</b></span><span class="brand-copy"><strong>GRIDIRON<span class="brand-slash">/</span>LAB <em class="era-logo-year">26</em></strong><small>COLLEGE FOOTBALL SIMULATOR · ORIGINAL FAN PROJECT</small></span></a><nav class="navigation" aria-label="Primary">${Object.entries(tabNames).map(([id,text])=>`<button type="button" class="nav-item ${state.tab===id?'active':''}" data-action="tab-${id}" aria-current="${state.tab===id?'page':'false'}">${esc(text)}</button>`).join('')}</nav><div class="topbar-meta"><span class="season-marker">2026</span><span>FBS / 138 TEAMS</span></div></div></header>`;}
+function header(){return `<a class="skip-link" href="#main">Skip to main content</a><header class="topbar"><div class="topbar-inner"><a href="#main" class="brand" aria-label="GRIDIRON LAB — independent college football simulator"><span class="brand-mark" aria-hidden="true"><b>GL</b></span><span class="brand-copy"><strong>GRIDIRON<span class="brand-slash">/</span>LAB <em class="era-logo-year">26</em></strong><small>COLLEGE FOOTBALL SIMULATOR · ORIGINAL FAN PROJECT</small></span></a><nav class="navigation" aria-label="Primary">${Object.entries(tabNames).map(([id,text])=>`<button type="button" class="nav-item ${state.tab===id?'active':''}" data-action="tab-${id}" aria-current="${state.tab===id?'page':'false'}">${esc(text)}</button>`).join('')}</nav><div class="topbar-meta"><span class="season-marker">2026</span><span>FBS / 138 TEAMS</span>${freshnessChip()}</div></div></header>${staleBanner()}`;}
+// Stale-data hook: driven only by public/data/manifest.json (see src/dataFreshness.js).
+function freshnessChip(){const f=state.freshness;if(!f?.cutoffLabel)return '';return `<span class="data-chip${f.stale?' data-chip-stale':''}" title="Published scores through ${esc(f.cutoff)}">DATA THRU ${esc(f.cutoffLabel.toUpperCase())}</span>`;}
+function staleBanner(){const f=state.freshness;if(!f?.stale)return '';const what=f.cutoffLabel?`Data through ${esc(f.cutoffLabel)}.`:'Data cutoff unknown.';return `<div class="stale-data-banner" role="status"><strong>${what} Refresh pending.</strong><span class="stale-data-detail"> Ratings and records may be out of date.</span></div>`;}
 function topper(section,title,description){return `<section class="page-intro" aria-label="${esc(section)}"><div class="page-intro-small"><span><span class="intro-pip" aria-hidden="true"></span>2026 COLLEGE FOOTBALL / ${esc(section)}</span><span>INDEPENDENT SIMULATOR · NOT NCAA-AFFILIATED</span></div><div class="page-intro-body"><div class="intro-copy"><span class="hero-edition">GRIDIRON LAB <b>SEASON 26</b></span><h1>${title}</h1><p>${description}</p></div><div class="intro-symbol" aria-hidden="true"><span class="intro-grid">I<br>II<br>III</span><span class="intro-monogram">26</span></div></div><div class="intro-stripes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></section>`;}
 function callout(message,cls=''){return `<div class="editor-note ${cls}" role="note"><span class="note-icon" aria-hidden="true">i</span><p>${message}</p></div>`;}
 function errorBox(){return state.error?`<div class="error-strip" role="alert">${esc(state.error)}</div>`:'';}
@@ -611,6 +615,7 @@ root.addEventListener('change',e=>{const b=e.target.closest('[data-field]');if(b
 // artifacts have not downloaded. Loading metadata never blocks the core game.
 state.game=simulateGame(state.config,state.config.seed);
 render();
+loadManifestFreshness().then(f=>{if(f){state.freshness=f;render();}});
 Promise.allSettled([loadPublicData(),loadResearchSnapshot(),loadModelComparison(),loadScoreEvidence(),loadPlayerModelEvaluation(),loadPlayableCalibration()]).then(results=>{
  const data=results[0].status==='fulfilled'?results[0].value:null;state.datasets=data?.payloads||[];const empirical=researchSnapshot(),cal=playableCalibrationSnapshot();if(empirical)state.datasets.push({prefix:'research',payload:empirical});if(cal)state.datasets.push({prefix:'playable-calibration',payload:cal});
  state.loading=false;state.sourcesReady=true;state.tournament=createTournament(state.format,undefined,state.tournament.seed);state.report=null;state.bracketViewRound=0;
