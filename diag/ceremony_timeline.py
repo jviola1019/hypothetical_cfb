@@ -19,16 +19,19 @@ with sync_playwright() as pw:
             page.on("console", lambda m: errs.append('console.' + m.type + ': ' + m.text) if m.type in ('error', 'warning') else None)
             page.goto(URL, wait_until="domcontentloaded")
             page.locator(".market-ledger").wait_for(timeout=60000)
-            page.wait_for_function("document.querySelector('.market-ledger').innerText.includes('850')", timeout=60000)
+            t1 = time.monotonic()
+            while '850' not in page.locator('.market-ledger').inner_text() and time.monotonic() - t1 < 60: time.sleep(0.3)
             page.locator('[data-action="tab-playoff"]').click()
             page.locator('[data-field="format"]').select_option("fullFbs138")
             seed = page.locator('.tournament-overview').get_attribute('data-tournament-seed')
             page.evaluate(OBS); c0 = time.monotonic()
             page.locator('[data-action="playoff-run"]').click(timeout=30000)
-            try:
-                page.wait_for_function("(() => { const o = document.querySelector('#dynasty-showcase'); return !o || o.dataset.phase === 'finish'; })()", timeout=70000, polling=200)
-            except Exception as e:
-                errs.append('WAIT ' + str(e)[:200])
+            done = False
+            while time.monotonic() - c0 < 70:
+                if page.evaluate("() => { const o = document.querySelector('#dynasty-showcase'); return !o || o.dataset.phase === 'finish'; }"):
+                    done = True; break
+                time.sleep(0.2)
+            if not done: errs.append('WAIT: no finish within 70 s')
             log = page.evaluate("window.__log"); champ = next((x['t'] for x in log if x['p'].startswith('champion')), None)
             r = {"width": width, "rep": rep, "seed": seed, "wall": round(time.monotonic() - c0, 1), "championAt": champ, "maxFrameGap": page.evaluate("window.__maxGap"), "log": log, "errors": errs[:8]}
             print(json.dumps(r), flush=True); results.append(r); ctx.close()
