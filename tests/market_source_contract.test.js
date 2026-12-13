@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {legacyCss,cascadeIndex,assertShippedInBundle} from './helpers/designCss.mjs';
 import {readFileSync} from 'node:fs';
 const app=readFileSync(new URL('../src/app.js',import.meta.url),'utf8');
-const css=readFileSync(new URL('../src/styles.css',import.meta.url),'utf8');
+const css=legacyCss('styles');
 test('public Game tab reports auditable exact counts instead of unlabeled sampling odds',()=>{
  const game=app.slice(app.indexOf('function marketLedgerView('),app.indexOf('function propTable()'));
  for(const key of ['v.wins.a','v.wins.b','v.cover.a','v.cover.b','v.cover.push','v.points.over','v.points.under','v.points.push','v.joint.winAndNoCover','v.joint.lossAndCover']) assert.ok(game.includes(key),key);

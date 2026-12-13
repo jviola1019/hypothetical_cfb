@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {legacyCss,cascadeIndex,assertShippedInBundle} from './helpers/designCss.mjs';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const html=read('index.html'),app=read('src/app.js'),css=read('src/stadium-edition.css'),
+const html=read('index.html'),app=read('src/app.js'),css=legacyCss('stadium-edition'),
   svg=read('public/assets/night-stadium.svg'),charts=read('src/charts.js');
 const luminance=hex=>hex.slice(1).match(/.{2}/g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,n,i)=>s+n*[.2126,.7152,.0722][i],0);
 const contrast=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
@@ -11,7 +12,7 @@ test('original college football identity does not copy NCAA or EA publisher mark
  assert.match(app,/NOT NCAA-AFFILIATED/);
  assert.match(app,/brand-mark.*?<b>GL<\/b>/);
  assert.doesNotMatch(html,/ncaa\.org\/.*?\.svg|ncaa\.png|ncaa-logo/i);
- assert.match(html,/src\/stadium-edition\.css/);
+ assertShippedInBundle(html,'stadium-edition');
  assert.match(svg,/<svg /);
  assert.doesNotMatch(svg,/<script\b|<foreignObject\b|<image\b|(?:href|xlink:href)="https?:/i);
 });

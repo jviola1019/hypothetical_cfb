@@ -5,6 +5,7 @@ import {SHOWCASE,ceremonyTimeline,minimumChampionWaitMs} from '../src/dynastyCer
 import {tournamentReport,scoreboxFor} from '../src/tournamentHonors.js';
 import {createTournament,simulateRound,simulateTournament,defaultParticipants} from '../src/tournament.js';
 import {simulateGame,DEFAULT_CONFIG} from '../src/engine.js';
+import {legacyCss,cascadeIndex,assertShippedInBundle} from './helpers/designCss.mjs';
 import {installRosterSnapshot} from '../src/observed.js';
 const data=JSON.parse(readFileSync(new URL('../public/data/rosters-2026.json',import.meta.url),'utf8'));
 installRosterSnapshot(data);
@@ -84,8 +85,8 @@ test('offensive awards are exact aggregates of simulated player box totals; indi
  assert.match(r.awards.dpoy.method,/synthetic|simulated/);
 });
 test('all three tabs use the final vintage theme, true seeded ceremony, complete bracket and source-graded scorebox UX',()=>{
- const html=read('index.html'),app=read('src/app.js'),css=read('src/heritage-dynasty.css');
- assert.match(html,/heritage-dynasty\.css/);
+ const html=read('index.html'),app=read('src/app.js'),css=legacyCss('heritage-dynasty');
+ assertShippedInBundle(html,'heritage-dynasty');
  assert.match(app,/function showcaseOverlay\(/);
  assert.match(app,/function fullBracketView\(/);
  assert.match(app,/function scoreboardAudit\(/);

@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {DEFAULT_CONFIG,simulateBatch,simulateGame,hash32} from '../src/engine.js';
 import {createTournament,simulateTournament} from '../src/tournament.js';
+import {legacyCss,cascadeIndex,assertShippedInBundle} from './helpers/designCss.mjs';
 import {evaluatedMatchup} from '../src/research.js';
 const app=readFileSync(new URL('../src/app.js',import.meta.url),'utf8');
-const css=readFileSync(new URL('../src/styles.css',import.meta.url),'utf8');
+const css=legacyCss('styles');
 
 test('pressbox keeps exactly three distinct top-level destinations and only three editable game selectors',()=>{
  assert.match(app,/tabNames=\{game:'Game',playoff:'Playoffs',research:'Model & validation'\}/);

@@ -4,14 +4,14 @@
    This file intentionally loads AFTER the 2026 color-kit layer. */
 :root{--classic-ink:#0d0e12;--classic-plate:#22242a;--classic-ivory:#f0eeeb;--classic-steel:#a8abae;--classic-active:#a32635;--classic-deep:#5d1523;--classic-ui:'Arial Narrow','Roboto Condensed',Tahoma,Arial,sans-serif}
 body{background:#090b10!important;color:#f3f0ed!important}
-.topbar{background:linear-gradient(0deg,#11131de9,#090b13cb),url('../public/assets/heritage-stadium.svg') center 41%/cover!important;border-bottom:2px solid #a8a8ac!important}
+.topbar{background:linear-gradient(0deg,#11131de9,#090b13cb),url('../../../public/assets/heritage-stadium.svg') center 41%/cover!important;border-bottom:2px solid #a8a8ac!important}
 .topbar .brand-copy strong{font:900 clamp(28px,3.85vw,57px)/.94 var(--classic-ui)!important;font-stretch:condensed!important;font-style:italic!important;letter-spacing:-.032em!important;text-shadow:3px 4px #050609!important}
 .topbar .brand-copy small{font:700 clamp(10px,1vw,14px)/1.12 var(--classic-ui)!important;letter-spacing:.15em!important;font-style:normal!important;margin-left:18px!important}
 .topbar .nav-item,.era-menu-item,.era-metal-strip,.era-pane-title,.era-score-row b,.era-score-row strong,.era-bracket-column h3,.era-bracket-team b,.era-subtabs button,.era-report-heading strong,.era-keybar,.award-card h4,.awards-head strong{font-family:var(--classic-ui)!important;font-style:normal!important;font-weight:800!important;letter-spacing:.018em!important}
 .topbar .nav-item{font-size:clamp(16px,1.65vw,23px)!important}
 .era-menu-item{font-size:clamp(15px,1.46vw,20px)!important}
 .era-menu-item.selected,.topbar .nav-item.active,.topbar .nav-item[aria-current='page']{background:linear-gradient(#b13240,#79202d 87%)!important;border-top-color:#e8b0b1!important}
-.era-console-board{background:linear-gradient(#1d1d23f7,#090b10f7),url('../public/assets/heritage-stadium.svg') 40% 50%/cover!important;border:2px solid #8d9095!important;box-shadow:inset 0 0 0 1px #17191c,0 10px 24px #0009!important}
+.era-console-board{background:linear-gradient(#1d1d23f7,#090b10f7),url('../../../public/assets/heritage-stadium.svg') 40% 50%/cover!important;border:2px solid #8d9095!important;box-shadow:inset 0 0 0 1px #17191c,0 10px 24px #0009!important}
 .era-left-rail,.era-right-rail{background:linear-gradient(#17191dee,#101117f5)!important;border-color:#797b7f!important}
 .era-metal-strip,.era-pane-title{background:linear-gradient(#dededc,#96999c 48%,#484c52)!important;border-top:1px solid #f4f3f0!important;border-bottom:2px solid #4d5054!important;color:#16171b!important;text-shadow:0 1px #fff6!important}
 .era-pane-title{color:#f3f0ea!important;background:linear-gradient(#515359,#22252a 77%)!important;text-shadow:0 1px #000!important}
@@ -39,7 +39,7 @@ body{background:#090b10!important;color:#f3f0ed!important}
 }
 /* Realistic illustrated render engine: photos recolored to selected 2026 kit.
    Preserve the existing original vector as a fallback if an asset fails. */
-.era-uniform-stage{background:linear-gradient(180deg,#15152170 0%,#1c1c2550 53%,#06080ddf 100%),url('../public/assets/heritage-stadium.svg') center 53%/cover no-repeat!important;border-color:#818388!important}
+.era-uniform-stage{background:linear-gradient(180deg,#15152170 0%,#1c1c2550 53%,#06080ddf 100%),url('../../../public/assets/heritage-stadium.svg') center 53%/cover no-repeat!important;border-color:#818388!important}
 .era-uniform-stage:after{background:repeating-linear-gradient(0deg,transparent 0 3px,#03030717 4px),linear-gradient(90deg,#05060b6e,transparent 24%,transparent 78%,#05060b75)!important;z-index:7!important}
 .era-athlete-matchup{min-height:100%!important}
 .era-athlete-panel{min-height:100%!important;background:radial-gradient(ellipse 80% 60% at 49% 52%,color-mix(in srgb,var(--school-main) 18%,transparent),transparent 85%)!important}
@@ -62,7 +62,7 @@ body{background:#090b10!important;color:#f3f0ed!important}
 .era-stat h3,.era-subpane-one h3{font-family:var(--classic-ui)!important}
 .era-subtabs button{font-size:clamp(13px,1.2vw,17px)!important}
 /* Bracket: black scoreboard slots, silver rails and team-specific trim, not card stacks. */
-.era-playoff-board .era-bracket-preview{background:linear-gradient(#111318eb,#0a0b0ee8),url('../public/assets/heritage-stadium.svg') 50% 57%/cover!important}
+.era-playoff-board .era-bracket-preview{background:linear-gradient(#111318eb,#0a0b0ee8),url('../../../public/assets/heritage-stadium.svg') 50% 57%/cover!important}
 .era-playoff-board .era-bracket-column h3{font-family:var(--classic-ui)!important;font-size:clamp(14px,1.35vw,20px)!important;text-align:center!important;font-style:normal!important}
 .era-playoff-board .era-bracket-match{border:1px solid #92969c!important;box-shadow:0 1px #07080a, inset 0 1px #dfdfdf22!important;background:#14161a!important;border-radius:0!important}
 .era-playoff-board .era-bracket-team{min-height:29px!important}
@@ -172,13 +172,13 @@ body{background:#090b10!important;color:#f3f0ed!important}
    compact and noisy, not claims of any real stadium or team venue. */
 .era-game-board .era-uniform-stage{background:
  linear-gradient(180deg,#080a1160 0%,#0e111a39 44%,#05060ada 100%),
- url('../public/assets/retro-night-stadium.webp') center 56%/cover no-repeat!important}
+ url('../../../public/assets/retro-night-stadium.webp') center 56%/cover no-repeat!important}
 .era-playoff-board .era-bracket-preview{background:
  linear-gradient(#0a0b11e7,#0b0d10ea),
- url('../public/assets/retro-night-stadium.webp') center/cover no-repeat!important}
+ url('../../../public/assets/retro-night-stadium.webp') center/cover no-repeat!important}
 .dynasty-showcase{background:
  linear-gradient(#060811ed,#0a0c11ea),
- url('../public/assets/retro-night-stadium.webp') center/cover no-repeat!important}
+ url('../../../public/assets/retro-night-stadium.webp') center/cover no-repeat!important}
 
 /* PR13 visual audit: eliminate clipped anonymous award figures and unreadable final line. */
 .awards-showcase .award-visual-model{mask-image:linear-gradient(90deg,transparent 0%,#000 22%)!important;overflow:hidden!important}
@@ -194,7 +194,7 @@ body{background:#090b10!important;color:#f3f0ed!important}
 
 /* Visual screenshot review: show helmet/face in each award, not cropped shoulder strips.
    Use the bundled original crowd image behind the athletes, never a UI mockup. */
-.era-uniform-stage{background:linear-gradient(180deg,rgba(5,7,14,.39),rgba(8,11,17,.12) 42%,rgba(3,5,9,.8) 100%),url('../public/assets/retro-night-stadium.webp') center 53%/cover no-repeat!important}
+.era-uniform-stage{background:linear-gradient(180deg,rgba(5,7,14,.39),rgba(8,11,17,.12) 42%,rgba(3,5,9,.8) 100%),url('../../../public/assets/retro-night-stadium.webp') center 53%/cover no-repeat!important}
 .awards-showcase .award-visual-model .retro-player-image,
 .dynasty-showcase.stage-awards .award-visual-model .retro-player-image,
 .dynasty-showcase.stage-finish .award-visual-model .retro-player-image{left:-35%!important;right:auto!important;top:-10%!important;bottom:auto!important;height:155%!important}

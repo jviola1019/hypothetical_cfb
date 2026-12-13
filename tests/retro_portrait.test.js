@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,statSync} from 'node:fs';
 import {tintPixel,repairJerseyMask} from '../src/retroPortraits.js';
+import {legacyCss,cascadeIndex,assertShippedInBundle} from './helpers/designCss.mjs';
 import {teamKit} from '../src/teamKits.js';
 const root=new URL('../',import.meta.url);
 const read=p=>readFileSync(new URL(p,root),'utf8');
@@ -25,8 +26,8 @@ test('tinting changes actual pigment without changing transparent or non-uniform
  assert.ok(shell[0]>shell[2]*.8,'LSU gold helmet should not remain the neutral blue helmet');
 });
 test('stage is photo-first and source data stays real, using semantic menu controls',()=>{
- const html=read('index.html'),app=read('src/app.js'),css=read('src/retroAuthentic.css');
- assert.ok(html.indexOf('src/retroAuthentic.css')>html.indexOf('src/teamUniformStage.css'));
+ const html=read('index.html'),app=read('src/app.js'),css=legacyCss('retroAuthentic');
+ assertShippedInBundle(html,'retroAuthentic');assert.ok(cascadeIndex('retroAuthentic')>cascadeIndex('teamUniformStage'));
  assert.match(app,/mountRetroPortraits\(root\)/);
  assert.match(app,/data-retro-player=\"qb\"/);
  assert.match(app,/data-retro-player=\"runner\"/);
@@ -48,7 +49,7 @@ test('jersey matte repair recolors green source gaps without affecting skin or h
 });
 
 test('photo stadium and visible full portrait heads rather than clipped award shoulders',()=>{
- const css=read('src/retroAuthentic.css');
+ const css=legacyCss('retroAuthentic');
  assert.ok(css.includes('retro-night-stadium.webp'));
  assert.ok(css.includes('left:-35%!important'));
  assert.ok(css.includes('jersey matte repair')===false); // correction lives in JS, not CSS filtering

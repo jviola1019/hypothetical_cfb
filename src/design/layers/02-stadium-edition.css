@@ -42,7 +42,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,su
 .season-marker{display:inline-block;background:var(--accent);border:0;padding:3px 7px;color:#120a07;font:800 12px var(--display);transform:skew(-8deg)}
 /* The stadium illustration is original vector artwork, not a publisher game asset. */
 .page-intro{min-height:0;margin:0 calc(-1 * clamp(18px,3.6vw,58px));padding:19px clamp(18px,3.6vw,58px) 29px;overflow:hidden;color:#fff;
- background-image:linear-gradient(90deg,rgba(7,10,15,.98) 0%,rgba(8,12,19,.94) 40%,rgba(8,12,19,.69) 72%,rgba(8,12,19,.3) 100%),url('../public/assets/night-stadium.svg');
+ background-image:linear-gradient(90deg,rgba(7,10,15,.98) 0%,rgba(8,12,19,.94) 40%,rgba(8,12,19,.69) 72%,rgba(8,12,19,.3) 100%),url('../../../public/assets/night-stadium.svg');
  background-color:#0a101b;background-position:center,center 50%;background-size:cover;border-bottom:4px solid #e85d38
 }
 .page-intro:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 6px,#fff 7px,transparent 8px);opacity:.016;pointer-events:none}
@@ -258,7 +258,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,su
 .tournament-overview>div{background:#fff;border:1px solid #cbd1d8;color:#1c2731}
 .tournament-overview small{color:#667380}
 .tournament-overview b{color:#1a252f;font:900 26px var(--display)}
-.champion-banner{position:relative;overflow:hidden;background-image:linear-gradient(90deg,#080b10 0%,rgba(9,12,18,.86) 60%,rgba(9,12,18,.38) 100%),url('../public/assets/night-stadium.svg');background-size:cover;background-position:center;border:1px solid #3b454e;border-left:5px solid #f06b44;color:#fff;box-shadow:none}
+.champion-banner{position:relative;overflow:hidden;background-image:linear-gradient(90deg,#080b10 0%,rgba(9,12,18,.86) 60%,rgba(9,12,18,.38) 100%),url('../../../public/assets/night-stadium.svg');background-size:cover;background-position:center;border:1px solid #3b454e;border-left:5px solid #f06b44;color:#fff;box-shadow:none}
 .champion-banner span{color:#ffa789;font:700 10px var(--mono)}
 .champion-banner h2{color:#fff;font:900 clamp(43px,5vw,76px)/.9 var(--display)}
 .champion-banner p{color:#d8e0e5}

@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {legacyCss,cascadeIndex,assertShippedInBundle} from './helpers/designCss.mjs';
 import {SHOWCASE} from '../src/dynastyCeremony.js';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const html=read('index.html'),css=read('src/retro-06.css');
+const html=read('index.html'),css=legacyCss('retro-06');
 const app=read('src/app.js'),charts=read('src/charts.js');
 const contrast=(a,b)=>{
  const lum=h=>h.slice(1).match(/.{2}/g).map(v=>parseInt(v,16)/255)
@@ -12,9 +13,9 @@ const contrast=(a,b)=>{
  const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);
 };
 test('Retro 06 loads last, with readable graphite/crimson independent brand',()=>{
- assert.match(html,/src\/retro-06\.css/);
- assert.ok(html.indexOf('src/retro-06.css')>html.indexOf('src/heritage-dynasty.css'));
- assert.ok(html.indexOf('src/retro-06.css')>html.indexOf('src/stadium-edition.css'));
+ assertShippedInBundle(html,'retro-06');
+ assert.ok(cascadeIndex('retro-06')>cascadeIndex('heritage-dynasty'));
+ assert.ok(cascadeIndex('retro-06')>cascadeIndex('stadium-edition'));
  assert.match(css,/--retro-red:#a52b39/);
  assert.match(css,/--retro-slate:#24272d/);
  assert.match(css,/Roboto Condensed/);

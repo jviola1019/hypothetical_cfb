@@ -2,7 +2,6 @@
    Design language: arcade hardware, broadcast telemetry, printed stadium tickets,
    sharp track markings and a spotlight arena. No EA/NCAA/team artwork.
 */
-@import url('https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Saira+Condensed:wght@500;600;700;800;900&display=swap');
 :root{
  --night:#0a0e19;--panel:#101729;--panel-2:#192239;--panel-3:#222e44;
  --cream:#e8ecf1;--paper:#d8e1e9;--surface:#f8f9f6;--ink:#121c2d;
@@ -33,7 +32,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,su
 .season-marker{background:#b7f530;color:#0b1725;font:900 14px var(--display);transform:none;padding:3px 10px}
 .page-intro{min-height:310px;padding-top:31px;padding-bottom:38px;border-bottom:9px solid #b7f530;background-image:
 linear-gradient(90deg,rgba(4,11,25,.98),rgba(11,24,48,.97) 42%,rgba(13,27,50,.65) 85%),
-url('../public/assets/night-stadium.svg');background-position:center;background-size:cover}
+url('../../../public/assets/night-stadium.svg');background-position:center;background-size:cover}
 .page-intro:after{display:block;position:absolute;inset:0;content:"";pointer-events:none;opacity:.22;background-image:repeating-linear-gradient(-27deg,transparent 0 64px,#91f3fc 65px,transparent 66px);mix-blend-mode:screen}
 .page-intro:before{opacity:.03}
 .page-intro-small,.hero-edition{font:700 11px var(--mono);letter-spacing:.07em;color:#c6f7fb}

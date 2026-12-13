@@ -2,7 +2,6 @@
   Original indie football game visual system, not NCAA / EA artwork.
   Vintage game-day ticket typography, PS2-era scoreboard and university annual.
 */
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Graduate&family=Red+Hat+Mono:wght@400;500;600;700&display=swap');
 :root{--night:#17283e;--panel:#26394b;--panel-2:#34434e;--panel-3:#495458;--cream:#f6ecd8;--ink:#203146;--paper:#e7dfca;--surface:#fbf5e7;--text:#21344a;--sub:#4c5b63;--faint:#7a796e;--rule:#b8ad97;--rule-bright:#90836e;--lime:#c4a16e;--lime-soft:#e9d8b1;--accent:#bc945a;--cool:#7999a6;--warm:#853a3c;--font:'Archivo',Arial,sans-serif;--display:'Graduate',Georgia,serif;--mono:'Red Hat Mono',monospace;--page:1500px}
 html{background:#e7dfca;scroll-padding-top:86px}
 body{background:#e7dfca!important;color:#233549!important;font:500 14px/1.56 var(--font);background-image:repeating-linear-gradient(0deg,rgba(106,86,58,.033) 0 1px,transparent 1px 17px)!important}
@@ -24,7 +23,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,su
 .nav-item.active{background:#ead9b6;border-color:#aa864b;border-bottom:3px solid #744332;color:#24344a;text-shadow:none;box-shadow:inset 0 2px #fff7e5}
 .topbar-meta{border-left:2px solid #9c866b;color:#dfd0b2;font:700 10px var(--mono)}
 .season-marker{background:#e2ca93;border:2px solid #9a793f;color:#253b53;padding:4px 9px;font:700 14px var(--mono);transform:none}
-.page-intro{min-height:305px;margin:0 calc(-1 * clamp(18px,3.6vw,58px));padding:25px clamp(18px,3.6vw,58px) 40px;overflow:hidden;color:#fff;position:relative;background-image:linear-gradient(90deg,#18273be9 0%,#26364bdc 38%,#293b52a4 70%,#22354b8c),url('../public/assets/heritage-stadium.svg');background-size:cover;background-position:center 52%;border-top:6px solid #c3a56d;border-bottom:10px double #d4bd8b}
+.page-intro{min-height:305px;margin:0 calc(-1 * clamp(18px,3.6vw,58px));padding:25px clamp(18px,3.6vw,58px) 40px;overflow:hidden;color:#fff;position:relative;background-image:linear-gradient(90deg,#18273be9 0%,#26364bdc 38%,#293b52a4 70%,#22354b8c),url('../../../public/assets/heritage-stadium.svg');background-size:cover;background-position:center 52%;border-top:6px solid #c3a56d;border-bottom:10px double #d4bd8b}
 .page-intro:before{content:"";position:absolute;inset:0;opacity:.13;background:repeating-linear-gradient(0deg,transparent 0 3px,#e6d6b6 4px,transparent 5px);pointer-events:none}
 .page-intro:after{content:"";position:absolute;inset:auto 0 0;height:16px;opacity:1;background:repeating-linear-gradient(90deg,#f0d2a0 0 36px,#7b343b 36px 43px,#1b3047 43px 80px);mix-blend-mode:normal}
 .page-intro-small{color:#f1d7a7;font:700 10px var(--mono);letter-spacing:.06em}
@@ -226,7 +225,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,su
 /* FULLY-TIMED BROADCAST — fixed, accessible dialog, live seeded game progression */
 .dynasty-showcase{position:fixed;inset:0;z-index:9999;display:block;overflow-y:auto;overscroll-behavior:contain;background:#17283b;color:#fff1d2;isolation:isolate;contain:layout;--shine:#e5c58b}
 .showcase-vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 10%,#090f1ac9 90%),linear-gradient(165deg,#14283b,#33495a 60%,#141d2b)}
-.showcase-crowd{position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(#10203555,#213e5488),url('../public/assets/heritage-stadium.svg');background-size:cover;background-position:center;opacity:.38;filter:sepia(.25)}
+.showcase-crowd{position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(#10203555,#213e5488),url('../../../public/assets/heritage-stadium.svg');background-size:cover;background-position:center;opacity:.38;filter:sepia(.25)}
 .showcase-inner{position:relative;z-index:3;max-width:1240px;min-height:100vh;margin:0 auto;display:flex;flex-direction:column;padding:clamp(12px,2vw,27px)}
 .showcase-scorestrip,.showcase-crawl{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:11px 15px;background:#162b3d;border:4px double #bfa06d;color:#f4ddb0;font:700 11px var(--mono);letter-spacing:.045em}
 .showcase-scorestrip b{font:400 clamp(14px,1.8vw,24px) var(--display);color:#f9e5bc}
