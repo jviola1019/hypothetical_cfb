@@ -105,3 +105,25 @@ pip install playwright==1.57.0   # CI uses mcr.microsoft.com/playwright/python:v
 GRIDIRON_ENGINES=chromium,webkit python3 tests/redesign_baseline_browser.py
 # output: /tmp/redesign-baseline/{baseline.json,screens/*.png}
 ```
+
+## 6. Phase 2 measurement (tokens, single bundle, self-hosted fonts)
+
+Same harness, same local Chromium, same profile. One run each; single runs vary, so
+treat differences under about 10% in timing as noise.
+
+| Metric | Phase 0 baseline | Phase 2 | Budget |
+|---|---|---|---|
+| First-load CSS | 61.7 KB gzip in 8 files, plus 5.0 KB from 6 Google stylesheets | **36.9 KB gzip, 1 file** (`src/design/bundle.css`, 183.9 KB raw) | ≤ 45 KB, met |
+| Remote font or style hosts | `fonts.googleapis.com`, `fonts.gstatic.com` | **none** | 0, met |
+| Fonts at first load | 6 woff2, 187.6 KB, remote | **6 woff2, 96.2 KB**, self-hosted (the same six faces) | ≤ 120 KB, met |
+| Fonts shipped in total | n/a | 8 files, 124,964 bytes; `barlow-condensed-400` (13.5 KB) loads only for `<option>` text in an open desktop dropdown | see the PR note |
+| First-load JS | 89.0 KB gzip plus worker 1.1 KB | 90.1 KB gzip including the worker (same 26 files) | unchanged |
+| LCP | 5.67–5.72 s | 5.04 s | ≤ 2.5 s, still not met |
+| Long tasks during load | 4–6, max 632–708 ms | 7, max 691 ms | not met |
+| Menu tap to next paint (proxy) | 600–760 ms | 808 ms | not met; within run-to-run noise of this harness |
+
+Rendering is unchanged: `tests/css_bundle_equivalence_browser.py` compares the computed
+style of every element, plus `::before` and `::after` wherever they generate a box,
+between the pruned bundle and the unpruned concatenation of the eight former files. It
+covers 10 states (the game tab, its 4 sub-tabs, the 12- and 138-team brackets, the
+finished ceremony, the trophy case and research) at 320, 768 and 1366 px.

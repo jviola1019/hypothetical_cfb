@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {FBS_TEAMS,FCS_REFERENCE} from '../src/catalog.js';
 import {FBS_KITS,FCS_KITS,teamKit,kitStyle,jerseyClash,teamKitCoverage} from '../src/teamKits.js';
 import {athleteModel,helmetBadge} from '../src/playerArtwork.js';
+import {legacyCss,cascadeIndex,assertShippedInBundle} from './helpers/designCss.mjs';
 import {teamAccent,teamAccentIsCurated} from '../src/branding.js';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const lum=h=>h.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0);
@@ -80,8 +81,8 @@ test('untrusted inputs cannot introduce SVG markup or CSS style values',()=>{
  assert.match(kitStyle('not-a-team'),/--school-main:#[a-fA-F0-9]{6}/);
 });
 test('all visual source layers are separate from reproducible scoring and stats engines',()=>{
- const index=read('index.html'),css=read('src/teamUniformStage.css'),app=read('src/app.js'),pkg=read('package.json');
- assert.ok(index.indexOf('src/teamUniformStage.css')>index.indexOf('src/console-era.css'));
+ const index=read('index.html'),css=legacyCss('teamUniformStage'),app=read('src/app.js'),pkg=read('package.json');
+ assertShippedInBundle(index,'teamUniformStage');assert.ok(cascadeIndex('teamUniformStage')>cascadeIndex('console-era'));
  assert.match(pkg,/node --check src\/teamKits\.js/);
  assert.match(app,/import \{teamKit,kitStyle,jerseyClash\} from '\.\/teamKits\.js'/);
  assert.match(app,/athleteModel\(c\.a/);

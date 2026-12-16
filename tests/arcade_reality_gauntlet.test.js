@@ -6,6 +6,7 @@ import {COMMITTEE_2026,CFP_SCHEDULE_2026,CFP_PREVIEW_ASSUMPTIONS_2026,provisiona
 import {installResearchSnapshot,evaluatedMatchup} from '../src/research.js';
 import {installSeasonSnapshot,installRosterSnapshot,namedPlayer} from '../src/observed.js';
 import {DEFAULT_CONFIG,gameplayBalanceFor,teamProfile,simulateBatch} from '../src/engine.js';
+import {legacyCss,cascadeIndex,assertShippedInBundle} from './helpers/designCss.mjs';
 import {rulesOrder,FORMAT_MAP,createTournament,defaultParticipants,playablePairs,simulateRound,simulateTournament} from '../src/tournament.js';
 const data=name=>JSON.parse(readFileSync(new URL('../public/data/'+name,import.meta.url),'utf8'));
 const ids=new Set(FBS_TEAMS.map(x=>x.id));
@@ -126,8 +127,8 @@ test('2026 secondary quarterback scouting never duplicates the QB1 identity or f
 test('arcade UI includes tournament theater, round control and reduced-motion fallbacks',()=>{
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  const app=readFileSync(new URL('../src/app.js',import.meta.url),'utf8');
- const css=readFileSync(new URL('../src/cartridge.css',import.meta.url),'utf8');
- assert.match(html,/src\/cartridge\.css/);
+ const css=legacyCss('cartridge');
+ assertShippedInBundle(html,'cartridge');
  assert.match(app,/function playoffTheater\(/);
  assert.match(app,/runTournament\(a==='playoff-next'\)/);
  assert.match(app,/role="progressbar"/);

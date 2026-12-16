@@ -1,0 +1,29 @@
+/* Night Game 26 design tokens (Phase 2). Role-named custom properties only;
+ * defining them changes no rendering. Screens adopt them as they are rebuilt
+ * in Phases 3-4. Team colours are NOT tokens here: --team-a / --team-b are set
+ * per element from src/teamKits.js.
+ * Contrast notes: --signal-red-500 on --ink-900 is 4.47:1, so use it only for
+ * fills under --chrome-100 text, large text, or non-text indicators. */
+:root{
+ --ink-900:#0B0E14;
+ --steel-800:#1A2030;
+ --steel-700:#252D40;
+ --steel-300:#9AA6BC;
+ --chrome-100:#E9EEF5;
+ --chrome-grad:linear-gradient(180deg,#F6F8FB 0%,#9AA6B8 55%,#5B6577 100%);
+ --signal-red-600:#B81F33;
+ --signal-red-500:#E0394B;
+ --amber-400:#F5B53D;
+ --ticker-700:#0F2F66;
+ --field-600:#1F6B3A;
+ --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-12:48px;
+ --radius-0:0;--radius-1:2px;
+ --target-min:44px;
+ --font-display:'Barlow Condensed','Arial Narrow',Arial,sans-serif;
+ --font-ui:'Roboto Condensed','Arial Narrow',Arial,sans-serif;
+ --dur-instant:80ms;--dur-fast:140ms;--dur-base:220ms;--dur-sweep:420ms;--dur-intro:900ms;
+ --ease-snap:cubic-bezier(.2,.9,.1,1);
+ --ease-sweep:cubic-bezier(.65,0,.35,1);
+ --ease-settle:cubic-bezier(.34,1.56,.64,1);
+ --fps-figure:24;--fps-sprite:12;
+}

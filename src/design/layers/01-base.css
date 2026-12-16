@@ -1,7 +1,6 @@
 /* PRESSBOX / NIGHT SHIFT — An original editorial sports information system.
  * Source order and tokens stay readable; no CSS framework or third-party JS.
  */
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap');
 :root{
  --night:#080c0b;--panel:#111a17;--panel-2:#18231e;--panel-3:#202d25;
  --cream:#f1f0e7;--ink:#1a241b;--lime:#d5ef67;--lime-soft:#a0b95d;

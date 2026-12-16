@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {legacyCss,cascadeIndex,assertShippedInBundle} from './helpers/designCss.mjs';
 import {readFileSync} from 'node:fs';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
-const app=read('src/app.js'),css=read('src/console-era.css'),html=read('index.html');
+const app=read('src/app.js'),css=legacyCss('console-era'),html=read('index.html');
 test('console shell follows the real reference composition with three functional modes',()=>{
- assert.ok(html.indexOf('src/console-era.css')>html.indexOf('src/retro-06.css'));
+ assertShippedInBundle(html,'console-era');assert.ok(cascadeIndex('console-era')>cascadeIndex('retro-06'));
  assert.match(app,/tabNames=\{game:'Game',playoff:'Playoffs',research:'Model & validation'\}/);
  for(const fn of ['consoleMenu','consoleScorecard','consolePlayerArt','consoleGamePane','consoleGameContext','consoleBracketBoard','consolePlayoffShell','consoleResearchShell','consoleKeys']){
    assert.ok(app.includes('function '+fn+'('),'Missing real component: '+fn);

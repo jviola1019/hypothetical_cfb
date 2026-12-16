@@ -35,3 +35,18 @@ The upstream `cfbfastR-data` play-level CSVs for 2025 and 2026 originate from Co
 *Source:* https://github.com/sportsdataverse/cfbfastR-data/tree/main/player_stats/csv (2025–2026 files); retrieval from public GitHub during the refresh job. The published JSON manifest includes season, source URL, SHA256 of the source CSV, processed-row counts, date cutoff and number of summaries. **An unread raw feed/contract or absent data license does not justify distributing a replacement corpus.** Consult counsel/provider before republishing season-wide participant rosters from earlier versions.
 
 *Model source:* public schedule CSVs 2023–2026, https://github.com/sportsdataverse/cfbfastR-data/tree/main/schedules/csv; the 2026 source may lag November 21. Results are descriptive snapshots and all pregame evaluation features are updated only after the relevant scored game.
+
+## Art and motion assets
+
+Every visual asset that ships must be original or openly licensed, with its licence in the
+repository. No league, conference, bowl, playoff or school logos or marks, and no real
+player names, numbers or likenesses on art.
+
+| Asset | Source and licence | Added | Notes |
+|---|---|---|---|
+| Barlow Condensed, 400/600/700/800/900 normal and 700/900 italic (`public/fonts/barlow-condensed-*.woff2`) | The Barlow Project Authors, SIL OFL 1.1 (`public/fonts/OFL-BarlowCondensed.txt`), no Reserved Font Name | Phase 2 | Self-hosted Latin subset; method in `public/fonts/README.md` |
+| Roboto Condensed, variable weight 400–900 (`public/fonts/roboto-condensed-wght-400-900.woff2`) | The Roboto Project Authors, SIL OFL 1.1 (`public/fonts/OFL-RobotoCondensed.txt`), no Reserved Font Name | Phase 2 | Self-hosted Latin subset, weight axis limited to 400–900 |
+
+The two families replace the same faces the page loaded from Google Fonts before Phase 2,
+so the site no longer contacts any third-party host at runtime. Earlier art in
+`public/assets/` predates this table; it is reviewed in a later phase (decision D4).

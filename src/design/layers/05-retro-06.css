@@ -3,7 +3,6 @@
    Inspired by early-2000s football game menu geometry. No EA/NCAA graphics.
    Stadium SVG is an existing project-authored independent illustration.
 */
-@import url('https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;500;600;700&display=swap');
 :root{
   --night:#111318; --panel:#1b1e23; --panel-2:#252930; --panel-3:#30343b;
   --cream:#f1efe9; --ink:#111318; --paper:#171a1e; --surface:#24282e;
@@ -22,7 +21,7 @@ html{background:#111318!important;scroll-padding-top:93px}
 body{margin:0!important;background:#13151a!important;background-image:none!important;color:#e9e8e4!important;font:400 14px/1.47 var(--font)!important;letter-spacing:0!important}
 h1,h2,h3,h4,h5,p,small,li,button,select,input,caption,th,td{font-style:normal!important}
 h1,h2,h3,h4,h5{font-family:var(--display)!important;letter-spacing:.012em!important}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(90deg,rgba(11,13,18,.97),rgba(11,13,18,.82)),url("../public/assets/heritage-stadium.svg") center top/cover no-repeat;opacity:.5}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(90deg,rgba(11,13,18,.97),rgba(11,13,18,.82)),url("../../../public/assets/heritage-stadium.svg") center top/cover no-repeat;opacity:.5}
 ::selection{color:#fff;background:#9e2736}
 a:hover{color:#fff}
 .site-width{max-width:1500px!important;padding:18px clamp(14px,2vw,34px) 90px!important}
@@ -43,7 +42,7 @@ a:hover{color:#fff}
 .season-marker{background:#5f212a!important;border-radius:0!important;color:white!important}
 button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible,.bracket-scroll:focus-visible,.ledger-scroll:focus-visible,.table-scroll:focus-visible,.full-bracket-scroll:focus-visible,.scorebox-directory-scroll:focus-visible{outline:3px solid #ffe5ad!important;outline-offset:3px!important}
 .skip-link{background:#fff!important;color:#15171b!important}
-.page-intro{position:relative!important;overflow:hidden!important;width:auto!important;margin:0 0 16px!important;min-height:0!important;padding:17px 22px 18px!important;border:1px solid #777982!important;border-left:6px solid #ac2b37!important;border-radius:0!important;background:linear-gradient(90deg,#1b1d22 0%,rgba(29,31,37,.92) 68%,rgba(26,28,32,.8) 100%),url("../public/assets/heritage-stadium.svg") center 48%/cover!important;color:#f4f3ef!important;box-shadow:none!important;transform:none!important}
+.page-intro{position:relative!important;overflow:hidden!important;width:auto!important;margin:0 0 16px!important;min-height:0!important;padding:17px 22px 18px!important;border:1px solid #777982!important;border-left:6px solid #ac2b37!important;border-radius:0!important;background:linear-gradient(90deg,#1b1d22 0%,rgba(29,31,37,.92) 68%,rgba(26,28,32,.8) 100%),url("../../../public/assets/heritage-stadium.svg") center 48%/cover!important;color:#f4f3ef!important;box-shadow:none!important;transform:none!important}
 .page-intro:before,.page-intro:after{display:none!important}
 .page-intro-small,.page-intro-small span,.hero-edition,.page-intro .intro-copy>p{color:#bec0c1!important;font-family:var(--display)!important;font-size:11px!important;letter-spacing:.06em!important}
 .page-intro-body{grid-template-columns:minmax(0,1fr) auto!important;gap:12px!important;min-height:0!important;align-items:center!important}
@@ -160,7 +159,7 @@ svg.viz .gridline{stroke:#b6b8ba!important}
 .bracket-team.won,.full-team.won{background:#7c2634!important;color:#fff!important}
 .full-match button,.scorebox-directory button{background:#922937!important;color:#fff!important;border:1px solid #d0646d!important;border-radius:0!important;font:700 12px var(--display)!important;min-height:36px!important}
 .full-bracket-guide,.full-round-top{color:#e8e7e4!important}
-.playoff-theater{background:linear-gradient(90deg,rgba(20,22,27,.97),rgba(20,22,27,.85)),url("../public/assets/heritage-stadium.svg") center/cover!important;border:1px solid #777b82!important;border-radius:0!important;color:#f7f5ef!important;box-shadow:none!important;overflow:hidden!important}
+.playoff-theater{background:linear-gradient(90deg,rgba(20,22,27,.97),rgba(20,22,27,.85)),url("../../../public/assets/heritage-stadium.svg") center/cover!important;border:1px solid #777b82!important;border-radius:0!important;color:#f7f5ef!important;box-shadow:none!important;overflow:hidden!important}
 .playoff-theater:after,.arena-glow{opacity:.12!important;animation:none!important}
 .theater-top,.theater-bottom{background:#26292e!important;color:#efefeb!important;border-color:#75777d!important;font:600 11px var(--display)!important}
 .theater-copy h3{font:700 clamp(19px,2.8vw,34px)/1.08 var(--display)!important;color:#f2f1ec!important;text-transform:uppercase!important}
