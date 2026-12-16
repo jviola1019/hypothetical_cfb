@@ -264,7 +264,91 @@ def typing_stays_in_field(browser, engine):
     ctx.close()
 
 
-CHECKS = [mode_keys, mode_bar_layout, menu_composition, team_select, typing_stays_in_field]
+HUB_PANES = ['Overview', 'Record', 'Data dates', 'Roster evidence', 'Trophy room']
+
+
+def hub_pane(page, label):
+    page.locator('.nc-hub [data-action^="hub-pane-"]', has_text=label).click()
+    poll(page, "(l) => document.querySelector('.nc-hub [aria-pressed=\"true\"][data-action^=\"hub-pane-\"]')?.textContent.trim() === l", label, what=f'pane {label}')
+    return page.locator('.nc-hub-pane')
+
+
+def season_hub(browser, engine):
+    """Season Hub: five honest panes from the published files; the Trophy room
+    is empty until a bracket completes, then shows that bracket's champion and
+    award cards, and empties again on reset; Play now carries the team over."""
+    ctx = browser.new_context(viewport={'width': 1366, 'height': 900})
+    errors = []
+    page = fresh_page(ctx, BASE + '#/play', errors)
+    on_screen(page, '.fixture-score-number', 'play')
+    poll(page, "() => !/Not loaded/.test(document.querySelector('.nc-team-card[data-side=\"a\"] .nc-ratings')?.textContent || 'Not loaded')", what=f'{engine} ratings loaded')
+    team = page.locator('[data-field="a"]').input_value()
+    elo = page.locator('.nc-team-card[data-side="a"] .nc-ratings dd b').first.text_content().strip()
+    cutoff = page.locator('.nc-team-card[data-side="a"] .nc-rating').nth(1).locator('dd small').text_content().strip().removeprefix('Through ')
+    page.goto(BASE + '#/season', wait_until='domcontentloaded')
+    on_screen(page, '.nc-hub .nc-hub-pane', 'hub')
+    tabs = page.locator('.nc-hub [data-action^="hub-pane-"]')
+    assert [t.strip() for t in tabs.all_text_contents()] == HUB_PANES, tabs.all_text_contents()
+    assert page.locator('[data-field="hub-team"]').input_value() == team
+    for label in HUB_PANES:
+        assert hub_pane(page, label).count() == 1
+    pane = hub_pane(page, 'Overview')
+    assert pane.locator('.nc-ratings dd b').first.text_content().strip() == elo, 'hub Elo must equal Team Select'
+    assert 'no rating history' in pane.text_content()
+    assert 'not a game-by-game schedule' in hub_pane(page, 'Record').text_content()
+    assert cutoff and cutoff in hub_pane(page, 'Data dates').text_content(), cutoff
+    assert hub_pane(page, 'Roster evidence').locator('.nc-grade').count() >= 1
+    pane = hub_pane(page, 'Trophy room')
+    assert pane.locator('.nc-hub-empty').count() == 1 and pane.locator('.award-card').count() == 0, 'trophy room starts empty'
+    # Complete the 12-team bracket round by round (no ceremony), then revisit.
+    page.goto(BASE + '#/postseason', wait_until='domcontentloaded')
+    on_screen(page, '[data-action="playoff-next"]', 'postseason')
+    champ = page.locator('.era-bracket-champion strong')
+    for _ in range(8):
+        if champ.text_content().strip() != 'NOT DECIDED':
+            break
+        page.locator('[data-action="playoff-next"]').first.click()
+        page.wait_for_timeout(400)
+    winner = champ.text_content().strip()
+    assert winner != 'NOT DECIDED', 'bracket did not finish in 8 rounds'
+    page.goto(BASE + '#/season', wait_until='domcontentloaded')
+    on_screen(page, '.nc-hub', 'hub again')
+    pane = hub_pane(page, 'Trophy room')
+    assert winner.lower() in pane.text_content().lower(), (winner, pane.text_content()[:300])
+    assert pane.locator('.award-card').count() == 4
+    page.goto(BASE + '#/postseason', wait_until='domcontentloaded')
+    on_screen(page, '[data-action="playoff-reset"]', 'postseason reset')
+    page.locator('[data-action="playoff-reset"]').first.click()
+    poll(page, "() => document.querySelector('.era-bracket-champion strong')?.textContent.trim() === 'NOT DECIDED'", what='reset')
+    page.goto(BASE + '#/season', wait_until='domcontentloaded')
+    on_screen(page, '.nc-hub', 'hub after reset')
+    pane = hub_pane(page, 'Trophy room')
+    assert pane.locator('.nc-hub-empty').count() == 1 and pane.locator('.award-card').count() == 0, 'reset empties the trophy room'
+    # Play now carries the hub team to Team A.
+    page.select_option('[data-field="hub-team"]', 'oregon')
+    poll(page, "() => document.querySelector('[data-action=\"hub-play\"]')?.textContent.includes('Oregon')", what='play label')
+    page.locator('[data-action="hub-play"]').click()
+    hash_is(page, '#/play', f'{engine} hub play')
+    on_screen(page, '.fixture-score-number', 'play from hub')
+    assert page.locator('[data-field="a"]').input_value() == 'oregon'
+    for width in (320, 390, 768, 900, 1100, 1448):
+        page.goto(BASE + '#/season', wait_until='domcontentloaded')
+        page.set_viewport_size({'width': width, 'height': 844})
+        on_screen(page, '.nc-hub', f'hub {width}')
+        page.wait_for_timeout(200)
+        no_overflow(page, f'{engine} hub {width}')
+        # Clipped content inside overflow:hidden never shows as page overflow:
+        # every pane tab and the pane itself must sit inside the viewport, unclipped.
+        clipped = page.evaluate('''() => [...document.querySelectorAll('.nc-hub-tabs button, .nc-hub-pane')]
+            .filter(el => { const r = el.getBoundingClientRect();
+              return r.left < -1 || r.right > innerWidth + 1 || el.scrollWidth > el.clientWidth + 1; })
+            .map(el => el.textContent.trim().slice(0, 24))''')
+        assert clipped == [], f'{engine} hub {width}: clipped {clipped}'
+    assert not errors, f'{engine} JS errors: {errors}'
+    ctx.close()
+
+
+CHECKS = [mode_keys, mode_bar_layout, menu_composition, team_select, typing_stays_in_field, season_hub]
 
 
 def main():

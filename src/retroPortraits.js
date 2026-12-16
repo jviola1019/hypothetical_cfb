@@ -97,19 +97,25 @@ async function makePortrait(team,role,variant){
 /** Safe async repaint: do not update a DOM node from a previous user selection. */
 export function mountRetroPortraits(root){
  const imgs=[...root.querySelectorAll('img[data-retro-player]')];
+ const jobs=[];
  for(const element of imgs){
   const role=element.dataset.retroPlayer;
   const id=element.dataset.team;
   const variant=element.dataset.variant||'home';
   if(!Object.hasOwn(URLS,role))continue;
-  makePortrait(id,role,variant).then(data=>{
-   if(!element.isConnected||element.dataset.team!==id||element.dataset.variant!==variant)return;
+  jobs.push(makePortrait(id,role,variant).then(data=>({element,id,variant,data}),()=>({element,failed:true})));
+ }
+ // Tinting is sliced across tasks, so portraits finish at different times.
+ // Reveal one mount's portraits together: a ceremony shows all four cards at once.
+ return Promise.all(jobs).then(results=>{
+  for(const {element,id,variant,data,failed} of results){
+   if(!element.isConnected)continue;
+   // The original SVG remains as a readable fallback rather than a broken image.
+   if(failed){element.classList.add('retro-unavailable');continue;}
+   if(element.dataset.team!==id||(element.dataset.variant||'home')!==variant)continue;
    element.src=data;
    element.classList.add('retro-loaded');
    element.closest('.era-athlete-panel,.award-card,.era-champion-athlete,.nc-figure')?.classList.add('retro-rendered');
-  }).catch(()=>{
-   // The original SVG remains as a readable fallback rather than a broken image.
-   if(element.isConnected)element.classList.add('retro-unavailable');
-  });
- }
+  }
+ });
 }

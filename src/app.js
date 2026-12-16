@@ -29,7 +29,7 @@ import {COMMITTEE_2026,CFP_SCHEDULE_2026,committeeRank,provisionalEliteGap} from
 const root=document.querySelector('#app');
 const firstGameSeed=freshSimulationSeed();
 const firstBracketSeed=freshSimulationSeed(firstGameSeed);
-const state={screen:'title',menuIndex:0,gameListIndex:0,teamFilter:{a:{conference:'all',query:''},b:{conference:'all',query:''}},motionPref:'system',motion:'full',tickerPaused:false,tickerPage:0,attractPaused:false,loadSettled:0,loadTotal:7,tipIndex:0,freshness:null,tournamentRuns:0,tab:'game',consolePane:'box',config:{...DEFAULT_CONFIG,seed:firstGameSeed},game:null,forecast:null,runNumber:1,running:false,progress:0,
+const state={screen:'title',menuIndex:0,gameListIndex:0,hubPane:'overview',hubTeam:null,teamFilter:{a:{conference:'all',query:''},b:{conference:'all',query:''}},motionPref:'system',motion:'full',tickerPaused:false,tickerPage:0,attractPaused:false,loadSettled:0,loadTotal:7,tipIndex:0,freshness:null,tournamentRuns:0,tab:'game',consolePane:'box',config:{...DEFAULT_CONFIG,seed:firstGameSeed},game:null,forecast:null,runNumber:1,running:false,progress:0,
   worker:null,task:0,error:'',loading:true,datasets:[],selectedProp:null,format:'fbs12',
   tournament:createTournament('fbs12',undefined,firstBracketSeed),tournamentMC:null,lastTitleStudySeed:null,selectedMatch:null,playoffBusy:false,mcBusy:false,
   sourcesReady:false,bracketViewRound:0,bracketViewPage:0,bracketQuadrant:'all',seedFrom:0,seedTo:1,finale:null,finaleTimer:null,bracketMode:'atlas',showcase:null,showcaseToken:0,showcaseTimers:[],showcaseTicker:null,report:null};
@@ -161,12 +161,14 @@ function rosterCoverageCard(g){
   const colored=names.every(n=>n>0)?'roster-good':'roster-missing';
   return `<div class="roster-coverage ${colored}" aria-live="polite"><span class="roster-coverage-mark">26</span><div><b>2026 roster edition</b><p>${ids.map((id,i)=>`${esc(name(id))}: ${names[i]} listed athletes`).join(' · ')} · Data issued ${esc(active?.asOf||'not downloaded')}</p><small>Weekly depth-chart decisions are shown below. An old roster or season-long volume alone never proves who starts today.</small></div></div>`;
 }
+/** One evidence grade for a named roster player, shared by the personnel desk and the Season hub. */
+function evidenceGrade(p){return p.roleVerified?'SOURCE-REFERENCED':p.selectionBasis==='depth-chart-projected'?'DEPTH CHART / PROJECTED':p.selectionBasis==='historical-role-not-reverified'?'LAST KNOWN / NOT REVERIFIED':p.eventGames?'USAGE PROJECTED':'ROSTER ONLY';}
 function personnelDesk(){
  const week=weeklySummary(),teams=[state.config.a,state.config.b],roles=['QB','QB2','RB','WR1','WR2','TE'];
  const hasWeek=!!week;const today=new Date().toISOString().slice(0,10);
  const rows=teams.map(id=>{const picks=roles.map(role=>{
   const p=namedPlayer(id,role,2026);if(!p)return null;
-  const e=lineupRole(id,role),grade=p.roleVerified?'SOURCE-REFERENCED':p.selectionBasis==='depth-chart-projected'?'DEPTH CHART / PROJECTED':p.selectionBasis==='historical-role-not-reverified'?'LAST KNOWN / NOT REVERIFIED':p.eventGames?'USAGE PROJECTED':'ROSTER ONLY';
+  const e=lineupRole(id,role),grade=evidenceGrade(p);
   const note=role==='QB2'?'Secondary QB roster candidate only. No verified future shared snaps; the model does not fabricate backup passing volume.':p.roleVerified?'Current-week depth-chart or published starter evidence':p.selectionBasis==='depth-chart-projected'?'Third-party projected role, not a confirmed kickoff starter':p.selectionBasis==='historical-role-not-reverified'?'Last reported role retained, verification expired':p.eventGames?'Current 2026 recorded-stat workload, not a confirmed starter':'Roster-listed position, no verified usage';
   const link=p.sourceUrl?`<a href="${esc(p.sourceUrl)}" rel="noopener noreferrer" target="_blank">Source ↗</a>`:'';
   const avg=p.observedMean!==null&&p.observedMean!==undefined?`<span class="person-avg">${fmt(p.observedMean)} ${role==='QB'||role==='QB2'?'pass':role==='RB'?'rush':'receiving'} yds per recorded-stat game</span>`:'';
@@ -498,9 +500,9 @@ function titleScreen(){
 }
 /** One full-height team-kit figure on a shadow ellipse with a slanted name plate.
  * Jersey motif 26 only; colours from teamKits via kitStyle; portrait tinted by retroPortraits. */
-function stageFigure(id,side,variant='home'){
+function stageFigure(id,side,variant='home',caption=side==='a'?'Team A':'Team B'){
  const runner=side==='b',role=runner?'runner':'qb';
- return `<figure class="nc-figure" data-uniform-team="${esc(id)}" style="${kitStyle(id)}">${athleteModel(id,{role:runner?'RB':'QB',instance:'stage-'+side,face:runner?'left':'right',number:'26',variant})}<img class="retro-player-image" data-retro-player="${role}" data-team="${esc(id)}" data-variant="${esc(variant)}" src="./public/assets/${role}-hero.webp" decoding="async" alt=""/><figcaption class="nc-plate" data-team="${esc(id)}" style="${kitStyle(id)}"><small>${side==='a'?'Team A':'Team B'}</small><b>${esc(name(id))}</b></figcaption></figure>`;
+ return `<figure class="nc-figure" data-uniform-team="${esc(id)}" style="${kitStyle(id)}">${athleteModel(id,{role:runner?'RB':'QB',instance:'stage-'+side,face:runner?'left':'right',number:'26',variant})}<img class="retro-player-image" data-retro-player="${role}" data-team="${esc(id)}" data-variant="${esc(variant)}" src="./public/assets/${role}-hero.webp" decoding="async" alt=""/><figcaption class="nc-plate" data-team="${esc(id)}" style="${kitStyle(id)}"><small>${esc(caption)}</small><b>${esc(name(id))}</b></figcaption></figure>`;
 }
 function menuStage(){
  const c=state.config,g=state.game;
@@ -545,12 +547,44 @@ function settingsScreen(){
  <h2 class="ng-panel-title" id="settings-about">About this simulator</h2><p>Games, brackets and awards are generated from source-dated 2026 data and fixed rules. They are fictional, not calibrated odds and not official NCAA results. School names are shown as plain text; there are no school or league logos.</p>
  ${dataSources()}</div></div>${frameFoot([['Tab','Next'],['Space','Choose'],['Esc','Main menu']],[])}</main>`;
 }
-/** Season hub frame (Phase 4a). Task 6 fills its panes. */
+/* ---------- Season hub (Phase 4a): published files only ---------- */
+const HUB_PANES=[['overview','Overview'],['record','Record'],['dates','Data dates'],['roster','Roster evidence'],['trophy','Trophy room']];
+const HUB_ROLES=['QB','QB2','RB','WR1','WR2','TE'];
+const hubTeam=()=>TEAM_MAP[state.hubTeam]?.division==='fbs'?state.hubTeam:state.config.a;
+function hubTeamPicker(){
+ const id=hubTeam();
+ return `<label class="nc-hub-pick"><small>Your team</small><select data-field="hub-team">${fbs.map(t=>`<option value="${esc(t.id)}"${t.id===id?' selected':''}>${esc(t.name)}</option>`).join('')}</select></label>`;
+}
+function hubPane(pane){
+ const id=hubTeam(),o=observed(id,2026),cut=seasonCutoff(),rs=researchStatus(),roster=sourceStatus.rosters[2026];
+ if(pane==='record'){
+  if(!o)return `<h2 class="nc-hub-h">2026 record</h2><p class="nc-hub-empty">The 2026 season file has not loaded yet.</p>`;
+  return `<h2 class="nc-hub-h">2026 record</h2><dl class="nc-ratings">${ratingRow('Wins–losses',`${o.wins}–${o.losses}`,cut?`Through ${cut}`:'Season file')}${ratingRow('Games with scores',String(o.games??o.wins+o.losses),'Season-to-date')}${ratingRow('Points per game',`${fmt(o.pointsFor)}–${fmt(o.pointsAgainst)}`,'Scored–allowed')}${ratingRow('Conference',o.conference||'Not listed','2026 season file')}</dl>
+  <p class="nc-honest">The published 2026 season file holds season-to-date totals for each school. It is not a game-by-game schedule, so opponents, dates and individual results are not shown here.</p>`;
+ }
+ if(pane==='dates'){
+  return `<h2 class="nc-hub-h">Data dates</h2><dl class="nc-ratings">${ratingRow('Season records',cut||'Not loaded','2026 season file')}${ratingRow('Elo ratings',rs.available?cutoffLabel(rs.lastScoredGame||rs.asOf)||String(rs.lastScoredGame||rs.asOf):'Not loaded',rs.available?`Research model ${rs.version||''}`.trim():'Research file')}${ratingRow('Rosters',roster?.asOf?cutoffLabel(roster.asOf)||String(roster.asOf):'Not loaded','Published roster file')}${ratingRow('Refresh',state.freshness?.stale?'Pending':'Current',state.freshness?.cutoffLabel?`Manifest cutoff ${state.freshness.cutoffLabel}`:'Data manifest')}</dl>
+  <p class="nc-honest">Every number in Gridiron Lab comes from these files. Nothing here is a live feed.</p>`;
+ }
+ if(pane==='roster'){
+  const rows=HUB_ROLES.map(role=>{const p=namedPlayer(id,role,2026);return p?`<li><span class="nc-grade-role">${esc(role)}</span><b>${esc(p.name)}</b><span class="nc-grade">${esc(evidenceGrade(p))}</span></li>`:'';}).filter(Boolean);
+  return `<h2 class="nc-hub-h">Roster evidence</h2>${rows.length?`<ul class="nc-grades">${rows.join('')}</ul>`:`<p class="nc-hub-empty">No named roster players are loaded for ${esc(name(id))}.</p>`}
+  <p class="nc-honest">Grades say how each listed role is supported, from source-referenced starters down to roster-only names. They are not verified game-day lineups.</p>`;
+ }
+ if(pane==='trophy'){
+  const t=state.tournament,r=state.report;
+  if(!(t?.champion&&r?.complete&&r.awards&&r.champion===t.champion))return `<h2 class="nc-hub-h">Trophy room</h2><p class="nc-hub-empty">No completed bracket yet. Finish a Postseason bracket and its champion and awards appear here. Resetting the bracket clears them.</p><a class="nc-hub-link" href="#/postseason">Go to Postseason</a>`;
+  return `<h2 class="nc-hub-h">Trophy room</h2><p class="nc-trophy-champ"><small>Champion of the current simulated bracket</small><b>${esc(name(t.champion))}</b></p>${awardsShowcase(r.awards)}`;
+ }
+ return `<h2 class="nc-hub-h">${esc(name(id))}</h2>${ratingsCard(id)}<p class="nc-honest">Elo trend: the published research file has no rating history, only the current rating, so no trend line is drawn.</p>`;
+}
 function seasonScreen(){
- const id=state.config.a;
+ const id=hubTeam(),pane=HUB_PANES.some(([p])=>p===state.hubPane)?state.hubPane:'overview';
+ const items=[`<li><button type="button" class="nc-item is-current" data-action="hub-play" data-nc-index="0" tabindex="0"><span class="nc-item-cursor" aria-hidden="true"></span><span class="nc-item-label">Play now with ${esc(name(id))}</span></button></li>`,`<li><a class="nc-item" href="#/postseason" data-nc-index="1" tabindex="-1"><span class="nc-item-cursor" aria-hidden="true"></span><span class="nc-item-label">Postseason</span></a></li>`];
  return `<main id="main" class="ng-screen nc-screen nc-hub" tabindex="-1">${frameTop()}
- <div class="nc-body"><section class="nc-side" aria-labelledby="nc-hub-title"><h1 id="nc-hub-title" class="nc-side-title" tabindex="-1">Season hub</h1><ul class="nc-list"><li><a class="nc-item is-current" href="#/play" data-nc-index="0"><span class="nc-item-cursor" aria-hidden="true"></span><span class="nc-item-label">Play now with ${esc(name(id))}</span></a></li><li><a class="nc-item" href="#/postseason" data-nc-index="1" tabindex="-1"><span class="nc-item-cursor" aria-hidden="true"></span><span class="nc-item-label">Postseason</span></a></li></ul></section>
- <section class="nc-stage" aria-label="${esc(name(id))}"><div class="nc-figures nc-figures-one">${stageFigure(id,'a')}</div></section></div>
+ <div class="nc-body"><section class="nc-side" aria-labelledby="nc-hub-title"><h1 id="nc-hub-title" class="nc-side-title" tabindex="-1">Season hub</h1>${hubTeamPicker()}<ul class="nc-list" aria-label="Season hub shortcuts">${items.join('')}</ul></section>
+ <section class="nc-stage nc-hub-stage" aria-label="${esc(name(id))} 2026"><div class="nc-figures nc-figures-one">${stageFigure(id,'a','home','Your team')}</div>
+ <div class="nc-hub-panel"><div class="nc-hub-tabs" role="group" aria-label="Season hub sections">${HUB_PANES.map(([p,l])=>`<button type="button" data-action="hub-pane-${p}" aria-pressed="${p===pane}">${l}</button>`).join('')}</div><section class="nc-hub-pane nc-panel" data-pane="${pane}">${hubPane(pane)}</section></div></section></div>
  ${frameFoot([['Tab','Next'],['Enter','Select'],['Esc','Main menu']])}</main>`;
 }
 function render(){
@@ -634,6 +668,7 @@ function newGame(){state.runNumber++;state.config.seed=freshSimulationSeed(state
 function changeField(field,value){if(field==='motion'){setMotionPref(value);return;}
  if(/^search-[ab]$/.test(field)){filterTeamOptions(field.slice(7),value);return;}
  if(/^conf-[ab]$/.test(field)){const side=field.slice(5);state.teamFilter[side].conference=value==='all'||conferencesOf(teamCatalog()).includes(value)?value:'all';render();return;}
+ if(field==='hub-team'){if(TEAM_MAP[value]?.division==='fbs')state.hubTeam=value;render();return;}
 try{state.error='';if(field==='a'||field==='b'){if(!TEAM_MAP[value]||TEAM_MAP[value].division!=='fbs')throw Error('Select a supported FBS team');const other=field==='a'?'b':'a';if(state.config[other]===value)state.config[other]=state.config[field];state.config[field]=value;state.runNumber=1;state.config.seed=freshSimulationSeed(state.config.seed);state.game=simulateGame(state.config,state.config.seed);refreshForecast();const selected=[state.config.a,state.config.b];Promise.allSettled(selected.map(id=>loadPlayerEvidence(id))).then(()=>{if(state.config.a===selected[0]&&state.config.b===selected[1]){state.game=simulateGame(state.config,state.config.seed);refreshForecast();}});}
  else if(field==='venue'){if(!['a','b','neutral'].includes(value))throw Error('Invalid venue');state.config.venue=value;state.runNumber=1;state.config.seed=freshSimulationSeed(state.config.seed);state.game=simulateGame(state.config,state.config.seed);refreshForecast();}
  else if(field==='format'){if(!FORMAT_MAP[value])throw Error('Unknown bracket format');stopTask();state.format=value;state.bracketMode='atlas';state.report=null;state.finale=null;if(state.finaleTimer)clearTimeout(state.finaleTimer);state.tournament=createTournament(value,undefined,freshSimulationSeed(state.tournament.seed));state.bracketViewRound=0;state.bracketViewPage=0;state.bracketQuadrant='all';state.seedFrom=0;state.seedTo=1;state.selectedMatch=null;state.tournamentMC=null;render();}
@@ -751,7 +786,9 @@ function titleMCFallback(task,t,base){
  };
  setTimeout(pump,0);
 }
-function action(a){if(a==='mode-prev'||a==='mode-next'){if(!state.showcase)navigate(adjacentMode(state.tab,a==='mode-prev'?-1:1));return;}
+function action(a){if(a.startsWith('hub-pane-')){const p=a.slice(9);if(HUB_PANES.some(([id])=>id===p)){state.hubPane=p;render();}return;}
+ if(a==='hub-play'){const id=hubTeam();if(state.config.a!==id)changeField('a',id);navigate('game');return;}
+ if(a==='mode-prev'||a==='mode-next'){if(!state.showcase)navigate(adjacentMode(state.tab,a==='mode-prev'?-1:1));return;}
  if(a.startsWith('era-nav-')){const n=a.slice(8);if(tabNames[n])navigate(n);return;}if(a.startsWith('era-pane-')){const n=a.slice(9);if(['box','players','drives','ledger'].includes(n)){state.consolePane=n;render();}return;}if(a==='showcase-cancel'){stopShowcase(true);render();return;}if(a==='showcase-dismiss'){if(state.showcase?.phase!=='finish')return;stopShowcase(false);state.bracketMode='full';render();const honors=root.querySelector('.awards-showcase');if(honors){honors.tabIndex=-1;honors.focus({preventScroll:true});honors.scrollIntoView({block:'start',behavior:'smooth'});}return;}if(state.showcase)return;if(a.startsWith('tab-')){const next=a.slice(4);if(!tabNames[next])return;navigate(next);return;}if(a==='new-game'){newGame();return;}if(a==='playoff-run'||a==='playoff-next'){if(!state.sourcesReady){state.error='2026 data is still loading';render();return;}runTournament(a==='playoff-next');return;}if(a==='playoff-mc'){titleMC();return;}if(a==='playoff-reset'){state.report=null;state.finale=null;if(state.finaleTimer)clearTimeout(state.finaleTimer);state.tournament=createTournament(state.format,state.tournament.participants,freshSimulationSeed(state.tournament.seed));state.bracketViewRound=0;state.bracketViewPage=0;state.bracketQuadrant='all';state.tournamentMC=null;state.selectedMatch=null;render();return;}
  if(a==='restore-ranked'){state.report=null;state.finale=null;if(state.finaleTimer)clearTimeout(state.finaleTimer);state.tournament=createTournament(state.format,undefined,freshSimulationSeed(state.tournament.seed));state.bracketViewRound=0;state.bracketViewPage=0;state.bracketQuadrant='all';state.tournamentMC=null;state.selectedMatch=null;render();return;}
  if(a==='swap-seeds'){try{state.tournament=swapTournamentSeeds(state.tournament,state.seedFrom,state.seedTo);state.report=null;state.tournamentMC=null;state.selectedMatch=null;state.error='';}catch(e){state.error=e.message;}render();return;}

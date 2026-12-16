@@ -178,14 +178,30 @@ body:before{background:radial-gradient(90% 60% at 50% 0%,rgba(47,93,176,.32),tra
 .era-console-board.era-playoff-board,.era-console-board.era-research-board{background:linear-gradient(180deg,var(--navy-800),var(--navy-950))!important;border-color:var(--navy-700)!important}
 
 /* ---------- Season hub ---------- */
-.nc-hub-stage{grid-template-rows:auto;grid-template-columns:minmax(0,1fr)}
-@media (min-width:1100px){.nc-hub-stage{grid-template-columns:minmax(220px,34%) minmax(0,1fr);align-items:end;gap:var(--space-6)}}
-.nc-hub-pick{margin:var(--space-3) var(--space-4) 0 clamp(20px,2.6vw,40px)}
-.nc-hub-actions{display:flex;flex-wrap:wrap;gap:var(--space-2)}
-.nc-champion{display:grid;gap:2px;margin:0}
-.nc-champion small{font:700 12px/1.2 var(--font-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--cyan-400)}
-.nc-champion b{font:italic 900 clamp(26px,3vw,44px)/1 var(--font-display);text-transform:uppercase}
-.nc-grade-table b.verified{color:var(--cyan-400)}
+.nc-hub-stage{grid-template-rows:auto;grid-template-columns:minmax(0,1fr);gap:var(--space-4)}
+@media (min-width:900px){.nc-hub-stage{grid-template-columns:minmax(200px,34%) minmax(0,1fr);align-items:start;gap:var(--space-6)}.nc-hub-stage .nc-figures,.nc-hub-stage .nc-figure{height:clamp(320px,52vh,560px);min-height:0}}
+.nc-hub-pick{margin:0 var(--space-4) var(--space-2) clamp(20px,2.6vw,40px)}
+.nc-hub-panel{position:relative;z-index:2;display:grid;align-content:start;gap:var(--space-3);min-width:0}
+.nc-hub-tabs{display:flex;flex-wrap:wrap;gap:var(--space-1)}
+.nc-hub-tabs button{flex:1 1 auto;min-height:var(--target-min);padding:0 var(--space-4);border:0;background:var(--navy-950);color:var(--steel-300);font:italic 700 clamp(15px,1.4vw,19px)/1 var(--font-display);letter-spacing:.05em;text-transform:uppercase;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);cursor:pointer}
+@media (min-width:1280px){.nc-hub-tabs{flex-wrap:nowrap}.nc-hub-tabs button{flex:1 1 auto;padding:0 12px;font-size:clamp(13px,1.05vw,17px);white-space:nowrap}}
+.nc-hub-tabs button:hover{color:#fff}
+.nc-hub-tabs button[aria-pressed="true"]{background:linear-gradient(180deg,var(--orange-500),var(--orange-600));color:#fff}
+.nc-hub-tabs button:focus-visible{outline:3px solid var(--cyan-400);outline-offset:2px}
+.nc-hub-h{margin:0;font:italic 900 clamp(24px,2.6vw,36px)/1 var(--font-display);text-transform:uppercase;color:#fff;font-style:italic!important}
+.nc-hub-empty{margin:0;font-size:15px;line-height:1.5;color:rgba(255,255,255,.85)}
+.nc-hub-link{display:inline-flex;align-items:center;min-height:var(--target-min);padding:0 var(--space-4);justify-self:start;background:var(--navy-700);color:#fff;font:700 16px/1 var(--font-display);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;box-shadow:inset 0 -3px 0 var(--cyan-400)}
+.nc-hub-link:focus-visible{outline:3px solid var(--cyan-400);outline-offset:2px}
+.nc-trophy-champ{display:grid;gap:2px;margin:0}
+.nc-trophy-champ small{font:700 12px/1.2 var(--font-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--cyan-400)}
+.nc-trophy-champ b{font:italic 900 clamp(26px,3vw,44px)/1 var(--font-display);text-transform:uppercase;overflow-wrap:anywhere}
+.nc-hub-pane .awards-showcase{margin:0}
+.nc-grades{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.nc-grades li{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:var(--space-3);padding:var(--space-2) 0;border-bottom:1px solid rgba(255,255,255,.14)}
+.nc-grade-role{font:700 13px/1 var(--font-ui);letter-spacing:.08em;color:var(--cyan-400)}
+.nc-grades b{font:700 17px/1.2 var(--font-display);overflow-wrap:anywhere}
+.nc-grade{font:700 11px/1.2 var(--font-ui);letter-spacing:.06em;text-align:right;color:rgba(255,255,255,.85)}
+@media (max-width:480px){.nc-grades li{grid-template-columns:40px minmax(0,1fr)}.nc-grade{grid-column:2;text-align:left}}
 
 /* ---------- Motion preferences ---------- */
 html[data-motion="reduced"] .nc-item-cursor,html[data-motion="off"] .nc-item-cursor{animation:none;transition:none}
