@@ -19,7 +19,7 @@ test('committed bundle is byte-identical to a fresh build, and the full build ke
   const full=build({pruned:false});
   assert.equal(full.removed.length,0);
   assert.equal(SOURCES[0],'tokens.css');assert.equal(SOURCES[1],'fonts.css');
-  assert.deepEqual(SOURCES.slice(2),['01-base','02-stadium-edition','03-cartridge','04-heritage-dynasty','05-retro-06','06-console-era','07-team-uniform-stage','08-retro-authentic','09-shell'].map(n=>`layers/${n}.css`));
+  assert.deepEqual(SOURCES.slice(2),['01-base','02-stadium-edition','03-cartridge','04-heritage-dynasty','05-retro-06','06-console-era','07-team-uniform-stage','08-retro-authentic','09-shell','10-console-frame'].map(n=>`layers/${n}.css`));
 });
 
 test('page loads exactly one stylesheet and nothing from a remote style or font host',()=>{
