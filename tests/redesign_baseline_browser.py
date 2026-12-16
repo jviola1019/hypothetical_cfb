@@ -24,6 +24,19 @@ from functools import partial
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
+
+def poll_until(page, fn, timeout_ms, what, arg=None):
+    """Poll a predicate with page.evaluate(fn). A string wait_for_function is
+    compiled with eval-like semantics, which the page CSP (script-src 'self')
+    blocks in WebKit; a function passed to evaluate is not."""
+    deadline = time.monotonic() + timeout_ms / 1000
+    while True:
+        if page.evaluate(fn, arg):
+            return
+        if time.monotonic() > deadline:
+            raise AssertionError(f"timed out after {timeout_ms} ms waiting for {what}")
+        page.wait_for_timeout(100)
+
 REPO = Path(__file__).resolve().parents[1]
 SITE = Path(os.environ.get('GRIDIRON_BASELINE_DIR') or (REPO / 'dist' if (REPO / 'dist/index.html').exists() else REPO))
 OUT = Path(os.environ.get('GRIDIRON_BASELINE_OUT', '/tmp/redesign-baseline'))
@@ -94,7 +107,7 @@ def wait_shell(page, selector):
 
 def wait_ready(page):
     page.locator('.fixture-score-number').first.wait_for(timeout=45000)
-    page.wait_for_function("document.fonts ? document.fonts.status==='loaded' : true", timeout=20000)
+    poll_until(page, "() => document.fonts ? document.fonts.status==='loaded' : true", 20000, 'fonts loaded')
     page.wait_for_timeout(400)
 
 
