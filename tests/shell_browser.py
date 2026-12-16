@@ -55,6 +55,12 @@ def on_screen(page, selector, what):
     poll(page, "() => !document.fonts || document.fonts.status === 'loaded'", what=f'fonts for {what}')
 
 
+def records_loaded(page, what):
+    """The ticker renders an empty "appears once the season snapshot loads"
+    state until season-2026.json arrives; motion assertions need real records."""
+    on_screen(page, '.ng-ticker:not(.ng-ticker-empty)', f'{what}: season records')
+
+
 def no_overflow(page, label):
     over = page.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth')
     assert over <= 1, f'{label}: document overflows by {over}px'
@@ -230,6 +236,7 @@ def motion(browser, engine):
     page = fresh_page(ctx, BASE + '#/menu', errors)
     on_screen(page, '.ng-menu-screen', 'menu reduced')
     assert state(page)['motion'] == 'reduced', state(page)
+    records_loaded(page, 'menu reduced')
     assert page.locator('.ng-ticker.is-paged').count() == 1 and page.locator('.ng-ticker-track').count() == 0, f'reduced ticker should be paged: {state(page)}'
     first = page.locator('.ng-ticker-page li b').first.text_content()
     page.locator('[data-action="ticker-next"]').click()
@@ -260,6 +267,7 @@ def motion(browser, engine):
     on_screen(page, '.ng-menu-screen', 'menu off')
     page.wait_for_timeout(300)
     assert page.evaluate('document.getAnimations().length') == 0, 'Off: no CSS animations at all'
+    records_loaded(page, 'menu off')
     assert page.locator('.ng-ticker.is-paged').count() == 1, f'Off ticker should be paged: {state(page)}'
     # Back to Full: the crawling ticker returns.
     page.goto(BASE + '#/settings', wait_until='domcontentloaded')
