@@ -46,6 +46,9 @@ player names, numbers or likenesses on art.
 |---|---|---|---|
 | Barlow Condensed, 400/600/700/800/900 normal and 700/900 italic (`public/fonts/barlow-condensed-*.woff2`) | The Barlow Project Authors, SIL OFL 1.1 (`public/fonts/OFL-BarlowCondensed.txt`), no Reserved Font Name | Phase 2 | Self-hosted Latin subset; method in `public/fonts/README.md` |
 | Roboto Condensed, variable weight 400–900 (`public/fonts/roboto-condensed-wght-400-900.woff2`) | The Roboto Project Authors, SIL OFL 1.1 (`public/fonts/OFL-RobotoCondensed.txt`), no Reserved Font Name | Phase 2 | Self-hosted Latin subset, weight axis limited to 400–900 |
+| "GRIDIRON LAB 26" wordmark, menu slabs, floodlight scan, ticker (`src/design/layers/09-shell.css`) | Original to this project; CSS gradients, clip-path and type set in the fonts above. No image files | Phase 3 | The 26 is the project's own jersey motif, not a real player's number. No league, conference, bowl or school mark is drawn or imitated |
+| Title backdrop (`public/assets/night-stadium.svg`, reused) | Existing repository asset, reused unchanged | Phase 3 | Still under the D4 review below; no new image file was added |
+| Shell motion (view-transition slide, slab highlight sweep, start-prompt pulse, ticker crawl) | Original CSS keyframes, transform and opacity only | Phase 3 | Full, Reduced and Off settings; Reduced and Off remove every loop |
 
 The two families replace the same faces the page loaded from Google Fonts before Phase 2,
 so the site no longer contacts any third-party host at runtime. Earlier art in

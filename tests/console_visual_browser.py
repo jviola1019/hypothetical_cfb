@@ -10,6 +10,8 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = os.environ.get('GRIDIRON_TEST_URL', 'http://127.0.0.1:4173/')
+# Phase 3: '#/' is the title screen; the game screen is the #/play route.
+GAME_URL = ROOT.split('#')[0] + '#/play'
 OUT = Path(os.environ.get('GRIDIRON_CONSOLE_CAPTURES', '/tmp/console-era'))
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -23,7 +25,7 @@ def check(browser_type, engine, width):
         page=context.new_page()
         exceptions=[]
         page.on('pageerror', lambda error: exceptions.append(str(error)))
-        response=page.goto(ROOT, wait_until='domcontentloaded', timeout=30000)
+        response=page.goto(GAME_URL, wait_until='domcontentloaded', timeout=30000)
         assert response and response.ok
         page.locator('.era-game-board').wait_for(timeout=30000)
         page.locator('.fixture-score-number').wait_for(timeout=30000)

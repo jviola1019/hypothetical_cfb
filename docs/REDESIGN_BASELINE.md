@@ -127,3 +127,29 @@ style of every element, plus `::before` and `::after` wherever they generate a b
 between the pruned bundle and the unpruned concatenation of the eight former files. It
 covers 10 states (the game tab, its 4 sub-tabs, the 12- and 138-team brackets, the
 finished ceremony, the trophy case and research) at 320, 768 and 1366 px.
+
+## 7. Phase 3 measurement (shell: title, main menu, settings, motion system)
+
+Same harness and profile (Pixel-class phone, Slow 4G, 4x CPU throttle), one local Chromium
+run. The game screen is now entered at `#/play`; `#/` is the new title screen. The
+`title` row is measured separately with the same profile.
+
+| Metric | Phase 2 | Phase 3 | Budget |
+|---|---|---|---|
+| First-load CSS | 36.9 KB gzip | **40.5 KB gzip**, 1 file (adds layer `09-shell.css`) | ≤ 45 KB, met |
+| First-load JS | 90.1 KB gzip, 26 files | 99.4 KB gzip, 28 files (adds `src/shell.js` and Phase 1's `src/dataFreshness.js`) | no budget set |
+| Fonts at first load | 6 woff2, 96.2 KB | 6 woff2, 96.2 KB (no new faces; the shell uses only hosted weights, unit-tested) | ≤ 120 KB, met |
+| Game screen LCP | 5.04 s | 5.26 s | ≤ 2.5 s, still not met |
+| **Title screen LCP** | n/a | **4.76 s** throttled; 0.18–0.22 s unthrottled (`tests/shell_browser.py`) | ≤ 2.5 s throttled, not met |
+| Title: long tasks during load | n/a | 1, max 52 ms | — |
+| Title to menu: long tasks | n/a | 1, max 101 ms throttled; **0** unthrottled (asserted ≤ 50 ms in `shell_browser.py`) | none over 50 ms, met unthrottled only |
+| Menu tap to next paint (proxy) | 808 ms | 848 ms | not met; within noise |
+
+The title's LCP is dominated by the same first-load JS and data fetches as the game screen
+(the title waits for nothing, but the ES module graph and the six boot fetches still compete
+for the throttled link). Splitting the module graph so the title ships before the engine is
+Phase 7 work.
+
+Shell rendering is covered by the computed-style equivalence check: 15 states (the 10
+above plus menu, settings, Reduced settings, Reduced menu and title), 22,197 element
+snapshots per width, 0 differences.
