@@ -23,7 +23,21 @@ Env: GRIDIRON_ENGINES (default chromium,webkit), GRIDIRON_CHROMIUM_EXECUTABLE (o
 from __future__ import annotations
 import argparse, functools, http.server, json, os, socketserver, threading
 from pathlib import Path
+import time
 from playwright.sync_api import sync_playwright
+
+
+def poll_until(page, fn, timeout_ms, what, arg=None):
+    """Poll a predicate with page.evaluate(fn). A string wait_for_function is
+    compiled with eval-like semantics, which the page CSP (script-src 'self')
+    blocks in WebKit; a function passed to evaluate is not."""
+    deadline = time.monotonic() + timeout_ms / 1000
+    while True:
+        if page.evaluate(fn, arg):
+            return
+        if time.monotonic() > deadline:
+            raise AssertionError(f"timed out after {timeout_ms} ms waiting for {what}")
+        page.wait_for_timeout(100)
 
 REPO = Path(__file__).resolve().parents[1]
 WIDTHS = tuple(int(w) for w in os.environ.get('GRIDIRON_EQ_WIDTHS', '320,768,1366').split(','))
@@ -118,8 +132,8 @@ def serve():
 def ready(page):
     page.locator('.fixture-score-number').first.wait_for(timeout=45000)
     page.locator('.market-ledger').wait_for(timeout=90000)
-    page.wait_for_function("document.querySelector('.market-ledger') && document.querySelector('.market-ledger').innerText.includes('850')", timeout=90000)
-    page.wait_for_function("document.fonts.status==='loaded'", timeout=20000)
+    poll_until(page, "() => Boolean(document.querySelector('.market-ledger') && document.querySelector('.market-ledger').innerText.includes('850'))", 90000, 'the 850-game market ledger')
+    poll_until(page, "() => document.fonts.status==='loaded'", 20000, 'fonts loaded')
     page.wait_for_timeout(500)
 
 
