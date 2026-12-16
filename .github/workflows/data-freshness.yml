@@ -1,0 +1,31 @@
+name: Published data freshness
+# Turns red when the live site's published scores are older than the policy in
+# src/dataFreshness.js (8 days, Aug 20 to Jan 25). This catches a stalled weekly
+# refresh even while every other CI job stays green.
+on:
+  schedule:
+    - cron: '41 15 * * *'
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  freshness:
+    name: Stale-data guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check published scoring cutoff (fails on main and on schedule)
+        if: github.event_name != 'pull_request'
+        run: node scripts/check_data_freshness.mjs
+      - name: Check published scoring cutoff (warning only on pull requests)
+        if: github.event_name == 'pull_request'
+        run: node scripts/check_data_freshness.mjs --warn-only
