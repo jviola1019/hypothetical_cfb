@@ -68,4 +68,14 @@ export function modeTabs(active){
  return `<nav class="navigation nc-modes" aria-label="Primary"><button type="button" class="nc-mode-key" data-action="mode-prev" aria-label="Previous mode: ${esc(label(adjacentMode(active,-1)))}" aria-keyshortcuts="Q">Q</button>${MODES.map(m=>`<button type="button" class="nav-item nc-mode${m.id===active?' active':''}" data-action="tab-${m.id}" aria-current="${m.id===active?'page':'false'}">${esc(m.label)}</button>`).join('')}<button type="button" class="nc-mode-key" data-action="mode-next" aria-label="Next mode: ${esc(label(adjacentMode(active,1)))}" aria-keyshortcuts="E">E</button></nav>`;
 }
 
+const NON_TEXT_INPUTS=new Set(['radio','checkbox','button','submit','reset','range','color','file','image']);
+/** True when keys typed into el are text (or select type-ahead), so menu keys must not navigate. */
+export function isTextEntry(el){
+ if(!el)return false;
+ if(el.isContentEditable)return true;
+ const tag=String(el.tagName||'').toUpperCase();
+ if(tag==='TEXTAREA'||tag==='SELECT')return true;
+ return tag==='INPUT'&&!NON_TEXT_INPUTS.has(String(el.type||'text').toLowerCase());
+}
+
 export const ratingRow=(label,value,note)=>`<div class="nc-rating"><dt>${esc(label)}</dt><dd><b>${esc(value)}</b>${note?`<small>${esc(note)}</small>`:''}</dd></div>`;

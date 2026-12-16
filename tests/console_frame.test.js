@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {MODES,adjacentMode,conferencesOf,filterTeams,sideList,ICONS,modeTabs,keyHints,shortcutBar,frameWordmark,ratingRow} from '../src/consoleFrame.js';
+import {MODES,adjacentMode,conferencesOf,filterTeams,sideList,ICONS,modeTabs,keyHints,shortcutBar,frameWordmark,ratingRow,isTextEntry} from '../src/consoleFrame.js';
 
 const TEAMS=[
  {id:'florida',name:'Florida',conference:'SEC'},
@@ -71,4 +71,15 @@ test('hints, shortcuts, wordmark and rating rows render escaped plain markup',()
  assert.match(frameWordmark('h1'),/^<h1 class="nc-wordmark">/);
  assert.match(frameWordmark('script'),/^<p class="nc-wordmark">/);
  assert.equal(ratingRow('Elo','<b>','x&y'),'<div class="nc-rating"><dt>Elo</dt><dd><b>&lt;b&gt;</b><small>x&amp;y</small></dd></div>');
+});
+
+test('only text entry swallows menu keys: radios, checkboxes and buttons do not',()=>{
+ const el=(tag,type,editable)=>({tagName:tag,type,isContentEditable:!!editable});
+ for(const t of ['text','search','email','number','password','url','tel',''])assert.equal(isTextEntry(el('INPUT',t)),true,`input ${t}`);
+ assert.equal(isTextEntry(el('TEXTAREA')),true);
+ assert.equal(isTextEntry(el('SELECT')),true,'select keeps letter type-ahead');
+ assert.equal(isTextEntry(el('DIV',undefined,true)),true,'contenteditable');
+ for(const t of ['radio','checkbox','button','submit','reset','range','color','file','image'])assert.equal(isTextEntry(el('INPUT',t)),false,`input ${t}`);
+ assert.equal(isTextEntry(el('BUTTON')),false);
+ assert.equal(isTextEntry(null),false);
 });
