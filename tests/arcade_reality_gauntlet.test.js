@@ -45,9 +45,15 @@ test('elite source-ranked vs unranked gap guard is symmetric and never a blanket
  assert.equal(provisionalEliteGap('georgia','alabama',-30),-30);
  assert.equal(provisionalEliteGap('georgia','ohio-state',80),80);
 });
-test('Georgia-Ohio gameplay correction is separate from historical Elo odds and time split evaluation',()=>{
- installResearchSnapshot(data('research-2026.json'));
- installSeasonSnapshot(data('season-2026.json'));
+// The exact Elo window and sample bound below describe one dated snapshot of
+// real-world 2026 strength, so they are pinned to the frozen 7ae82b3 fixture.
+// Weekly refreshes move live ratings; the live-data properties further below
+// check the same separation without hard-coding who is good this week.
+const pinned=name=>JSON.parse(readFileSync(new URL('./fixtures/'+name,import.meta.url),'utf8'));
+test('Georgia-Ohio gameplay correction is separate from historical Elo odds and time split evaluation [pinned 7ae82b3 snapshot]',()=>{
+ installResearchSnapshot(pinned('research-2026@7ae82b3.json'));
+ installSeasonSnapshot(pinned('season-2026@7ae82b3.json'));
+ try{
  const c={...DEFAULT_CONFIG,a:'ohio',b:'georgia',venue:'neutral'};
  const e=evaluatedMatchup(c.a,c.b,c.venue);
  assert.ok(e.pA>.25&&e.pA<.4,'control demonstrates compressed win-only Elo reference');
@@ -59,6 +65,25 @@ test('Georgia-Ohio gameplay correction is separate from historical Elo odds and 
  assert.equal(gameplayBalanceFor({...c,pregameScoring:{a:24,b:35,base:27}},[teamProfile('ohio'),teamProfile('georgia')]),null);
  const sample=simulateBatch(c,300,20261123);
  assert.ok(sample.pA<.27,'check synthetic gameplay remains meaningfully tougher for Ohio than original 33% Elo');
+ }finally{
+  // Later tests in this file keep running on the published live snapshot, as before.
+  installResearchSnapshot(data('research-2026.json'));
+  installSeasonSnapshot(data('season-2026.json'));
+ }
+});
+test('Georgia-Ohio gameplay correction stays separate from the Elo reference on live published data',()=>{
+ const c={...DEFAULT_CONFIG,a:'ohio',b:'georgia',venue:'neutral'};
+ const e=evaluatedMatchup(c.a,c.b,c.venue);
+ assert.ok(e&&[e.pA,e.ratingA,e.ratingB].every(Number.isFinite));
+ assert.ok(e.pA>0&&e.pA<1);
+ const balance=gameplayBalanceFor(c,[teamProfile('ohio'),teamProfile('georgia')]);
+ const raw=e.ratingA-e.ratingB;
+ assert.equal(balance.eloReference,e.pA,'the gameplay correction never rewrites the research Elo reference');
+ assert.equal(balance.eloGap,raw);
+ assert.equal(balance.effectiveEloGap,Math.min(-200,raw),'committee guard is a floor on the gap, never a reversal');
+ assert.equal(balance.committeeContextGuard,raw>-200);
+ assert.ok(balance.a<balance.b,'Ohio never receives the stronger gameplay intensity against Georgia');
+ assert.equal(gameplayBalanceFor({...c,pregameScoring:{a:24,b:35,base:27}},[teamProfile('ohio'),teamProfile('georgia')]),null);
 });
 test('68-team First Four uses two 11-line and two 16-line regional play-ins, not a random low-eight cluster',()=>{
  const f=FORMAT_MAP.custom68,order=rulesOrder(f),t=createTournament('custom68');

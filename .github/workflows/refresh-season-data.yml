@@ -165,11 +165,23 @@ jobs:
             --curated research/weekly-lineups/2026-11-21.json \
             --date "$(date -u +%F)" \
             --out public/data/weekly-lineups-2026.json
+          # The personnel audit is derived from the weekly file and must carry the
+          # same generatedOn date (audit_published_data.mjs asserts it). Without
+          # this step every refresh on a later day than the last weekly-lineups
+          # run failed the published-data audit (found by the CI dry run, 2026-12-13).
+          python scripts/audit_all_fbs_roles.py \
+            --roster public/data/rosters-2026.json \
+            --weekly public/data/weekly-lineups-2026.json \
+            --players public/data/players-2026 \
+            --out public/data/personnel-audit-2026.json --strict
       - name: Synchronize release provenance after refreshing source snapshots
         run: python3 scripts/sync_data_manifest.py
       - name: Unit and ingestion tests
+        shell: bash
         run: |
-          npm test
+          set -euo pipefail
+          # Keep the test log so a failure summary can name the failing tests.
+          npm test 2>&1 | tee /tmp/gridiron-ingest/npm-test.log
           npm run audit:data
           python -m unittest discover -s tests -p 'test_*.py'
           python - <<'PY'
@@ -236,3 +248,30 @@ jobs:
               sleep "$((attempt * 2))"
             done
           fi
+      - name: Refresh summary and stale-data guard
+        if: always()
+        shell: bash
+        run: |
+          set -uo pipefail
+          {
+            echo '### Weekly data refresh'
+            echo
+            echo "- Run outcome so far: \`${{ job.status }}\`"
+            if [[ -f /tmp/gridiron-ingest/npm-test.log ]]; then
+              failed=$(grep -E '^not ok ' /tmp/gridiron-ingest/npm-test.log || true)
+              if [[ -n "$failed" ]]; then
+                echo '- Failing unit tests (nothing was committed or deployed):'
+                echo
+                echo '```'
+                echo "$failed"
+                echo '```'
+              else
+                echo '- Unit tests: no failures recorded in the log.'
+              fi
+            else
+              echo '- Unit tests did not run (an earlier fetch, import or evaluation step failed).'
+            fi
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+          # Fails this job when the published manifest on disk is still stale in season.
+          node scripts/check_data_freshness.mjs
