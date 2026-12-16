@@ -101,7 +101,7 @@ def launch(pw, engine):
 
 def wait_shell(page, selector):
     page.locator(selector).first.wait_for(timeout=45000)
-    page.wait_for_function("document.fonts ? document.fonts.status==='loaded' : true", timeout=20000)
+    poll_until(page, "() => document.fonts ? document.fonts.status==='loaded' : true", 20000, 'fonts loaded')
     page.wait_for_timeout(400)
 
 

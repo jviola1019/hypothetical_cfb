@@ -172,7 +172,7 @@ def states():
         def act(p):
             action(p)
             p.locator(selector).first.wait_for(timeout=20000)
-            p.wait_for_function("document.fonts.status==='loaded'", timeout=20000)
+            poll_until(p, "() => document.fonts.status==='loaded'", 20000, 'fonts loaded')
             p.wait_for_timeout(700)
         return act
     seq += [('shell-menu', shell(lambda p: p.locator('a.brand').first.click(), '.ng-menu-screen .ng-ticker-track'))]
