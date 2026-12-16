@@ -1,0 +1,1377 @@
+{
+ "schemaVersion": 1,
+ "baselineSha": "7ae82b3",
+ "node": "22.23.5",
+ "contexts": {
+  "code-only": {
+   "games": [
+    {
+     "a": "ole-miss",
+     "b": "georgia",
+     "venue": "neutral",
+     "seed": 20260000,
+     "final": [
+      28,
+      39
+     ],
+     "scoringMode": "retrospective-synthetic",
+     "gameSha256": "e76f840dfec5592a7657e382f9b229a26c676a7a8b27080805a8ba949ca2a589",
+     "batch": {
+      "n": 120,
+      "pA": 0.5166666666666667,
+      "sha256": "a3e2a5c3ae008cadc8fe87f58dabae7c50fd669ffb9f90bb8fdc56e7204d01b1"
+     }
+    },
+    {
+     "a": "ohio",
+     "b": "georgia",
+     "venue": "neutral",
+     "seed": 20267919,
+     "final": [
+      24,
+      23
+     ],
+     "scoringMode": "retrospective-synthetic",
+     "gameSha256": "6589681b5faa41d084397574031fd6c68146461586a9a5d0373636c201a45c23",
+     "batch": {
+      "n": 120,
+      "pA": 0.5166666666666667,
+      "sha256": "d210cebc1151d4865e50d26c08c9efa7639c98c94d265ea66cf777e8b9d1a813"
+     }
+    },
+    {
+     "a": "clemson",
+     "b": "east-carolina",
+     "venue": "neutral",
+     "seed": 20275838,
+     "final": [
+      51,
+      20
+     ],
+     "scoringMode": "retrospective-synthetic",
+     "gameSha256": "5aadf3aefa20862177430b23dfc76670de968cb354be7725472d62a348806bfd",
+     "batch": {
+      "n": 120,
+      "pA": 0.4666666666666667,
+      "sha256": "8a5d962258bd1e2ba9842882198ca65edaafb2d3eace3b12be198d463b2a1f64"
+     }
+    },
+    {
+     "a": "oklahoma",
+     "b": "tulsa",
+     "venue": "a",
+     "seed": 20283757,
+     "final": [
+      24,
+      17
+     ],
+     "scoringMode": "retrospective-synthetic",
+     "gameSha256": "7a9cc8eb650b1f267f52bb28cc742223f2fc5ac2ee652531e72abeae64d035e3",
+     "batch": {
+      "n": 120,
+      "pA": 0.5166666666666667,
+      "sha256": "f8930a02d7fb43cb63692f4218ca9032953bc80613dc3aee89235be4253f1b56"
+     }
+    },
+    {
+     "a": "ohio-state",
+     "b": "akron",
+     "venue": "a",
+     "seed": 20291676,
+     "final": [
+      31,
+      10
+     ],
+     "scoringMode": "retrospective-synthetic",
+     "gameSha256": "cfb187613204185585d8c96112b522ba298fd34db7b17496627bf151c37f41da",
+     "batch": {
+      "n": 120,
+      "pA": 0.5833333333333334,
+      "sha256": "091c4b5fb25057941238c5ca0798e35aacb75225b45ef67b1d2edf2d69f75468"
+     }
+    },
+    {
+     "a": "alabama",
+     "b": "auburn",
+     "venue": "b",
+     "seed": 20299595,
+     "final": [
+      35,
+      10
+     ],
+     "scoringMode": "retrospective-synthetic",
+     "gameSha256": "14f070d8e1cda27d50c5a22b0168d46beb01a608bc49146bb201cafa89a25188",
+     "batch": {
+      "n": 120,
+      "pA": 0.5083333333333333,
+      "sha256": "80a9c82130184b65d3105253dcdcf58e53ab678870c2833edb20250b5e364d92"
+     }
+    },
+    {
+     "a": "texas",
+     "b": "oregon",
+     "venue": "neutral",
+     "seed": 20307514,
+     "final": [
+      44,
+      30
+     ],
+     "scoringMode": "retrospective-synthetic",
+     "gameSha256": "41c5decb91c51af044041857897f083bf8c7dcc80152a46ab81832de586d1baf",
+     "batch": {
+      "n": 120,
+      "pA": 0.425,
+      "sha256": "960661065395ac66a886792a0325249fbe89ba3f8d55b6f921e760c86e1b83d1"
+     }
+    },
+    {
+     "a": "boise-state",
+     "b": "notre-dame",
+     "venue": "a",
+     "seed": 20315433,
+     "final": [
+      34,
+      28
+     ],
+     "scoringMode": "retrospective-synthetic",
+     "gameSha256": "e1f19b864d72601868fd0e3211bf71022c97ae1ebbaa417f3628d017ddc3c0b8",
+     "batch": {
+      "n": 120,
+      "pA": 0.5416666666666666,
+      "sha256": "dc4d37bc988dea87dea6446e7a4e997bf4318bc017236135abdd7176fd15a22b"
+     }
+    },
+    {
+     "a": "army",
+     "b": "navy",
+     "venue": "neutral",
+     "seed": 20323352,
+     "final": [
+      23,
+      29
+     ],
+     "scoringMode": "retrospective-synthetic",
+     "gameSha256": "a2d7fe99d90519a32a1b5e03ffd3d1c7455874c5693b5477a1536d6de7b750a0",
+     "batch": {
+      "n": 120,
+      "pA": 0.5583333333333333,
+      "sha256": "3fe612a4c0cca43c56bd1f63dd8ede33a42af2af3ec08e6c7aff725c7f6ca158"
+     }
+    },
+    {
+     "a": "michigan",
+     "b": "ohio-state",
+     "venue": "b",
+     "seed": 20331271,
+     "final": [
+      13,
+      10
+     ],
+     "scoringMode": "retrospective-synthetic",
+     "gameSha256": "67a41818d0ba7fbc8c1643968d95fedc45e93f3bf7025846d804aeafff132178",
+     "batch": {
+      "n": 120,
+      "pA": 0.4666666666666667,
+      "sha256": "a6dcb73209a8fd6e0b08d83cffe0ca976309de93f3210d8b1f68002a550b85b8"
+     }
+    },
+    {
+     "a": "lsu",
+     "b": "texas-am",
+     "venue": "a",
+     "seed": 20339190,
+     "final": [
+      14,
+      39
+     ],
+     "scoringMode": "retrospective-synthetic",
+     "gameSha256": "65c42c06441b2d2aef177da6a730927d39a4bc88e9ce20701d6a1a5d0b9264d6",
+     "batch": {
+      "n": 120,
+      "pA": 0.5416666666666666,
+      "sha256": "ed92d936fcb7d90cee268f089c5b9740899cead42168c16d84a0e6802108eecd"
+     }
+    },
+    {
+     "a": "usc",
+     "b": "ucla",
+     "venue": "neutral",
+     "seed": 20347109,
+     "final": [
+      26,
+      19
+     ],
+     "scoringMode": "retrospective-synthetic",
+     "gameSha256": "c6e8311ef2fac08e722b5d84e676b5e2a51ac9ee1dadd5541464a984b831184c",
+     "batch": {
+      "n": 120,
+      "pA": 0.525,
+      "sha256": "1a959826c862d814f556c50fbb8f47b9a57e6b2128094b13d9b10eb666cd7e12"
+     }
+    },
+    {
+     "a": "miami",
+     "b": "florida-state",
+     "venue": "b",
+     "seed": 20355028,
+     "final": [
+      37,
+      24
+     ],
+     "scoringMode": "retrospective-synthetic",
+     "gameSha256": "70a03b72cc317dadcf7ec7a761f416d0534bc8cd434f0f612e12e2b0236b7c93",
+     "batch": {
+      "n": 120,
+      "pA": 0.49166666666666664,
+      "sha256": "73f431c1160da703540e21c89eb0e7ca58bf6dfca9add264f43eb12e087c9466"
+     }
+    },
+    {
+     "a": "byu",
+     "b": "utah",
+     "venue": "a",
+     "seed": 20362947,
+     "final": [
+      17,
+      31
+     ],
+     "scoringMode": "retrospective-synthetic",
+     "gameSha256": "e3c629746b09437de6d63b2a466699baee61f34ac584f3858966480fe25a4bd1",
+     "batch": {
+      "n": 120,
+      "pA": 0.5583333333333333,
+      "sha256": "71c072fa5a3f96256574aa781450189bbde98c4db9d5b9ee7baf444b94edc840"
+     }
+    },
+    {
+     "a": "tulane",
+     "b": "memphis",
+     "venue": "neutral",
+     "seed": 20370866,
+     "final": [
+      37,
+      34
+     ],
+     "scoringMode": "retrospective-synthetic",
+     "gameSha256": "7e8da789ccb29c9ee6e30ab8203ed0077ae52f6136d60ada5f35d1066c097b65",
+     "batch": {
+      "n": 120,
+      "pA": 0.48333333333333334,
+      "sha256": "1aaee52adb87957572212a2f42d8e571f0590b544cf1f68e2ede6c7fbdeceeec"
+     }
+    },
+    {
+     "a": "georgia",
+     "b": "kent-state",
+     "venue": "a",
+     "seed": 20378785,
+     "final": [
+      31,
+      24
+     ],
+     "scoringMode": "retrospective-synthetic",
+     "gameSha256": "9f7b13d61aaa0b7444e3202e712ecc70ff9ad8a15f29e8e0e03a7aaf852e4990",
+     "batch": {
+      "n": 120,
+      "pA": 0.55,
+      "sha256": "3735eae5ea2e25713a9435f3676ea8a6027432cf2d9c81287fe1b00bce9e7f48"
+     }
+    },
+    {
+     "a": "penn-state",
+     "b": "rutgers",
+     "venue": "b",
+     "seed": 20386704,
+     "final": [
+      7,
+      48
+     ],
+     "scoringMode": "retrospective-synthetic",
+     "gameSha256": "2153056346096c2f98f7fa3f4bd98d9016d7a1729f92d879addba6fc92746bec",
+     "batch": {
+      "n": 120,
+      "pA": 0.5416666666666666,
+      "sha256": "aa95976bb3115e834923951baf66cec59630ce6c67ba2e8faccd92fbff63c05c"
+     }
+    },
+    {
+     "a": "washington",
+     "b": "oregon-state",
+     "venue": "neutral",
+     "seed": 20394623,
+     "final": [
+      30,
+      29
+     ],
+     "scoringMode": "retrospective-synthetic",
+     "gameSha256": "cd989f9cb47c7619644fc95599c280cb2fc9adc67f898dfcb2fd909932bbcc77",
+     "batch": {
+      "n": 120,
+      "pA": 0.4666666666666667,
+      "sha256": "3c95ada2a7053b27a662d4b414822ed705aa2514e16d6263a0890268861ce56f"
+     }
+    },
+    {
+     "a": "james-madison",
+     "b": "liberty",
+     "venue": "a",
+     "seed": 20402542,
+     "final": [
+      45,
+      20
+     ],
+     "scoringMode": "retrospective-synthetic",
+     "gameSha256": "c55143255ef78e2ec9d99b7cbef0000ede5692afec4a59f150009d4591f52171",
+     "batch": {
+      "n": 120,
+      "pA": 0.5333333333333333,
+      "sha256": "2b24debcbaed0dda2cba565a5609781f58e3dacb85953683ecc849c721ef9690"
+     }
+    },
+    {
+     "a": "indiana",
+     "b": "purdue",
+     "venue": "neutral",
+     "seed": 20410461,
+     "final": [
+      41,
+      58
+     ],
+     "scoringMode": "retrospective-synthetic",
+     "gameSha256": "44d9d759bfef45216d8aa56b4e689f97c0d90c347414cbdb635fe111f4f0b1f3",
+     "batch": {
+      "n": 120,
+      "pA": 0.5083333333333333,
+      "sha256": "a5e941f0e1d78525b30b97313fbc560665cfd8ad49504d0cbe099913d2e07ca0"
+     }
+    },
+    {
+     "a": "alabama",
+     "b": "georgia",
+     "venue": "neutral",
+     "seed": 2025001,
+     "final": [
+      28,
+      30
+     ],
+     "scoringMode": "retrospective-synthetic",
+     "gameSha256": "e332ab4bb809b4b6f8db8f18be04b99033e6345629b5f55a8559a02410f2aa9e",
+     "batch": {
+      "n": 120,
+      "pA": 0.4583333333333333,
+      "sha256": "c4f2854b35f3bfed5f1b86c2ff0499df331cafa632d3ca6cfd86b6ed99153e06"
+     }
+    },
+    {
+     "a": "texas",
+     "b": "oklahoma",
+     "venue": "neutral",
+     "seed": 2025002,
+     "final": [
+      24,
+      23
+     ],
+     "scoringMode": "retrospective-synthetic",
+     "gameSha256": "b56ce10e7410682f0e52dec6afd04d5a16831c225b9969271428767a53e92742",
+     "batch": {
+      "n": 120,
+      "pA": 0.4166666666666667,
+      "sha256": "172533c02fb94ba5bcd77bdab4c0b55db55b1a38829123edfd843357fe3b6266"
+     }
+    },
+    {
+     "a": "oregon",
+     "b": "washington",
+     "venue": "a",
+     "seed": 2026901,
+     "final": [
+      45,
+      24
+     ],
+     "scoringMode": "retrospective-synthetic",
+     "gameSha256": "af44e2ff81bff5daf0937b2bde0fb2d9c688082abc33854106a810604eb04598",
+     "batch": {
+      "n": 120,
+      "pA": 0.9333333333333333,
+      "sha256": "6e0222a765643caa045f4b6f17f4cb0930fe9d5157ee83708f30a5e7073283c0"
+     }
+    },
+    {
+     "a": "georgia",
+     "b": "kent-state",
+     "venue": "neutral",
+     "seed": 4512,
+     "final": [
+      34,
+      24
+     ],
+     "scoringMode": "research-conditioned-drive-intensity-not-player-calibration",
+     "gameSha256": "4f39f6e8ded1befb6a8c22ea5a2ecf4b2be88b78a13c1f843090b2016193f213",
+     "batch": {
+      "n": 120,
+      "pA": 0.825,
+      "sha256": "6451932af9ecad950840552ddaccf8946e0016e3cf084956549e12be614b2b25"
+     }
+    }
+   ],
+   "tournaments": [
+    {
+     "format": "fbs12",
+     "size": 12,
+     "seed": 55100,
+     "participants": 12,
+     "games": 11,
+     "champion": "indiana",
+     "roundsSha256": "c0b466617a326e06aa9e70716dd527c316219b1446ad43c5a8ca6306ab7c5ad7"
+    },
+    {
+     "format": "fbs24",
+     "size": 24,
+     "seed": 55101,
+     "participants": 24,
+     "games": 23,
+     "champion": "iowa",
+     "roundsSha256": "0c2e26e25efe054d2d235a37e5533f8291bec2c45b2395e0f5e9562b64ceeb6e"
+    },
+    {
+     "format": "fcs24",
+     "size": 24,
+     "seed": 55102,
+     "participants": 24,
+     "games": 23,
+     "champion": "idaho",
+     "roundsSha256": "2cf047657e8b1e238a1cc355c6e549e1e240b098ca62641a0a3411497c4687ab"
+    },
+    {
+     "format": "fullFbs138",
+     "size": 138,
+     "seed": 55103,
+     "participants": 138,
+     "games": 137,
+     "champion": "middle-tennessee",
+     "roundsSha256": "3e04e8ffac859e3e81233adc2d134a4b0a8a62db3d2640eac219c83d30fc68ec"
+    },
+    {
+     "format": "custom2",
+     "size": 2,
+     "seed": 55104,
+     "participants": 2,
+     "games": 1,
+     "champion": "utah",
+     "roundsSha256": "00e84ff9a5f7cdf33918a342ee8887607c8561e5b0ebe4862c4f3ad52c67fa0a"
+    },
+    {
+     "format": "custom4",
+     "size": 4,
+     "seed": 55105,
+     "participants": 4,
+     "games": 3,
+     "champion": "georgia",
+     "roundsSha256": "c0e91fca357c6dc6c6d041180ec9e995f7402623e801a3089566cfc2cea61217"
+    },
+    {
+     "format": "custom8",
+     "size": 8,
+     "seed": 55106,
+     "participants": 8,
+     "games": 7,
+     "champion": "ucla",
+     "roundsSha256": "36a41a2ad2248685144f4b7cc53c06215c11477eba62f69c44ecebef98009ea2"
+    },
+    {
+     "format": "custom16",
+     "size": 16,
+     "seed": 55107,
+     "participants": 16,
+     "games": 15,
+     "champion": "ucla",
+     "roundsSha256": "a75d4a257963c0c7b9a65c98ce5a6576f47ceacca3c008b762005d85118b0b72"
+    },
+    {
+     "format": "custom32",
+     "size": 32,
+     "seed": 55108,
+     "participants": 32,
+     "games": 31,
+     "champion": "arizona-state",
+     "roundsSha256": "276f6a50906bac0a021f85096a65bfed55ed1ec6effb063f5210bef01ace17b4"
+    },
+    {
+     "format": "custom48",
+     "size": 48,
+     "seed": 55109,
+     "participants": 48,
+     "games": 47,
+     "champion": "wake-forest",
+     "roundsSha256": "68460375fccd55623036ad003dc303c07f79338f2cd436bf4fcee93dfd227518"
+    },
+    {
+     "format": "custom64",
+     "size": 64,
+     "seed": 55110,
+     "participants": 64,
+     "games": 63,
+     "champion": "utah",
+     "roundsSha256": "e0827fdb64e93555be06edfa375a78fbd253f81d8a937f9c5d339bcc7f2799ae"
+    },
+    {
+     "format": "custom68",
+     "size": 68,
+     "seed": 55111,
+     "participants": 68,
+     "games": 67,
+     "champion": "army",
+     "roundsSha256": "ae54ef9191d3d3fc0bb0b764ac4652d885b9643f8d2c5d922a52ab0952ce89db"
+    },
+    {
+     "format": "custom96",
+     "size": 96,
+     "seed": 55112,
+     "participants": 96,
+     "games": 95,
+     "champion": "oregon",
+     "roundsSha256": "5e0504bd1781611869b38e321642c32788416d24bd2ed1c7bfdf0e0f94f1a72c"
+    },
+    {
+     "format": "custom128",
+     "size": 128,
+     "seed": 55113,
+     "participants": 128,
+     "games": 127,
+     "champion": "navy",
+     "roundsSha256": "59fe5cb4e806b95db498b4d2328bb3f789a47691948a4c84a29f9d598f263caf"
+    }
+   ]
+  },
+  "pinned-7ae82b3": {
+   "games": [
+    {
+     "a": "ole-miss",
+     "b": "georgia",
+     "venue": "neutral",
+     "seed": 20260000,
+     "final": [
+      16,
+      41
+     ],
+     "scoringMode": "elo-guided-2026-synthetic-not-calibrated",
+     "gameSha256": "d33072258e58d436e07f71dfc3892cc29460026b3e9228b9b4c7efa985e7cb06",
+     "batch": {
+      "n": 120,
+      "pA": 0.2916666666666667,
+      "sha256": "fcd303135527fec3d7ef53ccc631192afc753d3a8295319607c2a0f840031a19"
+     }
+    },
+    {
+     "a": "ohio",
+     "b": "georgia",
+     "venue": "neutral",
+     "seed": 20267919,
+     "final": [
+      7,
+      44
+     ],
+     "scoringMode": "elo-guided-2026-synthetic-not-calibrated",
+     "gameSha256": "98f588436f0fc3c33df7f42745c3fa031d9ee44e4cdc5d6e20aec57c9740b15a",
+     "batch": {
+      "n": 120,
+      "pA": 0.041666666666666664,
+      "sha256": "a9d15126d217c15b2c106aa614712c30abe4d75a48fdfbbd8e23c0cebe3b8938"
+     }
+    },
+    {
+     "a": "clemson",
+     "b": "east-carolina",
+     "venue": "neutral",
+     "seed": 20275838,
+     "final": [
+      7,
+      38
+     ],
+     "scoringMode": "elo-guided-2026-synthetic-not-calibrated",
+     "gameSha256": "ab85da0cc156f4b027e36995aa600b8171a8355fb15d3e44485f7319272fc707",
+     "batch": {
+      "n": 120,
+      "pA": 0.44166666666666665,
+      "sha256": "2ea411a464897d8bb36a96bb978cc21ad04cfbda6aa38badd7315d8e326bab30"
+     }
+    },
+    {
+     "a": "oklahoma",
+     "b": "tulsa",
+     "venue": "a",
+     "seed": 20283757,
+     "final": [
+      20,
+      17
+     ],
+     "scoringMode": "elo-guided-2026-synthetic-not-calibrated",
+     "gameSha256": "908d1845a66edb622362dd731eab2db4ba6a96d68658a4d8fdbb095d327562ab",
+     "batch": {
+      "n": 120,
+      "pA": 0.8333333333333334,
+      "sha256": "b286dbb95f21fb3f942d5a7eeb26cae8d95fa84f739a9936108f178862cb4155"
+     }
+    },
+    {
+     "a": "ohio-state",
+     "b": "akron",
+     "venue": "a",
+     "seed": 20291676,
+     "final": [
+      52,
+      0
+     ],
+     "scoringMode": "elo-guided-2026-synthetic-not-calibrated",
+     "gameSha256": "5f3f27de60df621d5f5acc96ded8cbd763fd5f0156c771ace3af3e744b7c01ca",
+     "batch": {
+      "n": 120,
+      "pA": 0.9333333333333333,
+      "sha256": "a2f61cc9c70e8ddac140291cc8238e8d541bff50fff5ee79c425d312512cb092"
+     }
+    },
+    {
+     "a": "alabama",
+     "b": "auburn",
+     "venue": "b",
+     "seed": 20299595,
+     "final": [
+      35,
+      10
+     ],
+     "scoringMode": "elo-guided-2026-synthetic-not-calibrated",
+     "gameSha256": "fa16c798c1f5679a4412487bc71a3fcd7d0a43ba67dd0d5b58061a8514ca319b",
+     "batch": {
+      "n": 120,
+      "pA": 0.875,
+      "sha256": "0d2f75c4dffb484c2c284bd3d136e6fd964b411312cfc3dfccf87dc126147242"
+     }
+    },
+    {
+     "a": "texas",
+     "b": "oregon",
+     "venue": "neutral",
+     "seed": 20307514,
+     "final": [
+      21,
+      23
+     ],
+     "scoringMode": "elo-guided-2026-synthetic-not-calibrated",
+     "gameSha256": "5f0959b5da9c221f8ae365dc65d1f0c053c485f5908e24336768aeab3f4c2e21",
+     "batch": {
+      "n": 120,
+      "pA": 0.575,
+      "sha256": "c2be0735735c89b31d267c81b3b0fdcdd306a6c9e322cf253cda405f189c9e23"
+     }
+    },
+    {
+     "a": "boise-state",
+     "b": "notre-dame",
+     "venue": "a",
+     "seed": 20315433,
+     "final": [
+      34,
+      17
+     ],
+     "scoringMode": "elo-guided-2026-synthetic-not-calibrated",
+     "gameSha256": "8a54e08c79ec4fbb7d1764a4cc35003af3b6ae1e7b4cd415aa4c625a82523b36",
+     "batch": {
+      "n": 120,
+      "pA": 0.48333333333333334,
+      "sha256": "9db29880fda88264e2481702ab9a0cf9ad9e4384c64f8de175b4f5258aacef30"
+     }
+    },
+    {
+     "a": "army",
+     "b": "navy",
+     "venue": "neutral",
+     "seed": 20323352,
+     "final": [
+      44,
+      31
+     ],
+     "scoringMode": "elo-guided-2026-synthetic-not-calibrated",
+     "gameSha256": "3cedeb1868cd3c2db62777ea4fff67e47ecd85738f9e535e79acdb47ff71de04",
+     "batch": {
+      "n": 120,
+      "pA": 0.44166666666666665,
+      "sha256": "7cd4a6add07b6b78428b3885a71327ad846a58265eaf4b7b85aa3fd90b70eb61"
+     }
+    },
+    {
+     "a": "michigan",
+     "b": "ohio-state",
+     "venue": "b",
+     "seed": 20331271,
+     "final": [
+      7,
+      31
+     ],
+     "scoringMode": "elo-guided-2026-synthetic-not-calibrated",
+     "gameSha256": "55ffaac84d9a8e2f3c2eae1cc8b52f4744e3834852c566e790432b9f135e0978",
+     "batch": {
+      "n": 120,
+      "pA": 0.24166666666666667,
+      "sha256": "18599003bfcb9b1b87cf20923ef29857230151a558ebe5cc4328068d2220492f"
+     }
+    },
+    {
+     "a": "lsu",
+     "b": "texas-am",
+     "venue": "a",
+     "seed": 20339190,
+     "final": [
+      23,
+      10
+     ],
+     "scoringMode": "elo-guided-2026-synthetic-not-calibrated",
+     "gameSha256": "2871dab8c6ac0fbfb17c34e6b562fb27bb821d5f7ac4f1ac866e2b87ee6221e5",
+     "batch": {
+      "n": 120,
+      "pA": 0.7,
+      "sha256": "6f9926be20df58c4f825ea28df79649ed016c342cff84eec5a9079bf6005281f"
+     }
+    },
+    {
+     "a": "usc",
+     "b": "ucla",
+     "venue": "neutral",
+     "seed": 20347109,
+     "final": [
+      27,
+      23
+     ],
+     "scoringMode": "elo-guided-2026-synthetic-not-calibrated",
+     "gameSha256": "8d4ad1ec9948af8d89c15e3d861fc789999df5f94ce6a5fdc24b4da30295995a",
+     "batch": {
+      "n": 120,
+      "pA": 0.5166666666666667,
+      "sha256": "384962f3df674f21a8cf4d55eac76eb9820514e859eaed8db66a8f395e8bdb42"
+     }
+    },
+    {
+     "a": "miami",
+     "b": "florida-state",
+     "venue": "b",
+     "seed": 20355028,
+     "final": [
+      30,
+      20
+     ],
+     "scoringMode": "elo-guided-2026-synthetic-not-calibrated",
+     "gameSha256": "c85e1289c999bd298dcee201473e2f38f9a882d576df62fee149f9fad974e14f",
+     "batch": {
+      "n": 120,
+      "pA": 0.8,
+      "sha256": "c2220dd247d5046c68922bee512c2b56ceaef1a3c6a0b5fd4add3fe7f940ba3f"
+     }
+    },
+    {
+     "a": "byu",
+     "b": "utah",
+     "venue": "a",
+     "seed": 20362947,
+     "final": [
+      44,
+      23
+     ],
+     "scoringMode": "elo-guided-2026-synthetic-not-calibrated",
+     "gameSha256": "c097354f9f3470c1731e393feb1d4ec2bd775614b7c3c7c4f13be81ed70a7714",
+     "batch": {
+      "n": 120,
+      "pA": 0.55,
+      "sha256": "864fdefcead193a2096860da3d6d287a642ea7ea37fbd284d4c5b29c4598f247"
+     }
+    },
+    {
+     "a": "tulane",
+     "b": "memphis",
+     "venue": "neutral",
+     "seed": 20370866,
+     "final": [
+      24,
+      30
+     ],
+     "scoringMode": "elo-guided-2026-synthetic-not-calibrated",
+     "gameSha256": "05b11002c5e9bd815f76fe03924d5a6655512df776624c14cdb4e2857af9a6c6",
+     "batch": {
+      "n": 120,
+      "pA": 0.45,
+      "sha256": "3ef5ba07c22f9cdd9effacbd43ce42ea64eeea5f98128b9a580c07e0c882c50b"
+     }
+    },
+    {
+     "a": "georgia",
+     "b": "kent-state",
+     "venue": "a",
+     "seed": 20378785,
+     "final": [
+      34,
+      28
+     ],
+     "scoringMode": "elo-guided-2026-synthetic-not-calibrated",
+     "gameSha256": "0dcca9d2dde7d0314802397791d330bb3f048eb4c946f5946bec080cf0284c26",
+     "batch": {
+      "n": 120,
+      "pA": 0.9833333333333333,
+      "sha256": "670f232fc19967bec9816c130c98777a83b471bd226838c9d62f22e642027e0b"
+     }
+    },
+    {
+     "a": "penn-state",
+     "b": "rutgers",
+     "venue": "b",
+     "seed": 20386704,
+     "final": [
+      42,
+      19
+     ],
+     "scoringMode": "elo-guided-2026-synthetic-not-calibrated",
+     "gameSha256": "0452f0b2fefa34e2c5979908667ce7cd6266d2c4b582e727e6bb8e7287fc478d",
+     "batch": {
+      "n": 120,
+      "pA": 0.6583333333333333,
+      "sha256": "0c07c06bbec8f97a76ec1dae536c8d7b6d958395f00612b0679e0388e10c8767"
+     }
+    },
+    {
+     "a": "washington",
+     "b": "oregon-state",
+     "venue": "neutral",
+     "seed": 20394623,
+     "final": [
+      54,
+      23
+     ],
+     "scoringMode": "elo-guided-2026-synthetic-not-calibrated",
+     "gameSha256": "5afd72d4db656c712cb71f06922861b5115ad9815a63955126aaebf49e5436ab",
+     "batch": {
+      "n": 120,
+      "pA": 0.7583333333333333,
+      "sha256": "77c89dc9c47a7f9a7284822edfde24e8f65bd133b4cc6e8b8c2f03ea40568d11"
+     }
+    },
+    {
+     "a": "james-madison",
+     "b": "liberty",
+     "venue": "a",
+     "seed": 20402542,
+     "final": [
+      40,
+      38
+     ],
+     "scoringMode": "elo-guided-2026-synthetic-not-calibrated",
+     "gameSha256": "440a5f8a9228d4bfba44a01eaa067984713f5f7fb4c4140a68e6336e8b0fa042",
+     "batch": {
+      "n": 120,
+      "pA": 0.6416666666666667,
+      "sha256": "1e8635950c3e7b34b06692aa8744fa742e3f62991aad80a28ea883277c269fbf"
+     }
+    },
+    {
+     "a": "indiana",
+     "b": "purdue",
+     "venue": "neutral",
+     "seed": 20410461,
+     "final": [
+      45,
+      7
+     ],
+     "scoringMode": "elo-guided-2026-synthetic-not-calibrated",
+     "gameSha256": "ba6c6a300758474adcc518ceff20c033165e2f76a1ca9a7f5fd68b6cc6cc6359",
+     "batch": {
+      "n": 120,
+      "pA": 0.9666666666666667,
+      "sha256": "65828e87cfd574152aebc8564f6622865d8304217e4f2d0a41aca9088acefad9"
+     }
+    },
+    {
+     "a": "alabama",
+     "b": "georgia",
+     "venue": "neutral",
+     "seed": 2025001,
+     "final": [
+      28,
+      30
+     ],
+     "scoringMode": "retrospective-synthetic",
+     "gameSha256": "e332ab4bb809b4b6f8db8f18be04b99033e6345629b5f55a8559a02410f2aa9e",
+     "batch": {
+      "n": 120,
+      "pA": 0.4583333333333333,
+      "sha256": "c4f2854b35f3bfed5f1b86c2ff0499df331cafa632d3ca6cfd86b6ed99153e06"
+     }
+    },
+    {
+     "a": "texas",
+     "b": "oklahoma",
+     "venue": "neutral",
+     "seed": 2025002,
+     "final": [
+      31,
+      13
+     ],
+     "scoringMode": "retrospective-synthetic",
+     "gameSha256": "55aa6ee85bcc2d6942a7eecf067609ee13c44f30fcca424e976d744bd1585512",
+     "batch": {
+      "n": 120,
+      "pA": 0.425,
+      "sha256": "8c95ae431316a03760a3931a63b0948ae99cb2034b5482ca82e998dd6f11825a"
+     }
+    },
+    {
+     "a": "oregon",
+     "b": "washington",
+     "venue": "a",
+     "seed": 2026901,
+     "final": [
+      48,
+      13
+     ],
+     "scoringMode": "elo-guided-2026-synthetic-not-calibrated",
+     "gameSha256": "a38519e40ff12c143795a02faebeb0b0ee68984599114e69f77fa5077690d02c",
+     "batch": {
+      "n": 120,
+      "pA": 0.875,
+      "sha256": "e1b02990f3669b78966f6eb6ffe115c9e5a9bacf518737feeb31f552e6bcb8ad"
+     }
+    },
+    {
+     "a": "georgia",
+     "b": "kent-state",
+     "venue": "neutral",
+     "seed": 4512,
+     "final": [
+      34,
+      24
+     ],
+     "scoringMode": "research-conditioned-drive-intensity-not-player-calibration",
+     "gameSha256": "4f39f6e8ded1befb6a8c22ea5a2ecf4b2be88b78a13c1f843090b2016193f213",
+     "batch": {
+      "n": 120,
+      "pA": 0.825,
+      "sha256": "6451932af9ecad950840552ddaccf8946e0016e3cf084956549e12be614b2b25"
+     }
+    }
+   ],
+   "tournaments": [
+    {
+     "format": "fbs12",
+     "size": 12,
+     "seed": 55100,
+     "participants": 12,
+     "games": 11,
+     "champion": "utah",
+     "roundsSha256": "5e5b8e0143d088d52f3376d0a115ffb8f5c0d9822947b6c6d831e6db988974ef"
+    },
+    {
+     "format": "fbs24",
+     "size": 24,
+     "seed": 55101,
+     "participants": 24,
+     "games": 23,
+     "champion": "texas",
+     "roundsSha256": "d059295b1981a5fd033a6574fbc533c9a45b61f48428eed42431606298280d92"
+    },
+    {
+     "format": "fcs24",
+     "size": 24,
+     "seed": 55102,
+     "participants": 24,
+     "games": 23,
+     "champion": "utah",
+     "roundsSha256": "5fc92d3140cb99c503d2ac7271cf71ff09f7f160ea0bff0a00c41f42ce854810"
+    },
+    {
+     "format": "fullFbs138",
+     "size": 138,
+     "seed": 55103,
+     "participants": 138,
+     "games": 137,
+     "champion": "notre-dame",
+     "roundsSha256": "b9565a4991a5afc0ba2180b7283d230ef2ff19bcdcc59f140172e4693751bd91"
+    },
+    {
+     "format": "custom2",
+     "size": 2,
+     "seed": 55104,
+     "participants": 2,
+     "games": 1,
+     "champion": "utah",
+     "roundsSha256": "e4adcb804a3d1b9337d512d759633e29716bfa79f52c036d567d445d3ed90796"
+    },
+    {
+     "format": "custom4",
+     "size": 4,
+     "seed": 55105,
+     "participants": 4,
+     "games": 3,
+     "champion": "ucla",
+     "roundsSha256": "da8506809047781c4f60cbfa07880b502759c6bb58589fe32684e98937e82b6b"
+    },
+    {
+     "format": "custom8",
+     "size": 8,
+     "seed": 55106,
+     "participants": 8,
+     "games": 7,
+     "champion": "utah",
+     "roundsSha256": "10f43e81211ccd2a644c182ed1d30eb32caac510c7a19e373ccaec7d5171a487"
+    },
+    {
+     "format": "custom16",
+     "size": 16,
+     "seed": 55107,
+     "participants": 16,
+     "games": 15,
+     "champion": "iowa",
+     "roundsSha256": "c994c976e25a591dad8b0c5eff284bfabc40f7f4d32ecb63b0dac7802eabaf5e"
+    },
+    {
+     "format": "custom32",
+     "size": 32,
+     "seed": 55108,
+     "participants": 32,
+     "games": 31,
+     "champion": "ole-miss",
+     "roundsSha256": "5add925b672275028ca7a6ae3161508da6c0f5ad96cd117178b631f4144ff1a2"
+    },
+    {
+     "format": "custom48",
+     "size": 48,
+     "seed": 55109,
+     "participants": 48,
+     "games": 47,
+     "champion": "byu",
+     "roundsSha256": "f257bb60cc26bd0a86a87598974e0621d53db8d9bc77cd96f76195a79ea8d23a"
+    },
+    {
+     "format": "custom64",
+     "size": 64,
+     "seed": 55110,
+     "participants": 64,
+     "games": 63,
+     "champion": "georgia",
+     "roundsSha256": "51d26092d11365cb46cc939b69b1a4fc779ec98083e044b35fea7bcf12e0633e"
+    },
+    {
+     "format": "custom68",
+     "size": 68,
+     "seed": 55111,
+     "participants": 68,
+     "games": 67,
+     "champion": "alabama",
+     "roundsSha256": "561c27291a7fcc5ffdfcfb5d9d2a13e5b1c8767c8438695dacf57af6d1241d07"
+    },
+    {
+     "format": "custom96",
+     "size": 96,
+     "seed": 55112,
+     "participants": 96,
+     "games": 95,
+     "champion": "notre-dame",
+     "roundsSha256": "a9d8ec5e1b7e2a168493510fa8bdc8ecc5affcaae558465a0a9941358b881550"
+    },
+    {
+     "format": "custom128",
+     "size": 128,
+     "seed": 55113,
+     "participants": 128,
+     "games": 127,
+     "champion": "texas-tech",
+     "roundsSha256": "84d1cd38318b81b748f258a1873a8e99bbf0d06180210f9ac6ee1590a53e265f"
+    }
+   ]
+  }
+ },
+ "publicDataSha256": {
+  "manifest.json": "cf253d8e17db9c03b16c4172f862e4ec503f04eb0da64cfe14fd4c4752deb688",
+  "model-compare-2026.json": "f2fdf763572d0fa17617efe01c7313e65a2c709ab810e09e33c10b2e2089039a",
+  "personnel-audit-2026.json": "1715d93ffa0bfa96979956639f36514b00873ae8e1a08fa97c0605af6dc76a92",
+  "playable-calibration-2026.json": "1ad309b67aff9e46e748da2f7bc684f0a3b7d9ea38edc3120f0ccdcdad67993a",
+  "player-model-evaluation-2026.json": "eda7c57e522c07d4d2d73a51fbb808f0b41a0e0b18c3d75d20c407a6b2d31076",
+  "players-2025/air-force.json": "91f2aa08f7978aaeb75fcfd0c8f269aeabd0af3b90d6687cbff1549db965029b",
+  "players-2025/akron.json": "346aa4ea255c75afe06150a04fc58e13bf78843eba4ea747ac40dc695cff4542",
+  "players-2025/alabama.json": "3b2139884650c001299a9451a3e5a28d93948f98cf0083fca1f9a69c6c07ac03",
+  "players-2025/app-state.json": "c23b9bef8cf21ce74d1dc845191edc3d4f1589da9eebcb4f3a06850b4b4ac70f",
+  "players-2025/arizona-state.json": "0aa25bb53932bad55d7fb22ae5251b6a2d17d34ce51e65ab965291b7406e0c09",
+  "players-2025/arizona.json": "bd4cc91a71b06fe3971432b8658d7556ef4ece9d3305f3b62f7dd4b434afa146",
+  "players-2025/arkansas-state.json": "7e982b76355a3d2c60545b87680ef87c8473d8d4abfd145fa275401af9c5d98a",
+  "players-2025/arkansas.json": "b0fba22f0c14502b0f5ab057feb7553ab3cad8cf649681298f6b0991164996f6",
+  "players-2025/army.json": "f3d8d59bdf154fa97982f90da0d92eea99d44140989bf0da8b5b449acd772a70",
+  "players-2025/auburn.json": "2a38fca6966b3aafb47957c7243d2971e348648b6139062752f513b2d8e0d4c8",
+  "players-2025/ball-state.json": "946db2bfdf04ab69bf451c853e2be15d780b18f170a86f55a031daebc1331723",
+  "players-2025/baylor.json": "964cbcf9aae61503909f28697cf235ab0faee1dc058e8b1400319d5691fead27",
+  "players-2025/boise-state.json": "463e02a01028d61bb76ade9f01a44258f9cfdbaefb292db63e43fab59b7b60ba",
+  "players-2025/boston-college.json": "a8bcb30096213756ddcf73d76905444eb77efd0df7c269ad58c65965c4d1013b",
+  "players-2025/bowling-green.json": "a75c84fb2ebf1e241435e5e556558053650862ddb1b1e1ba87692c69e62958dd",
+  "players-2025/buffalo.json": "e2a3dcf184418a3fc75ea9cf92e0de1535896157e33aa971bcc8101ae09d89ae",
+  "players-2025/byu.json": "f4b908f5f4f86c6561856023c1fae1f6acacc81190879b3629972d38098d8fa2",
+  "players-2025/california.json": "6408d0c7dee12846b23039db6d3a6b09593fd73fd00e95017637431ab0306a30",
+  "players-2025/central-michigan.json": "ee76aa826fd0eafe2723816d2d7f5b6c710299c554f195d2a68de525e3e42b41",
+  "players-2025/charlotte.json": "a6c286dd9c15ad87e4fffa9a1ad4d38c06290501798129353e6c7a2876c664d7",
+  "players-2025/cincinnati.json": "6a7ca3ae7342965a25c3aea6bf36aebca1446e1cdf65f8caad7c6ae6a6fb311f",
+  "players-2025/clemson.json": "06312f65abd1541fad1eecd016dd91af5aca9063c0b87ee858edb79707e54b27",
+  "players-2025/coastal-carolina.json": "8bdfe431232d9b9df3b2408f1f94c982f65a0dafab629de6d670eae62eaea054",
+  "players-2025/colorado-state.json": "5352e149be478b83caa58e7ef2f777bde9cc9165ad5c157221c4210fe8de5458",
+  "players-2025/colorado.json": "cda52e9eb92689c04d82066e7732cb25f200869f46b7524722f3852d832c162c",
+  "players-2025/delaware.json": "85d260f8def5f172fc63480c3455145d7721e1087c4d1dcd19508c45b62b491e",
+  "players-2025/duke.json": "70d52a1807ba672e02448a1c9921c78231ba19182900f1b240a0eceeaaabbd18",
+  "players-2025/east-carolina.json": "8f99809e345a2388cee362aa49922364aa796380844be8043009d58ffc8280ac",
+  "players-2025/eastern-michigan.json": "0a53f9156d3d7efd24bb5a511aed26e0c81b87c2485bb7ae42f4649b2e0e22b4",
+  "players-2025/florida-atlantic.json": "b6ea23dadbecebbebc5be0eccfcd84d2da84dd2059632992e87a747bb3012556",
+  "players-2025/florida-international.json": "c664ad65d68ab41893e4d0cf40c709759f54348c0592d08224fbc17027e3e06a",
+  "players-2025/florida-state.json": "e3422bc6a8f3fc31fac507b82d67d52343b901cab4e25658053844b7aaab4501",
+  "players-2025/florida.json": "744d706bc788af3e9e184dc736555cfbaf320555c40aff71be1ee955cf8bc055",
+  "players-2025/fresno-state.json": "3a47bfaed25072ca8a1b49a08c7b3b215f7218531d807221597f54c6673f00b8",
+  "players-2025/georgia-southern.json": "58e47fc9dd0c54713b294312716c3cc0370a13c0a47e4619e8455119b9e729f1",
+  "players-2025/georgia-state.json": "273859111e7106f919e3c7549ace032e56656df7ca1514203dc15af20ae3a3b1",
+  "players-2025/georgia-tech.json": "f917da5435714311ab427c06066a1ed052fcc864d1424f7ac1f2473b075f7141",
+  "players-2025/georgia.json": "1e2eedac12e80fdd8160b46327ce449f4f273d64c2702986fd980eb4c4596b97",
+  "players-2025/hawaii.json": "e746c0f851363b244f6061b5858273c99517935604c52f4e5cbeeebe6e9f7e36",
+  "players-2025/houston.json": "b8243887dffa60255a17c04170d8bce76b99feb0920dd41f7721307fc1da4d74",
+  "players-2025/illinois.json": "8434112a1cfedc463c184fd8e25378f4eed9e709fd0f5f3fd12f372fdcf332f4",
+  "players-2025/indiana.json": "dc6713c7ffd39c77d568ce97f85ebe92974499f031ef361de634ef3f9ad9f0e1",
+  "players-2025/iowa-state.json": "86ff7eb82a61961bd4e99137a2a01ab7163cbd04e595b0018dea5c1dfcc4f67a",
+  "players-2025/iowa.json": "f68fc0b958793f4d8020f21c51ebe7d426a159758a66a5fbbd46874f3655c31d",
+  "players-2025/jacksonville-state.json": "6baf8e5c312ab4c897e28eb3fa5ccc0b4d0c8901501f583831f20456f9f5e59f",
+  "players-2025/james-madison.json": "8e8ec7c473ea4751bf85caba82ed7c9cefdc5a0b1f42c155caf310244b7fcc6e",
+  "players-2025/kansas-state.json": "7bae4d131ebf857e35fa4914d133cfe84da6e39cc83c568be10b7347d86acb5e",
+  "players-2025/kansas.json": "50c6dbfa84d3a18ec29ea9142518dc8553cae1a885c2baa717fa000e6c94e989",
+  "players-2025/kennesaw-state.json": "17af50a613426249ced2651bd8309892ee009767a6956268e07f80b29e191e71",
+  "players-2025/kent-state.json": "a600170b283830a2f0b023bc323eef5a1fe23e23c303161dbef71b78503d3de5",
+  "players-2025/kentucky.json": "a34ae69f8576adeb1ffe53e49d5bafd0ba7557cd9ba3e69ea924c03623d264f6",
+  "players-2025/liberty.json": "6fdcf1c23a2c6d789f0a6e7b680f211680180edd2e0245a4b714e7c13c180354",
+  "players-2025/louisiana-tech.json": "3a3de4bd5a07e7f974ccb99b3985b5c6a21c8d8f7e7d91c45b925324e6b87a4c",
+  "players-2025/louisiana.json": "3b19f5cef26bdbc3b7f2eeba824f88e2fa107d559e68004e799564c94bf241c4",
+  "players-2025/louisville.json": "d4069438d12c0fd1ea900b105afd2f13560912c5695ad04b7ef4e904ef94fa58",
+  "players-2025/lsu.json": "ae2f2cb37b564cd7477601033a5b59cfe60ded740a1085258f25e49009a63bbb",
+  "players-2025/manifest.json": "473a6bff0baeb1e733df91b2120855ac169644d61024bf867e632870dbaf511e",
+  "players-2025/marshall.json": "b76801542a642b346d025c2d9815fd343b83ee2f780101f532b527bbe6b81d98",
+  "players-2025/maryland.json": "c63fd328fc9deed861013911c1adcf56e3b5010c2328fec6cf0daad6b56e311c",
+  "players-2025/massachusetts.json": "4827e4712415e3a28b513b42bc6f195d2936947d59c33f9cd16693186f3867e7",
+  "players-2025/memphis.json": "7978914884f6dc51cadd48439a55ebb8c3c11a7a532284c1b1990ef29587138b",
+  "players-2025/miami-oh.json": "13231f89906953a623d6df0159c772d75170b0b57a868f6b1573c86423b1c4e5",
+  "players-2025/miami.json": "45711922076251b9a970ddd896bbac741c86162de8c9276d263a6d669cd6dffa",
+  "players-2025/michigan-state.json": "55a667247f212077a983d929654e60f329b2c1f43750b6001228583d9d48b65c",
+  "players-2025/michigan.json": "6c07bda9eef9cb2f404b8023ccfe53f887a991905385ea53078563050b4b7ff4",
+  "players-2025/middle-tennessee.json": "6d57c5cb9aad03275411e8e8c3a18635f7a4c52f1e4e9fe5ec3d041d581f4eb8",
+  "players-2025/minnesota.json": "592d0198ed04c49e172f31d8a252454f5cea144bbc3f399969f0cd9ba94dc881",
+  "players-2025/mississippi-state.json": "9a89935c141635663c302059ff6eb5a79211028a3061e36890efe6d397b6932b",
+  "players-2025/missouri-state.json": "f419a79ab438623e0ce8c63f13fbff24e947bae9cb2c2578f41c98c44ca0c440",
+  "players-2025/missouri.json": "12c6c79eaa2551750ccebe38caa5ac0027f9419c42dff3bada97d2f050dc311a",
+  "players-2025/navy.json": "ac490fda2c77d4903554b3340fdff9cc854e5af2a7f84cde49ace7ac2c4361d6",
+  "players-2025/nc-state.json": "e2aa9c0e2f7b35944b773f02fc35b952f1459bc40d50c5e4e0cbb476d6c1f1d9",
+  "players-2025/nebraska.json": "36a9a66f2731081e196a7bdf450fceea2f4946a8a9cbe08ff2db647221c23684",
+  "players-2025/nevada.json": "4c5be1212674bc1f07a5c999a961287b88c4753c90c2c3334809ea0163e3c278",
+  "players-2025/new-mexico-state.json": "2a391548027e6b6cb02509bbc9252e8614d4c64d5e904d00759d4b3edd99367f",
+  "players-2025/new-mexico.json": "3eaa435a1244c38abe83b46b6bb2baa37346648d8c8b31c2117003f26cb960de",
+  "players-2025/north-carolina.json": "4320f8cc2452d738c17c5f41d6a8b19b32254358e7ca56f4a84a20736e06efe0",
+  "players-2025/north-texas.json": "05a51ca7c05cc3b9038dcd0374bca07d99ff6e9655effc8e09d3cfbb63069ac0",
+  "players-2025/northern-illinois.json": "aa684cfee42fd3f62451a6e8da489ac01062a21b2ce860aed4400651d4841994",
+  "players-2025/northwestern.json": "8b82751324374f9734739f79b571dfc54673f24bd6920638dc0dfcd89216be77",
+  "players-2025/notre-dame.json": "f64b52e39686c5578a632efe1c553e20b446eef115ba58609a0420fc689d2773",
+  "players-2025/ohio-state.json": "cebcc4b2fa822b6fb3008440cce0dd576246758ce1212cebe3a418b538202f0f",
+  "players-2025/ohio.json": "f80371d912434901d85c46adc4892604018996d8f3a0ebcfad6a129ead4a5012",
+  "players-2025/oklahoma-state.json": "ebfb4b0aa9238dd76ab78bad17ffbcada05abb1a8dc46a3c2608b336152b2107",
+  "players-2025/oklahoma.json": "8179c617e1ae0d8a3905c565fe5be76acfd1dd655c29bce8e3c98bd8df64eedc",
+  "players-2025/old-dominion.json": "9db49e592861d3ae94e72a69f0b0067b08301ceb68cb6228e371c6f510b4ff2f",
+  "players-2025/ole-miss.json": "075f49eadba5e6a0b4d8766c69f33d8a23b29013d73b0becdfc45bd8f7bd9e9a",
+  "players-2025/oregon-state.json": "34f6a5c2ec23938d6ee9778b9ad211ca0f727a7190fa7ccd76b64e3afe6858fc",
+  "players-2025/oregon.json": "498fe3e4151fcf241b377c2c8afd149673157389001919d37755b1cd920f0cca",
+  "players-2025/penn-state.json": "8c85e8ef843eec5e59443ba02c3466a879cde76f91e4f97398f4b4c982e6446f",
+  "players-2025/pittsburgh.json": "4c45f4057b2a396cfb18ca62b8a4bc5126d9649e9e2b66caa05570237149f359",
+  "players-2025/purdue.json": "ef38a75a3c675074761f37796788a459ded237c959cb5b2382e8775850152ab7",
+  "players-2025/rice.json": "029a3184051ec7f5774d861b5c5752ca17d24e0582b91009aba0341605da1daa",
+  "players-2025/rutgers.json": "7f89926c80ae5a146c1bd4de6fc42d17ba43af4b4d39329741ed5cd5820b2c0f",
+  "players-2025/sam-houston.json": "9345bda7fe41181e89da6a5d6bf4a963a87b3dc7055341a7bb1da93376cdbf4f",
+  "players-2025/san-diego-state.json": "49bf7325b7c1eb6a1758f281e9d344a5cb62106942a97c4846d06ce6c1693bbb",
+  "players-2025/san-jose-state.json": "421764ca4a81da3d12fe60933eea942e1d50754e6974fabc3229dbfefc75fc7d",
+  "players-2025/smu.json": "bdc5e5a37967c8c46789b7c968fbaa66c032547d3f09a473475bea8eaa42ff5e",
+  "players-2025/south-alabama.json": "2fac22d9fd45b6680666269c64cbb685e9b62c83ed0127df999f9c4fb504ef8f",
+  "players-2025/south-carolina.json": "997f734c5076202b0a27d516b1ceaa34602c333819887a09e0178aae3e08101e",
+  "players-2025/south-florida.json": "001c4f5bfef83cf29a81e1dcf4b6ec9894ce84827d7fbc564309837983bf150d",
+  "players-2025/southern-miss.json": "4efdc22b1f69f5ced764b461fc7ab0b4429f89a1ff0501d41306f416814e6cc8",
+  "players-2025/stanford.json": "2dee180613fa1338d43a38bbc84ef91d71953f8e7bc642df4d7f12be1a169d1d",
+  "players-2025/syracuse.json": "ce17f235ac342dcbf8f7a29aa8ca3a8c48e5c814ee534aeb03e4cb4eaf8d84c7",
+  "players-2025/tcu.json": "3427f64e2e4db865f75ebd2bdc662664911c4b40c752421690a016526da13323",
+  "players-2025/temple.json": "9825dcbadc3ad166469e851608f79349094cb6e7be806e874875499a5a3894bb",
+  "players-2025/tennessee.json": "081fdd26aeb8c3909ce09edddf019b0b5174e0827539d01c52e4d87965ce6490",
+  "players-2025/texas-am.json": "4ba98d1003dedcb0eaa070a0c9d613056155a40d5e46648cfe90a99432587423",
+  "players-2025/texas-state.json": "154e6271876329c30914af4da6e18cd7a494db330ea40000f79e5664d23f0e69",
+  "players-2025/texas-tech.json": "90e5d9b6eca3dd854bb9bda5ab2691cfbdc9d5bac2cb04d74262b7063d4b5efd",
+  "players-2025/texas.json": "c7e804116a26093fc65b2c86dca844c52b137671821ee174c42e6903116f1176",
+  "players-2025/toledo.json": "67507b4ee668bb7316b0fde7751dceb846870c1103a6fb3e685869066f62c67f",
+  "players-2025/troy.json": "c0926491e4cf355d2802d3ecdce18931ea86b5e175848f630e573f12ec37b6e9",
+  "players-2025/tulane.json": "71e29ec0e43956c011a1626bbdbc8b22d606778e1c80997329dabf96ef69c050",
+  "players-2025/tulsa.json": "f8c285f97ddc21cb482414fc86230799e041f8c11168217ef81d9950ba2de0b5",
+  "players-2025/uab.json": "5f9b05286b28cf35b5c72366f0fbff4d7cefdcc7664b50e314c9349f10756968",
+  "players-2025/ucf.json": "e3cb91637c8ede54a4b58c554d069f0703fa1cad808c432476566f36c6792504",
+  "players-2025/ucla.json": "d62099f6afb276afe75803ff9982d3358d068603b633a8a9c712f0cf349487ae",
+  "players-2025/uconn.json": "5adc20dd4afe0becdd4c089416f6f8a6452c30f32a33e1cf53585d3616d1f1f2",
+  "players-2025/ul-monroe.json": "2704a4f660fd9d97c34a28bd8924df45d7c59ae00851d575681a7a1cc06521e2",
+  "players-2025/unlv.json": "4dbf7e142d117968b2bf7b40191b898f274dca92077725a9145d0d8dbdbc4e8c",
+  "players-2025/usc.json": "1b82eb895d114df27e041d13fe58c04c300494b0a351d21ef5cdf76399c1e9bc",
+  "players-2025/utah-state.json": "e9a6d7896097744d267b5ac0360823acebe9241c19946fd5eb30b14a3bf93667",
+  "players-2025/utah.json": "94dcc816a5ad7fe191d9b1376fe50d4c1818ed92278a66575c5bc2ef2fbb1a22",
+  "players-2025/utep.json": "d9034dfdff0027daf6900530f580f8c88e620620899a2b4144ed748d67d25b2f",
+  "players-2025/utsa.json": "ba5affbb2434894cd37b51c70bf01a2af75dd42a850b573b19707dffe544ea9d",
+  "players-2025/vanderbilt.json": "f3fc69568d1035e911b641db415809d6fe01f692c10972de101e5808da37d15b",
+  "players-2025/virginia-tech.json": "c9f24e45c229f715e8d7d266dbd1c99986584b2b4a6484f5ac447258da6c3bab",
+  "players-2025/virginia.json": "7aad43211d63709fd754eb69cad462f51c95cb998dbd058206067a144ab942ba",
+  "players-2025/wake-forest.json": "ab815b9def6de33454e8ee253919ee042f7647558c74b5337ed616b40f304074",
+  "players-2025/washington-state.json": "c87bbe3b0ede1b16b9a97c2293f11fee67151ff0d6eb965d0182c4e45e2fdcbe",
+  "players-2025/washington.json": "c3682cbfa6f7a3030f2ed1f73a3ab2a338b8278fa3986f8615cf8f83c02049fd",
+  "players-2025/west-virginia.json": "d381a90d14239e1c71ae2618484e797dc70253cee2a9f47527229bc0cce7016e",
+  "players-2025/western-kentucky.json": "31d578f1f656ab72af6bd98401030905597085040f664dd83fac231251d3e1b5",
+  "players-2025/western-michigan.json": "f93b15a644cd461091004f5583fe7bb2145dc94bfc8d125a307cc4b96a8f710c",
+  "players-2025/wisconsin.json": "59a8cb551308f1751682a15b0e9ed3d8f57932da8c0869c8749fbc8cbe91c840",
+  "players-2025/wyoming.json": "e3354080ec7826f944b0a6edbf591ad145f7498fe7013ca46015ef5845f3773a",
+  "players-2026/air-force.json": "0f7dfb6669cb8c4ccededbbb5058d6a8d7e3af2faa05e10480beafba41f71fdf",
+  "players-2026/akron.json": "b8ff89c1dd894176178c5391c5d555bef113551ee06416104406e62f89fc26fc",
+  "players-2026/alabama.json": "d1ec92cc806f3af17bd1211fdf6385d296d73972ed178e03b4586d5363e0029f",
+  "players-2026/app-state.json": "c7de7f95b8949064fadb716bea61a4ac0ea5854863059e9eb9acb9ff71ab868f",
+  "players-2026/arizona-state.json": "681bd97719e276e130704e85e8994e58cf0ba1bc74dbb5318387c9e9bfedba1b",
+  "players-2026/arizona.json": "5b7a492c753029cf2a3586e86bed17ebaa0f9250f59cf4febfb7e9095567651c",
+  "players-2026/arkansas-state.json": "2979dc3142e1ca0d66c632252d8b8dd6f4bf47fe548b9d27475f55b434a55688",
+  "players-2026/arkansas.json": "0e0116e0e3de0885bd7f737ee2ae321d99c02fb94890a48eee27640b2be4c762",
+  "players-2026/army.json": "ad1e102e81e63f5b965427b40d1b9e9d895e3c67d408524b29edea3079232432",
+  "players-2026/auburn.json": "08de630b9014a1221cc909ce7e060705bb626d024545066d7d349611cf2ebb34",
+  "players-2026/ball-state.json": "6ddc5d4fe070a7eda621412eb1ffe9fc60f87490d8a2edf028ecde2745f44c67",
+  "players-2026/baylor.json": "c2895b539e2546789ceef59d5352e10598bb63640431d29c7d40ccdd546082a0",
+  "players-2026/boise-state.json": "a872623dfd0c33778010d3e553d7a8a46ea304cbf992c5d7c7b801aa9068c9da",
+  "players-2026/boston-college.json": "bfadfeebdddd5b053e933803734d79a5efc053e7dcde3354436e43ba63a8d730",
+  "players-2026/bowling-green.json": "014bc10f6cfdd31bc917efaedc5a0aa810f957254af9e812a2c8c4b9ab5c2f48",
+  "players-2026/buffalo.json": "3c617d528e2651e9b4447b5498b18600b4a729735259bf5f401e00b217458e6a",
+  "players-2026/byu.json": "314601839bdb2a213e204008518d4aebae89c75729c9f60964b354eeef7cfc81",
+  "players-2026/california.json": "22712d296e5d96fb30f0654a562f64b3e9cce7d468642c16b3559905cea712af",
+  "players-2026/central-michigan.json": "f27b4a4e8458a76a4554a4ef20d64fc93849c1c3cdbe14556491514b5799af86",
+  "players-2026/charlotte.json": "95fc4e5cdcfb7e243d38b099b915da5c2a667692dde7b5adb6f23fefe99f1a93",
+  "players-2026/cincinnati.json": "6d098b701222bc15960ff0b59c6bb2c2581aac12d4a1a879e899e5fcc2d1fffd",
+  "players-2026/clemson.json": "6448a04e17f2931d6e058fada5eaadb1edaf0a0cfeca5bd01c70c94a185bd1d3",
+  "players-2026/coastal-carolina.json": "2db3d5324360b810466ff019bf5acd08c2d08a89fa3d213d3daf8d209dc9f195",
+  "players-2026/colorado-state.json": "58c821e6670080bf30211118d8d971cbac0b9f7d196797571856953481d592bc",
+  "players-2026/colorado.json": "a2d3d26c67bac15543982fa5777861fd4ad7d3368a0b9e5fb3f6d29a1e63bd5f",
+  "players-2026/delaware.json": "a6ecfafe1a8a603b193634af4eb7fd0fd1ea702985f0d9dc7d75a99cee5b6e38",
+  "players-2026/duke.json": "68d908b5bfccd7fbf1048b8af5c8355430232e65433079c910f1273e611b9a44",
+  "players-2026/east-carolina.json": "48b1952292e131f3095eff34abd0dd6ef6a2e11a8156cee3bd421e7fd66ac1df",
+  "players-2026/eastern-michigan.json": "55b6958ae352a753bfc7cf280677c8a81d89fe1fd3840707f04e667aee7403b6",
+  "players-2026/florida-atlantic.json": "a08364323c2a32ce6fa9db4cc4759c67ba6c6465f07b9b08ba80e91883804219",
+  "players-2026/florida-international.json": "f2d439591fcd92f3eb0b0f38260550f13f40d32d90e1cf67c34b084aa7868c7f",
+  "players-2026/florida-state.json": "62de3ec87de61b1576ca0167f384cf6ae1628606d6d602e58b337a9b696c066b",
+  "players-2026/florida.json": "e8cb753ca9d01d29b4a57d5417afcdea82c0e80c6eecf1dd5a4a7c9736eb8fdf",
+  "players-2026/fresno-state.json": "8fa68d434488d937728feca37c47e98163c802d12475e3769331f4db125f1712",
+  "players-2026/georgia-southern.json": "50751ebc1f69c8393aa13eff87155dbbce3f182d6e7083a042245d5bac161e3d",
+  "players-2026/georgia-state.json": "1d87e7dd4ef9dc2cd34da1d9a470eb71862070abb81b6a51c3874d23d59af3cb",
+  "players-2026/georgia-tech.json": "f151699feeee85072a494ffe0022db47a72cc9d2fab457fc5c9c13f907f145a8",
+  "players-2026/georgia.json": "54513a16fbdd2841fd5f8f75c4f137713e142078db210aa52cabf98587993cb9",
+  "players-2026/hawaii.json": "d8f1f1981400b2c6fbeccdf8a3ad3464650bb646901f4d0fdf81d756d1083b80",
+  "players-2026/houston.json": "ff2dc799c26b77cdbe358d8386443fb90e9020bbbf3f86252e629d94d4bca7bc",
+  "players-2026/illinois.json": "78327b5401aac37caa5e57090cf55a44ccb9921eed7b4c9ba11473289b9dde76",
+  "players-2026/indiana.json": "b316ca2eedc64c6d1e8c4ceda79f1611bb6edfd430d09df4c036f33bdf6a9643",
+  "players-2026/iowa-state.json": "49b6cccc01d9212272c68087ce97d9c00b32f795ab72cb09a6c1a443bc0b36bf",
+  "players-2026/iowa.json": "b46aad15c3e12262dddae5f0be5826c1536e3425a38ee56940120ff6e3a27310",
+  "players-2026/jacksonville-state.json": "6ef04a6c65172301955692f1e1999e5f6df3653d90a14a54b34eb24c7a8d3640",
+  "players-2026/james-madison.json": "8f0b8eac955c1f0059d13b32994b308ceb8d6021bc6982bde16b6a47a3ba7908",
+  "players-2026/kansas-state.json": "f29f5739412c0d8d287dfb4597ff4cff144ed84c0ecb246d7644df3cfb0b6cec",
+  "players-2026/kansas.json": "b850fefb3f33556b5ca2ee10dfe7cfff9d523c793b2d5548b12b27d112c00ac9",
+  "players-2026/kennesaw-state.json": "c8114bd8373e388a927c9846b21850820393323d6bb342f67055847984cf2827",
+  "players-2026/kent-state.json": "39fd853bec4edb863314fb20a32a5447d5ce79ceb31f66de7a9902cf7d7e9b19",
+  "players-2026/kentucky.json": "4bac88820ce5a649f241855cbd3848d990a4938340f2f1b2760fcb415a0dfe6f",
+  "players-2026/liberty.json": "3aae06fa97c7673560aeb111ebad5dbcdee35e9a151429b0b343437a722db638",
+  "players-2026/louisiana-tech.json": "eee20eeed39bfc9a34dca1a59d761988bc305e47ed87746759aa1c6dcdeb0386",
+  "players-2026/louisiana.json": "93d549cdafa0e877e568e8303acecd39358f02f6e3994b5f67c006b02a7bbb27",
+  "players-2026/louisville.json": "49e1314c4fddff25fcc4331b391109dcbddf24d5e59ece3acc8d19a367f86e72",
+  "players-2026/lsu.json": "f8b6ff9af78c7eafdaabba0a5319ea47d17f4b34911d538b211442cdaf187fd9",
+  "players-2026/manifest.json": "0721da7d12ac27bd4cbc7bcde72b5e0bcd34a1e1a6e3e56fc3754571585b41d1",
+  "players-2026/marshall.json": "d9e0896a2f28282a7b9fbcb6d5982af08aeddcdec597a67bfcda634c6590066d",
+  "players-2026/maryland.json": "e76c31cbeed0582cd5cf50f0823b29063885b2d8a8a5aea14bd55bb1105d982c",
+  "players-2026/massachusetts.json": "0e70adfc072ebeb6ab924f1448c0da2887f8874a54eadc9c16a20d6e83298ef4",
+  "players-2026/memphis.json": "360bfb6dd3b7bf76be95f3abd02026cb90f9561e1685e38678d4a3e63b1d9702",
+  "players-2026/miami-oh.json": "0fcf0f8e5f97cfa90e52b35d852244b9f2386f95fe178416ce0e32782e77fb59",
+  "players-2026/miami.json": "182a9a5fa43bd4631111e1f939a22e81bde31debb1ff798b354abe828e3b92a3",
+  "players-2026/michigan-state.json": "6a33b5966bbbc90699206af2413dcac23e99a74bb47038b6c19a988d0a7d3fcb",
+  "players-2026/michigan.json": "dec13afbb30117e01f76b66756b798b53fe401b1c82a0ca9a0750f9962af1b40",
+  "players-2026/middle-tennessee.json": "18d2d62628e3f003a8a115255ffe5cf7414f033e6c31893c599be88e63a00381",
+  "players-2026/minnesota.json": "3852c3c3ecf08c952b1c371f5f5d3e0902aff0fcdab3e753233ca6585b33e814",
+  "players-2026/mississippi-state.json": "3ccf79b705288a724264a61384a5e37143bdd820ffc5da1bceae22b5d3bee07b",
+  "players-2026/missouri-state.json": "959dc670f681310c67bdc2bac811506d6ae705fe694055d0e049d7d3e6dddeb7",
+  "players-2026/missouri.json": "24f834a7b1a7b62f456efdb892ee75972036141d2467bf20674adbf2d3693971",
+  "players-2026/navy.json": "5bc50449a69f61d44db22c218e0535345da9c0dc968f8c3e7fc550ea2aff1dbd",
+  "players-2026/nc-state.json": "fd7aba1345e5c851ded7a575cf67a52ecef3be44101aaa77d54f8643207d7d9a",
+  "players-2026/nebraska.json": "8acd468ad69a5de5e5656344742fb50993dd640c8447ab240783d9c25cd77222",
+  "players-2026/nevada.json": "c7e1847216a7fcf5d9bc64deb95d0eb88b021192339aafbf3ecd357bc9f07f38",
+  "players-2026/new-mexico-state.json": "e69ce18f85a02f9c50ddcaf446bf12c29c4a3b5caa0bc85768a7656687f1ad01",
+  "players-2026/new-mexico.json": "ba9b94df66e0bf0e3a1b3ea02b3110359dc426bbbb77de13d17fca4e4567e77b",
+  "players-2026/north-carolina.json": "6a1b92fe6e6697d176c168d15b02937379e98ea075a8bcca9a97e94a0cf8e572",
+  "players-2026/north-dakota-state.json": "33839b438e06d9d3f205df22bc4cad8c53459226f5e0b82bde451e8ea8ba96c6",
+  "players-2026/north-texas.json": "a5ace3d46650d522f58ddf298476b1e1dd9e878fd50767bda99d4cbb27271f52",
+  "players-2026/northern-illinois.json": "8e1765d102358f0d02dde4a7ad8f5002c22fd7b81dabe596b2f53df03d5f23f5",
+  "players-2026/northwestern.json": "d4af8220785711568f69bae3aaad67439d74325079f8e2ae729114f15f1cbb58",
+  "players-2026/notre-dame.json": "39aa2e1aa690e8f6df684cd2a286beda036d0ddaf5039fe385c90dd680e0a24f",
+  "players-2026/ohio-state.json": "4f08cea12d7e8dfeb8463a4a7d847386b750e67f4cabd359245c270ffcd1dd1b",
+  "players-2026/ohio.json": "3832fbf00f9eb91a95a187eea7088a97305ba9f326671404b52f8ef4bebe8b24",
+  "players-2026/oklahoma-state.json": "2a5d6b06907daa3e16dab84534cb47e1771cc8500f44115982a4ed30d67bc891",
+  "players-2026/oklahoma.json": "1d54fecfebb69dee60dc88aaccf8f893c2ef4704d18d7062055ed799d3820ffa",
+  "players-2026/old-dominion.json": "f426e0c76be698ced5240e9fab3aa119ca4ea283294d31a10e45260f3eda1dcd",
+  "players-2026/ole-miss.json": "4e4baf403b79e373bc63283f181d66b79edd52ae78c14a6c1ce08762f296e3ab",
+  "players-2026/oregon-state.json": "82532edfb8926e1eb75f166f0e67404d786462f8811250868d1d9920511651f2",
+  "players-2026/oregon.json": "24da8e843f6d70250e55e711caeaef292bbbc2a72c47af23dde5a1c96c42b410",
+  "players-2026/penn-state.json": "a4dd0b8bae76e21adcd00613abf872f062a3e535e1790954353b2cc123fa35ed",
+  "players-2026/pittsburgh.json": "f8cdc693f654f26ee6dfb0afbf34221999101e02f3eb7fca21067936bbbe6c08",
+  "players-2026/purdue.json": "abd77a95cd1be78c9a537d10bfb15e9530660df6d2414d986f861674f2817384",
+  "players-2026/rice.json": "1314fda090573ec37aa341475e1605830d97f14b4c8ba88fc0c960f8bdb4b4d0",
+  "players-2026/rutgers.json": "975e238dfd089081b8d45aa948b2370a33d41a27554ec1ab017938df94462a25",
+  "players-2026/sacramento-state.json": "35c3e75bda718cebcb9ad28da3807e00143032b5dfb462e7535ac78662c50b7b",
+  "players-2026/sam-houston.json": "0d935da463e260cb414520999ddd20c4b062314a6f56f94eb3ca2ad4c6a54db6",
+  "players-2026/san-diego-state.json": "f366d2dcff3e43e0d01487c68b6763b05a3177a9ec44cb48b706d49d19058496",
+  "players-2026/san-jose-state.json": "7045e277610f2b47a461848f5baf025f77cf19e2c87a22d1cf7681bb29fe141d",
+  "players-2026/smu.json": "37401201fa801688532285434574e8290653e043856d943c1cdd390dd1d6edb9",
+  "players-2026/south-alabama.json": "15f00a11b753b529dd795fec2e8ab5a3f35282de35e6be26ba2f35b9ccc6ca16",
+  "players-2026/south-carolina.json": "dfd33d365e42858a38e1c8f4a988993ea0ced51102b3b138e36a3bda0c859b91",
+  "players-2026/south-florida.json": "fe3df33a8debc0bc61a14b83836ce98a4032bd13dbfcf39c28dfd765538cf151",
+  "players-2026/southern-miss.json": "d0c03fd3c23d3c34b2533a42731df35d18233f075173b60d5468152398f280a3",
+  "players-2026/stanford.json": "e1a825b85b59c671983e15f2f0f6c2f3bd8177061c9dd76a62b7aa6919050348",
+  "players-2026/syracuse.json": "71da2834b8df0923dee7fc33b2935966e3993af906345df4b09e149e863b16e6",
+  "players-2026/tcu.json": "ac8098f16b736133dc5f8933ce065e9c293817c19a86a5317d35012eb294d253",
+  "players-2026/temple.json": "59f833ad47242bd6951174617d3d097db2638ad35daae95eff831b76711d4e75",
+  "players-2026/tennessee.json": "2c1473cd05fb7e21d36c35ac9e5e89ebef9eaec193c5bbceb45af3d1bb94bcf6",
+  "players-2026/texas-am.json": "00f522a98b3aebf211fdaabf52c7327ad73a1de1144732fa40d3a332708d4252",
+  "players-2026/texas-state.json": "be72c61e4d287ca617435a15528a6dc52d64d8fa8563830e6639d66679e7760d",
+  "players-2026/texas-tech.json": "c171b5089f2b1ebfa6fc48f42dbd412571012f28fdcff2976f286e1728d7cbb6",
+  "players-2026/texas.json": "0da7b71973723e60806512bcd15f0ee377dbd059ea35791f68f28aeee3efd225",
+  "players-2026/toledo.json": "841fb6437d434a357bdc84399647544df3c339024e4cb5305630b7b94917ad90",
+  "players-2026/troy.json": "ada0a3c83a162fc403f0c1cad49909c135ce1e04862ede75f50b5646b670b217",
+  "players-2026/tulane.json": "4d35ebae341b6bd81ede1f7d96951e424100c3d64259065b3b5f672a5f61a2da",
+  "players-2026/tulsa.json": "55231b9b466f5aaa319008f290237bee4181ddc28e8bd2bacc3109f52eb503e1",
+  "players-2026/uab.json": "55c749af84130774c2ad13d20b257dbadf1519a2f35a4803f7e7f61783e370eb",
+  "players-2026/ucf.json": "fb1b86eb4cc8be46fd1b549bfb4e43d5f784fa6b0b63fb102d2923ae7a478c3a",
+  "players-2026/ucla.json": "602bce854f85bd4f2cbaf20bea2cd1c9ff0bf3b77e99bcebd4b49f16ca3e5a91",
+  "players-2026/uconn.json": "223422dc409c6aba7910b33bdd4db29d2410324ea0c352e2eef9f3f5db22774e",
+  "players-2026/ul-monroe.json": "a4db9a661f3a2f0986bcabb65e08fdaab2496829d8dab6c9033fb23ade02505b",
+  "players-2026/unlv.json": "fff88be59dd3f95906b5e47b5c68b520890cbf1aef0e6e0a261acaffec52ce10",
+  "players-2026/usc.json": "fddbfb86b7e6517d9f03fba55bd3ecc691cc33db16e14ca6aa89bfa1945e8b29",
+  "players-2026/utah-state.json": "89b3371e65bc2e0228e645677b62724eb7f76bd393d0e1c4a0867ba34bff84d7",
+  "players-2026/utah.json": "45d3d2764a62ed1cc920e0b268cede6389c2a9e0eb52a918a4d5226c42b1b7aa",
+  "players-2026/utep.json": "0837f51cbd20649d5fd540fd7613ba70c69b13239e63e5b4c235b2ef7ff6bb46",
+  "players-2026/utsa.json": "b72c7ca53f8c6a20b399a76d6a084a319a24717fc265bd2f6392e45afd0be216",
+  "players-2026/vanderbilt.json": "b85a4d4f96f47cb5810fe5a6e02c9375dfcc659b0aa24762e48872485fd7e877",
+  "players-2026/virginia-tech.json": "990e89d25693e0f987d03585a99c53491177ceb94e14dd82ad2a3f963fe719f8",
+  "players-2026/virginia.json": "91663ea3d7df903ac91f31703854c2943932e8eb9c0a5f2bfcf91aadbc0af4fa",
+  "players-2026/wake-forest.json": "f6289b393b7b0716d3b87ee5ddc9ea0fb9e790566daec70f9f85048c38f626b9",
+  "players-2026/washington-state.json": "cf481ab3ffb089143b3780fb21cbdd09584bf6621a2f5ac4e5d2989b8b99e6a1",
+  "players-2026/washington.json": "18246cafffe3436a881a3f5bd21e5a835ce1bb9edf1827f9fe1a3d695304f3c0",
+  "players-2026/west-virginia.json": "df2236dc68d54eda65b858d09f28561d976a79516040b871a2d698fb6672ba75",
+  "players-2026/western-kentucky.json": "bbb513a4b4b71a561190501e06bdb89dcae7fddd5205626a463ed28a83a79329",
+  "players-2026/western-michigan.json": "e629271d485d41b9b260075970493af1c2529455e4262880059fcde0a77b80c6",
+  "players-2026/wisconsin.json": "a05b8841ddb0481004d5216ee9249150d0c03b15f5549b24709cc82bbed0f591",
+  "players-2026/wyoming.json": "6419fa2e31ef18d2a8ca51b109ce891e77f67e853984a1b6249906be47925ea3",
+  "research-2026.json": "e442337519c0ccb379f0987fa8d33d372d892f161f6c3c5567071da3ee4424bc",
+  "rosters-2025.json": "0ce7ac995a821708aca677983f2862bd6f9f84f92b92c9d2568d3c281118a046",
+  "rosters-2026.json": "c13bb20ea99bc58d9e9eb872a03570e6198538d8e475d47409e0e70a4c17a22f",
+  "score-evaluation-2026.json": "48634cc9023f8cccf49c1597a6399b991ebf27fc6af3519581bee13834f07952",
+  "season-2025.json": "4a13907e629684c0afe117e49fb85bdb86b15c67b221fd11077ce0e198389e98",
+  "season-2026.json": "87102fd4abf8a77afcc465c6a1252c5c88249eb7256a7c5be1622302c72c89f2",
+  "weekly-lineups-2026.json": "649efc754db0ba4229cb2e3234b135298ad2b7f46c5a3c11012ad84e01af0d81"
+ }
+}
