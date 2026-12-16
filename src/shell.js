@@ -9,6 +9,7 @@ export const ROUTES=Object.freeze({
   game:{hash:'#/play',label:'Play now'},
   playoff:{hash:'#/postseason',label:'Postseason'},
   research:{hash:'#/film',label:'Film room'},
+  season:{hash:'#/season',label:'Season hub'},
   settings:{hash:'#/settings',label:'Settings'}
 });
 const BY_HASH=new Map(Object.entries(ROUTES).map(([screen,r])=>[r.hash,screen]));
@@ -20,17 +21,17 @@ export function parseRoute(hash){
   const h=String(hash??'');
   if(h.length>64)return null;
   if(BY_HASH.has(h))return BY_HASH.get(h);
-  if(h.startsWith('#/'))return 'menu'; // unknown route (including the future #/season): main menu
+  if(h.startsWith('#/'))return 'menu'; // unknown route: main menu
   return null;
 }
 export const hashFor=screen=>{if(!ROUTES[screen])throw Error('Unknown screen');return ROUTES[screen].hash;};
 export const isContentScreen=screen=>screen==='game'||screen==='playoff'||screen==='research';
 
-/** Main-menu slabs, top to bottom. Season Hub is listed but locked until its
- * screen ships (Phase 4a); it never opens a placeholder page. */
+/** Main-menu slabs, top to bottom. Every slab opens a real screen. A slab may
+ * set locked:true (rendered disabled, never a placeholder page); none does. */
 export const MENU_ITEMS=Object.freeze([
   Object.freeze({id:'game',label:'Play now',detail:'One seeded game between any two FBS schools'}),
-  Object.freeze({id:'season',label:'Season hub',detail:'Schedule, results and trophy room. Arrives in the next update.',locked:true}),
+  Object.freeze({id:'season',label:'Season hub',detail:'Your team’s 2026 record, data dates and trophy room'}),
   Object.freeze({id:'playoff',label:'Postseason',detail:'Brackets from 2 to all 138 FBS teams'}),
   Object.freeze({id:'research',label:'Film room',detail:'How the model was checked, including what failed'}),
   Object.freeze({id:'settings',label:'Settings',detail:'Motion and accessibility'})

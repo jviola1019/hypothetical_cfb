@@ -99,7 +99,72 @@ def mode_bar_layout(browser, engine):
     return {'modeBar': out}
 
 
-CHECKS = [mode_keys, mode_bar_layout]
+MENU_GEOMETRY = """() => {
+  const box = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return {x: r.x, y: r.y, w: r.width, h: r.height}; };
+  const slab = document.querySelector('.ng-slab[tabindex="0"]');
+  const figures = [...document.querySelectorAll('.nc-figure')];
+  const frame = document.querySelector('main.nc-screen');
+  const small = [...(frame ? frame.querySelectorAll('a,button,input,select') : [])]
+    .filter((e) => e.offsetParent !== null && !e.closest('.sr-only'))
+    .map((e) => { const r = e.getBoundingClientRect(); return {t: (e.textContent || e.getAttribute('aria-label') || e.tagName).trim().slice(0, 30), w: Math.round(r.width), h: Math.round(r.height)}; })
+    .filter((r) => r.w < 44 || r.h < 44);
+  return {top: box('.nc-top'), side: box('.nc-side'), vw: innerWidth, vh: innerHeight,
+    slabBefore: slab ? getComputedStyle(slab, '::before').backgroundImage + ' ' + getComputedStyle(slab, '::before').backgroundColor : null,
+    figures: figures.map((f) => ({team: f.dataset.uniformTeam, h: f.getBoundingClientRect().height})),
+    plates: [...document.querySelectorAll('.nc-plate')].map((p) => getComputedStyle(p).transform),
+    shortcuts: document.querySelectorAll('.nc-shortcuts li').length,
+    keys: document.querySelectorAll('.nc-hints kbd').length, small};
+}"""
+
+
+def menu_composition(browser, engine):
+    """The main menu is the reference layout: wordmark band, diagonal side panel
+    whose current slab is the orange bar, two team-kit figures on plates, the
+    shortcut bar and key hints; phones never overflow; 44 px targets."""
+    ctx = browser.new_context(viewport={'width': 1448, 'height': 1086})
+    errors = []
+    page = fresh_page(ctx, BASE + '#/play', errors)
+    on_screen(page, '.fixture-score-number', 'play')
+    config = [page.locator(f'[data-field="{k}"]').input_value() for k in ('a', 'b')]
+    page.goto(BASE + '#/menu', wait_until='domcontentloaded')  # same document: config stays in memory
+    on_screen(page, '.ng-menu-screen .nc-side .ng-slab', 'menu in frame')
+    poll(page, "() => document.querySelectorAll('.nc-figure').length === 2", what=f'{engine} two figures')
+    g = page.evaluate(MENU_GEOMETRY)
+    label = f'{engine} menu {g}'
+    assert g['top'] and 70 <= g['top']['h'] <= 130, f'wordmark band height: {label}'
+    assert g['side'] and 0.25 <= g['side']['w'] / g['vw'] <= 0.36, f'side panel width: {label}'
+    assert ORANGE in (g['slabBefore'] or ''), f'current slab must be the reference orange: {label}'
+    teams = [f['team'] for f in g['figures']]
+    assert len(teams) == 2 and all(f['h'] >= 0.45 * g['vh'] for f in g['figures']), f'two tall figures: {label}'
+    want = page.evaluate("() => [...document.querySelectorAll('.nc-plate')].map(p => p.dataset.team)")
+    assert teams == config and want == config, f'figures and plates must be the configured A and B teams {config}: {teams} {want}'
+    assert len(g['plates']) == 2 and all(t not in ('none', '') for t in g['plates']), f'plates are slanted: {label}'
+    assert g['shortcuts'] == 3, f'three shortcuts: {label}'
+    assert g['keys'] >= 3, f'key hints: {label}'
+    assert not g['small'], f'targets under 44px: {g["small"]}'
+    look = page.evaluate("""() => ({wordmark: getComputedStyle(document.querySelector('.nc-wordmark')).fontStyle + '/' + getComputedStyle(document.querySelector('.nc-side-title')).fontStyle,
+      masks: [...document.querySelectorAll('.nc-figure .retro-player-image')].map(i => { const c = getComputedStyle(i); return c.maskImage || c.webkitMaskImage || ''; })})""")
+    assert look['wordmark'] == 'italic/italic', f'reference wordmark and section title are heavy italic: {look}'
+    assert len(look['masks']) == 2 and all('gradient' in m for m in look['masks']), f'figure crops must fade out, not show asset edges: {look}'
+    # The figures follow the matchup: pick new teams on Play now and the menu re-tints.
+    page.goto(BASE + '#/play', wait_until='domcontentloaded')
+    on_screen(page, '.fixture-score-number', 'play')
+    page.select_option('[data-field="a"]', 'oregon')
+    page.goto(BASE + '#/menu', wait_until='domcontentloaded')
+    poll(page, "() => document.querySelector('.nc-figure')?.dataset.uniformTeam === 'oregon'", what=f'{engine} menu figure follows team A')
+    poll(page, "() => !!document.querySelector('.nc-figure.retro-rendered')", what=f'{engine} figure portrait tinted')
+    page.screenshot(path=str(OUT / f'{engine}-menu-1448.png'), animations='disabled')
+    for width in (320, 390):
+        page.set_viewport_size({'width': width, 'height': 844})
+        page.wait_for_timeout(200)
+        no_overflow(page, f'{engine} menu {width}')
+        small = page.evaluate(MENU_GEOMETRY)['small']
+        assert not small, f'{engine} {width} targets under 44px: {small}'
+    assert not errors, f'{engine} JS errors: {errors}'
+    ctx.close()
+
+
+CHECKS = [mode_keys, mode_bar_layout, menu_composition]
 
 
 def main():

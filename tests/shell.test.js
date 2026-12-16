@@ -9,12 +9,14 @@ const read=p=>readFileSync(new URL(`../${p}`,import.meta.url),'utf8');
 test('every route round-trips through hashFor and parseRoute',()=>{
   for(const screen of Object.keys(ROUTES))assert.equal(parseRoute(hashFor(screen)),screen);
   assert.equal(new Set(Object.values(ROUTES).map(r=>r.hash)).size,Object.keys(ROUTES).length,'hashes are unique');
-  assert.throws(()=>hashFor('season'),/Unknown screen/);
+  assert.equal(hashFor('season'),'#/season');
+  assert.throws(()=>hashFor('nope'),/Unknown screen/);
 });
 
 test('empty hash is the title; unknown #/ routes fall back to the menu; anchors are not routes',()=>{
   for(const h of ['','#','#/','#/title',undefined,null])assert.equal(parseRoute(h),'title',String(h));
-  for(const h of ['#/season','#/nope','#/menu/extra'])assert.equal(parseRoute(h),'menu',h);
+  assert.equal(parseRoute('#/season'),'season');
+  for(const h of ['#/nope','#/menu/extra','#/season/extra'])assert.equal(parseRoute(h),'menu',h);
   for(const h of ['#game-details','#main','#ledger'])assert.equal(parseRoute(h),null,h);
   assert.equal(parseRoute('#/'+'x'.repeat(80)),null,'over-long hashes are ignored');
 });
@@ -25,12 +27,11 @@ test('content screens are exactly the three existing app tabs',()=>{
   assert.match(app,/state\.tab==='game'\?gamePage\(\):state\.tab==='playoff'\?playoffPage\(\):researchPage\(\)/,'app.js still renders all three tabs');
 });
 
-test('menu items: five slabs, Season hub locked and saying so, every unlocked slab has a route',()=>{
+test('menu items: five slabs, none locked, every slab has a route, no promise of a later update',()=>{
   assert.deepEqual(MENU_ITEMS.map(m=>m.label),['Play now','Season hub','Postseason','Film room','Settings']);
-  const locked=MENU_ITEMS.filter(m=>m.locked);
-  assert.deepEqual(locked.map(m=>m.id),['season']);
-  assert.match(locked[0].detail,/next update/i);
-  for(const m of MENU_ITEMS.filter(m=>!m.locked))assert.ok(ROUTES[m.id],`${m.id} has a route`);
+  assert.deepEqual(MENU_ITEMS.filter(m=>m.locked).map(m=>m.id),[],'Season hub ships in Phase 4a, so nothing is locked');
+  for(const m of MENU_ITEMS)assert.ok(ROUTES[m.id],`${m.id} has a route`);
+  for(const m of MENU_ITEMS)assert.doesNotMatch(m.detail,/next update|coming soon/i,`${m.id} detail promises nothing unshipped`);
   for(const m of MENU_ITEMS)assert.ok(m.detail.length>10&&m.detail.length<90,`${m.id} detail is one short line`);
   assert.ok(Object.isFrozen(MENU_ITEMS)&&MENU_ITEMS.every(Object.isFrozen));
 });

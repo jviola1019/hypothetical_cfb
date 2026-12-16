@@ -1,7 +1,7 @@
 """Phase 3 shell checks in real browsers over HTTP with ES modules.
 
 Covers: title -> menu -> every menu path by keyboard only; Back button and deep
-links; Season hub locked; Reduced and Off motion (system emulation and the
+links; Season hub opens #/season; Reduced and Off motion (system emulation and the
 Settings radio, persisted across reload); ticker pause by button, hover and
 focus; navigation blocked while a ceremony runs; no document overflow at
 320-1920 px; zero JS errors. Chromium also measures title LCP and long tasks
@@ -122,15 +122,11 @@ def keyboard_walk(browser, engine):
     labels = page.locator('.ng-slab .ng-slab-label').all_text_contents()
     assert labels == ['Play now', 'Season hub', 'Postseason', 'Film room', 'Settings'], labels
 
-    # Season hub (index 1) is locked: Enter and Space do nothing.
+    # Season hub (index 1) is a real link now: no disabled state, and Enter opens it (targets below).
     page.keyboard.press('ArrowDown')
-    assert page.evaluate("document.activeElement.getAttribute('aria-disabled')") == 'true', f'expected locked Season hub focused, got {state(page)}'
-    page.keyboard.press('Enter')
-    page.keyboard.press(' ')
-    page.wait_for_timeout(300)
-    assert state(page)['hash'] == '#/menu', 'locked slab must not navigate'
+    assert page.evaluate("[document.activeElement.tagName, document.activeElement.getAttribute('href'), document.activeElement.getAttribute('aria-disabled')]") == ['A', '#/season', None], f'expected the Season hub link focused, got {state(page)}'
 
-    targets = [(0, '#/play', '.fixture-score-number', 'Play now', 'site-main'), (2, '#/postseason', '[data-action="playoff-run"]', 'Postseason', 'site-main'),
+    targets = [(0, '#/play', '.fixture-score-number', 'Play now', 'site-main'), (1, '#/season', '.nc-hub', 'Season hub', 'nc-side-title'), (2, '#/postseason', '[data-action="playoff-run"]', 'Postseason', 'site-main'),
                (3, '#/film', '.audit-section', 'Film room', 'site-main'), (4, '#/settings', '.ng-settings .ng-motion', 'Settings', 'ng-panel-title')]
     for index, hsh, ready, label, focus in targets:
         page.keyboard.press('Home')
@@ -204,12 +200,14 @@ def deep_links(browser, engine):
     page = None
     errors = []
     for hsh, sel in (('#/menu', '.ng-menu-screen'), ('#/settings', '.ng-settings'), ('#/play', '.fixture-score-number'),
-                     ('#/postseason', '[data-action="playoff-run"]'), ('#/film', '.audit-section'), ('#/season', '.ng-menu-screen'),
+                     ('#/postseason', '[data-action="playoff-run"]'), ('#/film', '.audit-section'), ('#/season', '.nc-hub'),
                      ('#/does-not-exist', '.ng-menu-screen'), ('#/', '.ng-title')):
         page = fresh_page(ctx, BASE + hsh, errors, page)
         on_screen(page, sel, hsh)
-        if hsh in ('#/season', '#/does-not-exist'):
+        if hsh == '#/does-not-exist':
             assert state(page)['hash'] == '#/menu', f'{hsh} should settle on #/menu, got {state(page)}'
+        if hsh == '#/season':
+            assert state(page)['hash'] == '#/season', f'#/season is a real route now, got {state(page)}'
     # In-page anchors are not routes: the skip link keeps the current screen.
     page = fresh_page(ctx, BASE + '#/play', errors, page)
     on_screen(page, '.fixture-score-number', 'play')

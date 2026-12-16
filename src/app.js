@@ -7,7 +7,7 @@ import {FORMATS,FORMAT_MAP,createTournament,simulateRound,simulateTournament,mon
 import {observed,loadPublicData,sourceStatus,rosterForTeam,rosterSourceForTeam,namedPlayer} from './observed.js';
 import {lineupRole,weeklySummary,currentLineup} from './weeklyLineup.js';
 import {loadManifestFreshness} from './dataFreshness.js';
-import {adjacentMode,isTextEntry,modeTabs} from './consoleFrame.js';
+import {adjacentMode,frameWordmark,isTextEntry,keyHints,modeTabs,shortcutBar} from './consoleFrame.js';
 import {ROUTES,parseRoute,hashFor,isContentScreen,MENU_ITEMS,moveCursor,MOTION_PREFS,MOTION_STORAGE_KEY,normalizeMotionPref,effectiveMotion,tickerItems,tickerPage,cutoffLabel,tipFor,loadProgress} from './shell.js';
 import {evaluatedMatchup,loadResearchSnapshot,researchStatus,researchSnapshot} from './research.js';
 import {loadPlayableCalibration,playableCalibrationSnapshot} from './playableCalibration.js';
@@ -459,13 +459,18 @@ function titleScreen(){
   <button type="button" class="ng-ghost" data-action="attract-toggle" aria-pressed="${state.attractPaused}">${state.attractPaused?'Play background':'Pause background'}</button>
  </div></main>`;
 }
+/** One full-height team-kit figure on a shadow ellipse with a slanted name plate.
+ * Jersey motif 26 only; colours from teamKits via kitStyle; portrait tinted by retroPortraits. */
+function stageFigure(id,side,variant='home'){
+ const runner=side==='b',role=runner?'runner':'qb';
+ return `<figure class="nc-figure" data-uniform-team="${esc(id)}" style="${kitStyle(id)}">${athleteModel(id,{role:runner?'RB':'QB',instance:'stage-'+side,face:runner?'left':'right',number:'26',variant})}<img class="retro-player-image" data-retro-player="${role}" data-team="${esc(id)}" data-variant="${esc(variant)}" src="./public/assets/${role}-hero.webp" decoding="async" alt=""/><figcaption class="nc-plate" data-team="${esc(id)}" style="${kitStyle(id)}"><small>${side==='a'?'Team A':'Team B'}</small><b>${esc(name(id))}</b></figcaption></figure>`;
+}
 function menuStage(){
  const c=state.config,g=state.game;
- const side=(id,label)=>`<div class="ng-stage-team" style="${kitStyle(id)}"><span class="ng-stage-stripe" aria-hidden="true"></span><small>${label}</small><strong>${esc(name(id))}</strong></div>`;
- return `<section class="ng-stage" aria-labelledby="ng-stage-title"><h2 id="ng-stage-title" class="ng-panel-title">Next kickoff</h2>
-  <div class="ng-stage-match">${side(c.a,'Team A')}<span class="ng-stage-vs" aria-hidden="true">vs</span>${side(c.b,'Team B')}</div>
-  <p class="ng-stage-meta">${esc(locationName(c))}${g?` · Last generated game ${esc(short(c.a))} ${g.final[0]}–${g.final[1]} ${esc(short(c.b))}, seed ${esc(c.seed)}`:''}</p>
-  <p class="ng-stage-note">Generated games are synthetic. Change the teams on the Play now screen.</p></section>`;
+ return `<section class="nc-stage" aria-labelledby="ng-stage-title"><h2 id="ng-stage-title" class="sr-only">Next kickoff: ${esc(name(c.a))} versus ${esc(name(c.b))}</h2>
+  <div class="nc-figures">${stageFigure(c.a,'a')}${stageFigure(c.b,'b',jerseyClash(c.a,c.b))}</div>
+  <div class="nc-stage-caption"><p class="ng-stage-meta">${esc(locationName(c))}${g?` · Last generated game ${esc(short(c.a))} ${g.final[0]}–${g.final[1]} ${esc(short(c.b))}, seed ${esc(c.seed)}`:''}</p>
+  <p class="ng-stage-note">Fictional figures in team colours, not real players. Generated games are synthetic. Change the teams on Play now.</p></div></section>`;
 }
 function menuSlabs(){
  return `<nav class="ng-menu" aria-label="Main menu"><ul>${MENU_ITEMS.map((m,i)=>{
@@ -486,18 +491,30 @@ function ticker(){
  }
  return `<section class="ng-ticker" aria-label="${esc(label)}" data-paused="${state.tickerPaused}">${flag}<div class="ng-ticker-viewport" tabindex="0" aria-label="Scrolling records; focus or hover pauses it"><ul class="ng-ticker-track" style="--ticker-count:${items.length}">${items.map(i=>item(i)).join('')}${items.map(i=>item(i,true)).join('')}</ul></div><button type="button" class="ng-ghost ng-ticker-toggle" data-action="ticker-toggle" aria-pressed="${state.tickerPaused}">${state.tickerPaused?'Play ticker':'Pause ticker'}</button></section>`;
 }
+const MENU_SHORTCUTS=[{icon:'field',label:'Field preview',href:'#/play'},{icon:'bracket',label:'Bracket room',href:'#/postseason'},{icon:'trophy',label:'Trophy room',href:'#/season'}];
+function frameTop(extra=''){return `<header class="nc-top">${frameWordmark('p')}<div class="ng-menu-chips">${extra}${freshnessChip()}</div></header>${staleBanner()}`;}
+function frameFoot(hints,shortcuts=MENU_SHORTCUTS){return `<div class="nc-foot">${shortcuts.length?shortcutBar(shortcuts):''}${keyHints(hints)}</div>`;}
 function menuScreen(){
- return `<main id="main" class="ng-screen ng-menu-screen" tabindex="-1"><header class="ng-menu-head">${wordmark('p')}<div class="ng-menu-chips">${freshnessChip()}</div></header>${staleBanner()}
- <h1 class="sr-only">Main menu</h1><div class="ng-menu-grid">${menuSlabs()}${menuStage()}</div>${ticker()}</main>`;
+ return `<main id="main" class="ng-screen nc-screen ng-menu-screen" tabindex="-1">${frameTop()}
+ <div class="nc-body"><section class="nc-side" aria-labelledby="nc-menu-title"><h1 id="nc-menu-title" class="nc-side-title">Main menu</h1>${menuSlabs()}</section>${menuStage()}</div>
+ ${frameFoot([['↑↓','Move'],['Enter','Select'],['Esc','Title']])}${ticker()}</main>`;
 }
 function settingsScreen(){
  const eff=state.motion;
- return `<main id="main" class="ng-screen ng-settings" tabindex="-1"><header class="ng-menu-head">${wordmark('p')}<a class="ng-ghost ng-back" href="#/menu">Back to menu</a></header>
- <div class="ng-panel"><h1 class="ng-panel-title" tabindex="-1">Settings</h1>
- <fieldset class="ng-motion"><legend>Motion</legend>${MOTION_PREFS.map(p=>`<label class="ng-choice"><input type="radio" name="motion" value="${p}" data-field="motion" ${state.motionPref===p?'checked':''}><span><b>${esc(MOTION_LABELS[p])}</b>${p==='system'?` <i>(now ${esc(MOTION_LABELS[effectiveMotion('system',reducedQuery?.matches)])})</i>`:''}<small>${esc(MOTION_NOTES[p])}</small></span></label>`).join('')}</fieldset>
+ return `<main id="main" class="ng-screen nc-screen ng-settings" tabindex="-1">${frameTop('<a class="ng-ghost ng-back" href="#/menu">Back to menu</a>')}
+ <div class="nc-body"><section class="nc-side" aria-label="Settings sections"><h1 class="ng-panel-title" tabindex="-1">Settings</h1><ul class="nc-list"><li><a class="nc-item is-current" href="#settings-motion"><span class="nc-item-cursor" aria-hidden="true"></span><span class="nc-item-label">Motion</span></a></li><li><a class="nc-item" href="#settings-about"><span class="nc-item-cursor" aria-hidden="true"></span><span class="nc-item-label">About</span></a></li></ul></section>
+ <div class="ng-panel nc-panel"><fieldset id="settings-motion" class="ng-motion"><legend>Motion</legend>${MOTION_PREFS.map(p=>`<label class="ng-choice"><input type="radio" name="motion" value="${p}" data-field="motion" ${state.motionPref===p?'checked':''}><span><b>${esc(MOTION_LABELS[p])}</b>${p==='system'?` <i>(now ${esc(MOTION_LABELS[effectiveMotion('system',reducedQuery?.matches)])})</i>`:''}<small>${esc(MOTION_NOTES[p])}</small></span></label>`).join('')}</fieldset>
  <p class="ng-settings-now" aria-live="polite">Motion in use: <b>${esc(MOTION_LABELS[eff])}</b>.</p>
- <h2 class="ng-panel-title">About this simulator</h2><p>Games, brackets and awards are generated from source-dated 2026 data and fixed rules. They are fictional, not calibrated odds and not official NCAA results. School names are shown as plain text; there are no school or league logos.</p>
- ${dataSources()}</div></main>`;
+ <h2 class="ng-panel-title" id="settings-about">About this simulator</h2><p>Games, brackets and awards are generated from source-dated 2026 data and fixed rules. They are fictional, not calibrated odds and not official NCAA results. School names are shown as plain text; there are no school or league logos.</p>
+ ${dataSources()}</div></div>${frameFoot([['Tab','Next'],['Space','Choose'],['Esc','Main menu']],[])}</main>`;
+}
+/** Season hub frame (Phase 4a). Task 6 fills its panes. */
+function seasonScreen(){
+ const id=state.config.a;
+ return `<main id="main" class="ng-screen nc-screen nc-hub" tabindex="-1">${frameTop()}
+ <div class="nc-body"><section class="nc-side" aria-labelledby="nc-hub-title"><h1 id="nc-hub-title" class="nc-side-title" tabindex="-1">Season hub</h1><ul class="nc-list"><li><a class="nc-item is-current" href="#/play" data-nc-index="0"><span class="nc-item-cursor" aria-hidden="true"></span><span class="nc-item-label">Play now with ${esc(name(id))}</span></a></li><li><a class="nc-item" href="#/postseason" data-nc-index="1" tabindex="-1"><span class="nc-item-cursor" aria-hidden="true"></span><span class="nc-item-label">Postseason</span></a></li></ul></section>
+ <section class="nc-stage" aria-label="${esc(name(id))}"><div class="nc-figures nc-figures-one">${stageFigure(id,'a')}</div></section></div>
+ ${frameFoot([['Tab','Next'],['Enter','Select'],['Esc','Main menu']])}</main>`;
 }
 function render(){
  const previousOverlay=root.querySelector('#dynasty-showcase');
@@ -510,11 +527,14 @@ function render(){
  const mainFocused=current?.id==='main'&&root.contains(current);
  if(!isContentScreen(state.screen)){
   const slab=root.contains(current)?current?.dataset?.slabIndex:null;
-  root.innerHTML=state.screen==='title'?titleScreen():state.screen==='settings'?settingsScreen():menuScreen();
+  const headingFocused=root.contains(current)&&current.matches?.('main h1');
+  root.innerHTML=state.screen==='title'?titleScreen():state.screen==='settings'?settingsScreen():state.screen==='season'?seasonScreen():menuScreen();
+  mountRetroPortraits(root);
   document.body.style.overflow='';
   document.title=`${ROUTES[state.screen].label} | GRIDIRON LAB`;
   const again=slab!=null?root.querySelector(`.ng-slab[data-slab-index="${slab}"]`):
-   field?root.querySelector(field==='motion'?`[data-field="motion"][value="${state.motionPref}"]`:`[data-field="${field}"]`):action?root.querySelector(`[data-action="${action}"]`):null;
+   field?root.querySelector(field==='motion'?`[data-field="motion"][value="${state.motionPref}"]`:`[data-field="${field}"]`):action?root.querySelector(`[data-action="${action}"]`):
+   headingFocused?root.querySelector('main h1'):mainFocused?root.querySelector('main'):null;
   again?.focus({preventScroll:true});
   return;
  }
@@ -704,7 +724,7 @@ function applyMotion(){state.motion=effectiveMotion(state.motionPref,Boolean(red
 function setMotionPref(value){state.motionPref=normalizeMotionPref(value);try{localStorage.setItem(MOTION_STORAGE_KEY,state.motionPref);}catch{}applyMotion();render();}
 function focusScreen(from){
  const el=state.screen==='menu'?root.querySelector('.ng-slab[tabindex="0"]'):state.screen==='title'?root.querySelector('.ng-start'):
-  state.screen==='settings'?root.querySelector('.ng-settings h1'):(!isContentScreen(from)?root.querySelector('main'):null);
+  state.screen==='settings'?root.querySelector('.ng-settings h1'):state.screen==='season'?root.querySelector('.nc-hub h1'):(!isContentScreen(from)?root.querySelector('main'):null);
  el?.focus({preventScroll:true});
 }
 /** Move to a screen. Same-document View Transition (slab sweep, or a 120 ms
@@ -769,7 +789,7 @@ document.addEventListener('keydown',e=>{
   return;
  }
  const typing=isTextEntry(t);
- if(state.screen==='settings'&&e.key==='Escape'&&!typing){e.preventDefault();navigate('menu');return;}
+ if((state.screen==='settings'||state.screen==='season')&&e.key==='Escape'&&!typing){e.preventDefault();navigate('menu');return;}
  if(isContentScreen(state.screen)&&!state.showcase&&!typing&&!e.shiftKey){
   if(e.key==='Escape'){e.preventDefault();navigate('menu');return;}
   const k=e.key.toLowerCase();
