@@ -29,7 +29,9 @@ def check(browser_type, engine, width):
         assert response and response.ok
         page.locator('.era-game-board').wait_for(timeout=30000)
         page.locator('.fixture-score-number').wait_for(timeout=30000)
-        assert page.locator('.era-left-rail .era-menu-item').count()==3
+        # The three game modes moved from the left rail to the Q/E tab bar; the rail is now Team Select.
+        assert page.locator('.topbar .nc-modes .nav-item').count()==3
+        assert [t.strip() for t in page.locator('.era-game-board .era-left-rail .nc-item').all_text_contents()]==['Matchup','Conditions','Run simulation','Results','Player props','Compare']
         assert page.locator('.era-game-board .era-score-row').count()==2
         assert page.locator('.era-game-board .era-quarter-wrap .score-table').count()==1
         assert page.locator('.era-game-board .era-action-art .uniform-athlete-svg').count()==2

@@ -164,7 +164,107 @@ def menu_composition(browser, engine):
     ctx.close()
 
 
-CHECKS = [mode_keys, mode_bar_layout, menu_composition]
+SEASON = {t['id']: t for t in json.loads((REPO / 'public/data/season-2026.json').read_text())['teams']}
+ELO = {k: v['elo'] for k, v in json.loads((REPO / 'public/data/research-2026.json').read_text())['teamState'].items()}
+
+
+def options(page, side):
+    return page.evaluate("(s) => [...document.querySelector(`.nc-team-card [data-field=\"${s}\"]`).options].map(o => [o.value, o.textContent])", side)
+
+
+def team_select(browser, engine):
+    """Team Select on #/play: two team cards with a conference filter, live
+    search that keeps the current pick, and a ratings card whose numbers are
+    the published data files; picking a school re-tints its figure at once."""
+    ctx = browser.new_context(viewport={'width': 1366, 'height': 900})
+    errors = []
+    page = fresh_page(ctx, BASE + '#/play', errors)
+    on_screen(page, '.fixture-score-number', 'play')
+    poll(page, "() => document.querySelectorAll('.nc-team-card [data-field=\"conf-a\"] option').length > 5", what=f'{engine} conferences loaded')
+    assert page.locator('.nc-team-card').count() == 2
+    assert len(options(page, 'a')) == 138, len(options(page, 'a'))
+    # Conference filter.
+    page.select_option('[data-field="conf-a"]', 'SEC')
+    poll(page, "() => document.querySelector('[data-field=\"conf-a\"]').value === 'SEC'", what='SEC kept')
+    keep = page.locator('[data-field="a"]').input_value()
+    opts = options(page, 'a')
+    assert len(opts) > 10, opts
+    assert all(SEASON[v]['conference'] == 'SEC' for v, _ in opts if v != keep), f'non-SEC option under SEC filter: {opts}'
+    page.select_option('[data-field="conf-a"]', 'all')
+    # Live search keeps the selection and says how many match.
+    search = page.locator('.nc-team-card [data-field="search-a"]')
+    search.fill('zzz')
+    poll(page, "() => document.querySelector('[data-field=\"a\"]').options.length === 1", what=f'{engine} zzz filters to the kept pick')
+    assert options(page, 'a')[0][1].endswith('(outside filter)'), options(page, 'a')
+    assert page.locator('.nc-team-card[data-side="a"] .nc-team-count').text_content().strip() == '0 of 138 FBS teams shown'
+    assert page.locator('[data-field="a"]').input_value() == keep, 'search must never change the pick'
+    search.fill('')
+    poll(page, "() => document.querySelector('[data-field=\"a\"]').options.length === 138", what='search cleared')
+    # Picking a school re-tints its figure immediately.
+    page.select_option('[data-field="a"]', 'oregon')
+    poll(page, "() => document.querySelector('.era-athlete-left .uniform-athlete-svg[data-uniform-team]')?.dataset.uniformTeam === 'oregon'", timeout=2, what=f'{engine} instant re-tint')
+    # Published ratings only, each labelled, equal to the data files.
+    card = page.locator('.nc-team-card[data-side="a"] .nc-ratings')
+    dts = [t.strip() for t in card.locator('dt').all_text_contents()]
+    assert dts == ['Elo rating', '2026 record', 'Points per game', 'Conference'], dts
+    vals = [t.strip() for t in card.locator('dd b').all_text_contents()]
+    o = SEASON['oregon']
+    assert vals[0] == str(round(ELO['oregon'])), (vals, ELO['oregon'])
+    assert vals[1] == f"{o['wins']}–{o['losses']}", (vals, o)
+    assert vals[3] == o['conference'], (vals, o)
+    # Side list: six entries, roving cursor, Run simulation reruns the game.
+    items = page.locator('.era-left-rail .nc-item')
+    assert [t.strip() for t in items.all_text_contents()] == ['Matchup', 'Conditions', 'Run simulation', 'Results', 'Player props', 'Compare'], items.all_text_contents()
+    items.first.focus()
+    for _ in range(2):
+        page.keyboard.press('ArrowDown')
+    assert page.evaluate("document.activeElement.textContent.trim()") == 'Run simulation'
+    assert page.locator('.era-left-rail .nc-item.is-current').text_content().strip() == 'Run simulation'
+    before = page.locator('.fixture-summary, .fixture-score-number').first.inner_text()
+    seed = page.evaluate("() => document.body.innerText.match(/seed (\\d+)/i)?.[1]")
+    page.keyboard.press('Enter')
+    poll(page, "(s) => document.body.innerText.match(/seed (\\d+)/i)?.[1] !== s", seed, what=f'{engine} Run simulation makes a new seeded game')
+    assert before is not None
+    # Layout sweep with a long school name.
+    page.select_option('[data-field="a"]', 'florida-international')
+    for width in WIDTHS:
+        page.set_viewport_size({'width': width, 'height': 900})
+        page.wait_for_timeout(250)
+        no_overflow(page, f'{engine} team select {width}')
+        bad = page.evaluate("""() => {
+          const out = [];
+          for (const card of document.querySelectorAll('.nc-team-card')) if (card.scrollWidth > card.clientWidth + 1) out.push('card ' + card.dataset.side);
+          for (const panel of document.querySelectorAll('.era-athlete-panel')) {
+            const p = panel.getBoundingClientRect(), n = panel.querySelector('.era-athlete-name')?.getBoundingClientRect();
+            if (n && (n.left < p.left - 1 || n.right > p.right + 1)) out.push('plate outside ' + panel.className);
+          }
+          return out;
+        }""")
+        assert not bad, f'{engine} {width}: {bad}'
+    assert not errors, f'{engine} JS errors: {errors}'
+    ctx.close()
+
+
+def typing_stays_in_field(browser, engine):
+    """Q, E and Esc typed into the team search are text, never navigation."""
+    ctx = browser.new_context(viewport={'width': 1366, 'height': 900})
+    errors = []
+    page = fresh_page(ctx, BASE + '#/play', errors)
+    on_screen(page, '.nc-team-card [data-field="search-b"]', 'search')
+    field = page.locator('.nc-team-card [data-field="search-b"]')
+    field.click()
+    page.keyboard.type('queen e')
+    page.wait_for_timeout(300)
+    assert page.evaluate('location.hash') == '#/play', 'a key typed in the search navigated'
+    assert field.input_value() == 'queen e', field.input_value()
+    page.keyboard.press('Escape')
+    page.wait_for_timeout(300)
+    assert page.evaluate('location.hash') == '#/play', 'Esc in the search left the screen'
+    assert not errors, f'{engine} JS errors: {errors}'
+    ctx.close()
+
+
+CHECKS = [mode_keys, mode_bar_layout, menu_composition, team_select, typing_stays_in_field]
 
 
 def main():

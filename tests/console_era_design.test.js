@@ -7,7 +7,7 @@ const app=read('src/app.js'),css=legacyCss('console-era'),html=read('index.html'
 test('console shell follows the real reference composition with three functional modes',()=>{
  assertShippedInBundle(html,'console-era');assert.ok(cascadeIndex('console-era')>cascadeIndex('retro-06'));
  assert.match(app,/tabNames=\{game:'Game',playoff:'Playoffs',research:'Model & validation'\}/);
- for(const fn of ['consoleMenu','consoleScorecard','consolePlayerArt','consoleGamePane','consoleGameContext','consoleBracketBoard','consolePlayoffShell','consoleResearchShell','consoleKeys']){
+ for(const fn of ['consoleMenu','consoleScorecard','consolePlayerArt','consoleGamePane','consoleGameContext','consoleBracketBoard','consolePlayoffShell','consoleResearchShell','consoleFoot']){
    assert.ok(app.includes('function '+fn+'('),'Missing real component: '+fn);
  }
  for(const token of ['.era-console-board','.era-left-rail','.era-stage-main','.era-right-rail','.era-hero-grid','.era-bracket-preview','.era-research-grid','.era-keybar']){
