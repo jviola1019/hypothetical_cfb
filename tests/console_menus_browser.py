@@ -216,16 +216,42 @@ def figure_loading(browser, engine):
             seen = page.evaluate(state)
             assert all(f['svg'] == 1 and f['art'] == 0 for f in seen), f'{engine} no fallback figure: {seen}'
         ctx.close()
-    # Reloading while a kit is being painted or encoded must stay silent.
+    # Reloading while a finished kit is being read back must stay silent. Startup
+    # downloads settle first, so the only work a reload can cut off is the portrait's.
     ctx = browser.new_context(viewport={'width': 390, 'height': 844}, reduced_motion='reduce')
+    ctx.add_init_script("""(() => {
+      const read = FileReader.prototype.readAsDataURL;
+      FileReader.prototype.readAsDataURL = function (blob) {
+        this.addEventListener('abort', () => { sessionStorage.cut = +(sessionStorage.cut || 0) + 1; });
+        read.call(this, blob);
+        if (window.__reloadOnRead) { window.__reloadOnRead = false; sessionStorage.reloads = +(sessionStorage.reloads || 0) + 1; location.reload(); }
+      };
+    })()""")
     errors = []
     page = fresh_page(ctx, BASE + '#/menu', errors)
-    for n in range(16):
-        poll(page, "() => document.querySelectorAll('.nc-figure').length === 2", what=f'{engine} reload {n}')
-        page.wait_for_timeout(60 + 25 * n)
-        page.reload(wait_until='domcontentloaded')
-    poll(page, "() => document.querySelectorAll('.nc-figure img.retro-loaded').length === 2", what=f'{engine} dressed after reloads')
-    assert not errors, f'{engine} reload during painting: {errors}'
+    dressed = "() => document.querySelectorAll('.nc-figure img.retro-loaded').length === 2"
+    teams = ('iowa', 'lsu', 'rice', 'navy', 'oregon', 'utah')
+    for team in teams:
+        page.wait_for_load_state('networkidle')
+        poll(page, dressed, what=f'{engine} dressed before {team}')
+        with page.expect_navigation(wait_until='domcontentloaded'):
+            page.evaluate("""(team) => {
+              window.__reloadOnRead = true;
+              import(new URL('src/retroPortraits.js', document.baseURI).href).then(m => {
+                const box = document.createElement('div');
+                box.innerHTML = '<img alt="" data-retro-player="qb">';
+                box.firstChild.dataset.team = team;
+                document.body.append(box);
+                m.mountRetroPortraits(box);
+              });
+            }""", team)
+    page.wait_for_load_state('networkidle')
+    poll(page, dressed, what=f'{engine} dressed after reloads')
+    cut = page.evaluate("({reloads: +sessionStorage.reloads, cut: +(sessionStorage.cut || 0)})")
+    print(f'{engine} portrait reads cut off by a reload: {cut}')
+    assert cut['reloads'] == len(teams), cut
+    assert engine != 'chromium' or cut['cut'] == cut['reloads'], f'an unfinished read must be cancelled before the page goes: {cut}'
+    assert not errors, f'{engine} reload during a portrait read: {errors}'
     ctx.close()
 
 
