@@ -1,6 +1,6 @@
 # Player renders
 
-Offline generator for the two player images in `public/assets/`. Nothing here ships to the
+Offline generator for the three player images in `public/assets/`. Nothing here ships to the
 browser and the site gains no dependency: only the WebP output is published.
 
 | Output (per role) | Content |
@@ -22,11 +22,12 @@ browser and the site gains no dependency: only the WebP output is published.
 ```
 python player.py qb f-qb 1 64 all fine
 python player.py runner f-runner 1 64 all fine
+python player.py defender f-defender 1 48 all fine
 python pack.py <output folder>
 ```
 
 Each role takes about two minutes on four cores. Drop `fine` and use `.7 20` for a quick preview.
-Cloth simulation means a rebuild can differ by a few pixels, so commit all eight files together.
+Cloth simulation means a rebuild can differ by a few pixels, so commit all four files of a role together. `pack.py <folder> defender` packs one role.
 
 `body.py` loads and poses the body. `player.py` models the pads, jersey cloth, pants, helmet,
 cage, gloves, cleats and football, then renders. The gear is original geometry written in code.

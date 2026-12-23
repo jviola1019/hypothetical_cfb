@@ -57,3 +57,10 @@ test('photo stadium and visible full portrait heads rather than clipped award sh
  assert.match(css,/data-retro-player="runner"\]\{transform:translateX\(-56%\)!important\}/);
  assert.ok(css.includes('jersey matte repair')===false); // correction lives in JS, not CSS filtering
 });
+
+test('the defensive award shows a defender, with the same four-file contract as the other poses',()=>{
+ const app=read('src/app.js'),size=p=>{const b=readFileSync(new URL(p,root));assert.equal(b.toString('utf8',0,4),'RIFF');return b.length;};
+ for(const role of ['qb','runner','defender'])for(const part of ['hero','mask','detail','chart'])assert.ok(size(`public/assets/${role}-${part}.webp`)<130000);
+ assert.match(read('src/retroPortraits.js'),/\['qb','runner','defender'\]/);
+ assert.match(app,/awardPose=\(award,p\)=>award==='DPOY'\?'defender':p\.pass>p\.rush\+p\.receiving\?'qb':'runner'/,'poses follow the winner\'s own statistics');
+});

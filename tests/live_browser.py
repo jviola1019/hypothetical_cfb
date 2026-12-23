@@ -81,7 +81,7 @@ def check(browser_type,engine,width):
             })""")
             raise AssertionError(f"Console-era 320px body overflow: {json.dumps(trace)}")
 
-        assert page.locator('.score-table tbody td').first.evaluate("(el) => getComputedStyle(el).backgroundColor")=='rgb(36, 40, 48)', "Retro-06 score table failed to style"
+        assert page.locator('.score-table tbody td').first.evaluate("(el) => getComputedStyle(el).backgroundColor")=='rgb(17, 41, 95)', "Score table must sit on the navy panel (--navy-800)"
         assert page.locator('.score-table tbody td').first.evaluate("(el) => getComputedStyle(el).color")=='rgb(255, 255, 255)', "Retro-06 quarter scores lack readable contrast"
 
         assert "heritage-stadium.svg" in page.locator('.topbar').evaluate("(el) => getComputedStyle(el).backgroundImage"), "Console-era stadium masthead not used"
@@ -153,8 +153,8 @@ def check(browser_type,engine,width):
         page.locator('[data-action="tab-playoff"]').click()
         page.locator('[data-field="format"]').select_option("fullFbs138")
         assert page.locator('.swap-desk .swap-label b').evaluate("(e)=>getComputedStyle(e).color")=='rgb(241, 239, 234)', "Seed-trade label must not be white-on-cream"
-        assert page.locator('.swap-desk').evaluate("(e)=>getComputedStyle(e).backgroundColor")=='rgb(37, 40, 46)', "Retro seed-trade editor still inherits a cream surface"
-        assert page.locator('.seed-expander summary').evaluate("(e)=>getComputedStyle(e).backgroundColor")=='rgb(37, 40, 46)', "Expanded field menu lacks the retro graphite bar"
+        assert page.locator('.swap-desk').evaluate("(e)=>getComputedStyle(e).backgroundColor")=='rgb(11, 28, 71)', "Seed-trade editor must sit on the navy panel (--navy-900), not cream"
+        assert page.locator('.seed-expander summary').evaluate("(e)=>getComputedStyle(e).backgroundColor")=='rgb(11, 28, 71)', "Expanded field menu lacks the navy bar (--navy-900)"
 
         initial_tournament_seed=page.locator('.tournament-overview').get_attribute('data-tournament-seed')
         assert initial_tournament_seed and initial_tournament_seed.isdigit()
@@ -236,7 +236,7 @@ def check(browser_type,engine,width):
             assert next_title_seed!=previous_complete_seed, "New round after a completed title reused the previous tournament seed"
         page.locator('[data-action="tab-research"]').click()
         page.locator(".audit-section").first.wait_for(timeout=30000)
-        assert page.locator('.era-reports .coverage-intro').first.evaluate("(el) => getComputedStyle(el).backgroundColor")=='rgb(36, 39, 45)', "Retro-06 uncertainty metric panel missing"
+        assert page.locator('.era-reports .coverage-intro').first.evaluate("(el) => getComputedStyle(el).backgroundColor")=='rgb(11, 28, 71)', "Uncertainty metric panel must sit on navy (--navy-900)"
         assert page.locator('.era-research-board .coverage-intro').count()==1, "Compact console validation interval study missing"
 
         assert page.locator('.coverage-intro strong').first.evaluate("""(el) => {

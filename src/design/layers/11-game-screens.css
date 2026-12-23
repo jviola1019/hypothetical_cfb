@@ -1,0 +1,116 @@
+/* Phase 4b: Game Day, Results, Postseason and Film Room reports in the navy console frame.
+ * Selector text is reused from the earlier layers on purpose: the bundle builder then drops
+ * the rules replaced here, so the page never downloads both. */
+
+/* ---- panels ---- */
+.game-canvas,.game-inside,.inspector-view{background:var(--navy-950)!important;color:var(--chrome-100)!important;border:1px solid var(--navy-700)!important}
+.sheet,.viz-sheet,.audit-section,.position-sheet,.market-ledger,.player-desk,.personnel-desk,.research-snapshot,.sample-outlook,.forecast-agreement,.outcome-explorer,.data-grid>article{background:var(--navy-900)!important;color:var(--chrome-100)!important;border:1px solid var(--navy-700)!important}
+.empty-panel,.emptygraph,.loading-panel{color:var(--chrome-100)!important;background:var(--navy-900)!important;border:1px solid var(--navy-700)!important}
+.player-card,.personnel-row,.availability-entry{background:var(--navy-800)!important;border:1px solid var(--navy-700)!important;color:var(--chrome-100)!important}
+.roster-coverage,.availability-board,.position-sheet{background:var(--navy-900)!important;border:1px solid var(--navy-700)!important;color:var(--chrome-100)!important}
+.seed-run-ticket,.seed-intro,.seed-row,.bracket-seeding,.bracket-round,.bracket-match,.fixture-bracket,.scorebox-audit,.scorebox-verification{background:var(--navy-800)!important;color:var(--chrome-100)!important;border:1px solid var(--navy-700)!important}
+.coverage-intro,.coverage-metrics,.audit-explainer,.model-table,.data-grid > article,.scorebox-directory,.personnel-team{background:var(--navy-900)!important;color:var(--chrome-100)!important;border-color:var(--navy-700)!important}
+.viz-sheet .viz-head,.position-sheet .viz-head{background:var(--navy-800)!important;border-bottom:2px solid var(--orange-500)!important}
+.fixture-summary{background:var(--navy-800)!important;color:var(--chrome-100)!important;border-top:1px solid var(--navy-700)!important}
+.outcome-strip>div,.expanded-chart,.market-ledger .ledger-intro,.personnel-desk summary,.personnel-sheet{background:var(--navy-800)!important;color:var(--chrome-100)!important;border-color:var(--navy-700)!important}
+.disclosure,.scorebox-directory{background:var(--navy-900)!important;border-color:var(--navy-700)!important}
+.disclosure summary,.scorebox-directory summary{background:linear-gradient(180deg,var(--navy-700),var(--navy-800))!important;color:#fff!important;border-left:6px solid var(--orange-500)!important;font:700 19px/1.2 var(--font-display)!important}
+.disclosure summary span{color:var(--chrome-100)!important;font:500 14px/1.3 var(--font-body)!important}
+
+.availability-head,.availability-board .weekly-note,.data-grid article,.coverage-bars,.evaluation-bar>div{background:var(--navy-800)!important;color:var(--chrome-100)!important;border-color:var(--navy-700)!important}
+.coverage-bars{padding:var(--space-4)!important}
+.availability-board,.roster-coverage,.champion-banner{box-shadow:none!important}
+.champion-banner{background:var(--navy-800)!important;border:0!important;border-top:4px solid var(--orange-500)!important}
+.era-reports select,.era-format-menu select{background:var(--navy-950)!important;color:#fff!important;border:2px solid var(--steel-300)!important}
+.era-reports .action,.gameday-intro .action{background:var(--navy-800)!important;color:#fff!important;border:2px solid var(--steel-300)!important;box-shadow:none!important}
+.era-reports .action.primary,.gameday-intro .action.primary,.era-reports .action.selected{background:#b8440b!important;border-color:var(--orange-500)!important}
+.era-reports .action[disabled]{background:var(--navy-900)!important;border-color:var(--navy-700)!important;color:var(--steel-300)!important}
+.data-grid{background:var(--navy-950);border-color:var(--navy-700)}
+.result-buttons .jump-link{display:inline-flex;align-items:center;min-height:var(--target-min);padding:0 var(--space-4)}
+.disclosure summary::after{color:var(--cyan-400)!important}
+svg.viz,.era-plot svg.viz{background:var(--navy-950)!important;border:1px solid var(--navy-700)!important}
+svg.viz .svg-text,svg.viz text{fill:var(--chrome-100)!important}
+svg.viz [fill="#ad2f3b"]{fill:var(--orange-500)}
+svg.viz [stroke="#ad2f3b"]{stroke:var(--orange-500)}
+svg.viz line[stroke="#b7b8b8"]{stroke:var(--navy-700)}
+svg.viz .gridline{stroke:var(--navy-700)!important}
+
+/* ---- tables ---- */
+.score-table,.stat-table,.prop-table,.drive-table,.market-ledger table,.scorebox-directory table,.personnel-sheet table,.model-table{background:var(--navy-900)!important;color:var(--chrome-100)!important}
+table thead th{background:var(--navy-950)!important;color:var(--chrome-100)!important;border-bottom:2px solid var(--orange-500)!important}
+table tbody th,table tbody td{background:var(--navy-900)!important;border-bottom:1px solid var(--navy-700)!important;color:var(--chrome-100)!important}
+table tbody tr:nth-child(even) th,table tbody tr:nth-child(even) td{background:var(--navy-800)!important}
+.score-table tbody tr td,.score-table tbody tr th{background:var(--navy-800)!important;color:#fff!important}
+.stat-table tbody td strong{color:var(--amber-400)}
+
+/* ---- text on those panels ---- */
+.eyebrow,.chapter-kicker,.viz-head span,.data-grid article>span,.coverage-intro small,.evaluation-bar span,.ledger-intro .eyebrow,.gameday-hud .eyebrow,.availability-board .eyebrow,.snapshot-head .eyebrow,.snapshot-lead small,.snapshot-figures small,.person-proof b{color:var(--cyan-400)}
+.lead-actions,.scorebox-verification-head span,.snapshot-foot,.forecast-agreement,.viz-head p,.ledger-method p,.availability-board > p,.availability-head>span,.data-grid p,.coverage-bars p,.prop-label > span:last-child,.prop-table td small,.roster-coverage p,.roster-coverage small,.personnel-desk summary small,.personnel-team-title small,.person-avg,.sampling-line,.outcome-strip small,.outcome-strip span,.sources-grid span,.subcaption,.era-athlete-name small{color:#c3cee2}
+.sheet h3,.viz-head h3,.position-sheet h3,.ledger-intro h3,.outcome-strip b,.availability-head h3,.evaluation-bar strong,.coverage-row>strong,.coverage-row>span,.personnel-desk summary b,.snapshot-lead strong,.probability-end,.roster-coverage b,.personnel-row strong,.personnel-team-title h3{color:#fff}
+.snapshot-foot a,.person-proof a,.sources-grid a,.personnel-sheet a{color:var(--cyan-400)}
+.bracket-col-head span,.era-bracket-team span,.era-bracket-match.era-future-match .era-bracket-team span,.era-bracket-match.era-future-match .era-bracket-team strong{color:var(--chrome-100)!important}
+.era-metal-strip,.era-pane-title{background:linear-gradient(180deg,var(--navy-700),var(--navy-800))!important;border:0!important;border-bottom:3px solid var(--orange-500)!important;color:#fff!important;text-shadow:0 1px var(--navy-950)!important}
+
+.nc-team-select .era-athlete-name small{opacity:1}
+.era-bracket-team:has(.era-bracket-helmet){background:color-mix(in srgb,var(--school-main) 22%,var(--navy-950))!important}
+.era-bracket-team:has(.era-bracket-helmet).won{background:color-mix(in srgb,var(--school-main) 40%,var(--navy-950))!important}
+/* phone tabs use small type, so the active one gets a deeper orange than the wide layout */
+@media (max-width:599px){.topbar .nc-modes .nav-item.active,.topbar .nc-modes .nav-item[aria-current="page"]{background:linear-gradient(180deg,#c24a0d,#a83d08)!important;box-shadow:inset 0 3px var(--orange-500)!important}.topbar .navigation.nc-modes .nav-item,.nc-modes .nav-item{color:#fff!important}}
+
+/* ---- drive tracker ---- */
+.drive-tracker{margin:var(--space-4) 0;padding:var(--space-4);background:var(--navy-900);border:1px solid var(--navy-700);border-top:3px solid var(--cyan-400);color:var(--chrome-100)}
+.dt-bug{display:grid;grid-template-columns:1fr auto auto auto 1fr;align-items:center;gap:var(--space-3);font:800 clamp(18px,2.4vw,28px)/1 var(--font-display)}
+.dt-bug b{min-width:2ch;padding:var(--space-2);background:#fff;color:var(--navy-950);text-align:center;font-variant-numeric:tabular-nums}
+.dt-a{text-align:right}
+.dt-period{padding:var(--space-2) var(--space-3);background:var(--navy-950);color:var(--amber-400)}
+.dt-field{position:relative;height:64px;margin:var(--space-4) 0 var(--space-2);overflow:hidden;background:linear-gradient(90deg,var(--navy-700) 8%,#1d5a35 8% 92%,var(--navy-700) 92%)}
+.dt-field::before{content:"";position:absolute;inset:0 8%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 1px,transparent 1px 10%)}
+.dt-from,.dt-ball{position:absolute;left:8%;width:84%;top:0;bottom:0}
+.dt-from::before{content:"";position:absolute;left:-1px;top:0;bottom:0;width:3px;background:var(--cyan-400)}
+.dt-ball::before{content:"";position:absolute;left:-13px;top:24px;width:26px;height:16px;border-radius:50%;background:#8a4b24;border:2px solid #fff}
+.dt-line{min-height:3em;margin:0;font:500 16px/1.5 var(--font-body)}
+.dt-line b{color:var(--amber-400)}
+.dt-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2)}
+.dt-controls button{min-height:var(--target-min);padding-inline:var(--space-2)!important}
+.dt-note{margin:var(--space-3) 0 0;color:#c3cee2;font-size:14px}
+
+/* ---- Game Day intro (three beats, then it is gone) ---- */
+.gameday-intro{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:hidden;padding:var(--space-4);background:var(--navy-950);color:#fff;text-align:center}
+.gi-sky{position:absolute;inset:0 -12%;background:url("../../../public/assets/retro-night-stadium.webp") center/cover;opacity:.45}
+.gi-stage{position:relative;width:min(860px,100%)}
+.gi-stage h2{margin:0 0 var(--space-4);font:italic 900 clamp(44px,9vw,104px)/.9 var(--font-display);text-transform:uppercase;color:#fff;text-shadow:0 4px 0 var(--navy-950)}
+.gi-slab{margin:0 0 var(--space-2);padding:var(--space-3) var(--space-6);background:var(--navy-800);border-left:28px solid var(--school-main);box-shadow:inset 6px 0 0 var(--school-accent);clip-path:polygon(0 0,100% 0,calc(100% - 26px) 100%,0 100%);font:800 clamp(28px,5.4vw,58px)/1.05 var(--font-display);text-align:left}
+.gi-slab.gi-b{border-left:0;border-right:28px solid var(--school-main);box-shadow:inset -6px 0 0 var(--school-accent);clip-path:polygon(26px 0,100% 0,100% 100%,0 100%);text-align:right}
+.gi-card{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2);margin:var(--space-4) 0}
+.gi-card>div{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:var(--space-2);padding:var(--space-3);background:var(--navy-900);border-top:4px solid var(--cyan-400)}
+.gi-card>.gi-game{border-top-color:var(--orange-500)}
+.gi-card h3,.gi-card small{grid-column:1/-1;margin:0;color:var(--chrome-100)}
+.gi-card h3{font:700 20px/1.1 var(--font-display)}
+.gi-card strong{font:800 clamp(24px,4.4vw,44px)/1 var(--font-display);font-variant-numeric:tabular-nums}
+.gi-card small{font:500 14px/1.35 var(--font-body)}
+.gi-site{margin:0 0 var(--space-3)}
+.gameday-intro button{min-height:var(--target-min);min-width:180px}
+@keyframes gi-sweep{from{transform:translateX(8%)}to{transform:translateX(-8%)}}
+@keyframes gi-left{from{transform:translateX(-60%);opacity:0}}
+@keyframes gi-right{from{transform:translateX(60%);opacity:0}}
+@keyframes gi-rise{from{transform:translateY(24px);opacity:0}}
+.gameday-intro[data-mode="full"] .gi-sky{animation:gi-sweep 3800ms linear both}
+.gameday-intro[data-mode="full"] .gi-a{animation:gi-left 420ms var(--ease-snap) 700ms backwards}
+.gameday-intro[data-mode="full"] .gi-b{animation:gi-right 420ms var(--ease-snap) 700ms backwards}
+.gameday-intro[data-mode="full"] .gi-card{animation:gi-rise 420ms var(--ease-snap) 1400ms backwards}
+
+/* ---- bracket ---- */
+.fixture-bracket:disabled{opacity:1!important}
+.bracket-team>span{color:var(--chrome-100)}
+.tournament-overview strong{overflow-wrap:normal!important;word-break:normal!important}
+@media (max-width:599px){.tournament-overview strong{font-size:18px!important}.tournament-overview>div{padding:var(--space-2)!important}}
+.bracket-shell .bracket-column:only-child{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:var(--space-3);width:100%;min-width:0;max-width:none;flex:1 1 100%}
+.bracket-column:only-child .bracket-col-head{grid-column:1/-1}
+.bracket-col-head,.atlas-topline{background:var(--navy-950)!important;border-bottom:3px solid var(--orange-500)!important}
+.fixture-bracket .bracket-team{grid-template-columns:minmax(6.6ch,auto) minmax(0,1fr) auto;gap:var(--space-2)}
+
+/* ---- awards ---- */
+.awards-showcase .award-visual-model .retro-player-image[data-retro-player="defender"],
+.dynasty-showcase.stage-awards .award-visual-model .retro-player-image[data-retro-player="defender"],
+.dynasty-showcase.stage-finish .award-visual-model .retro-player-image[data-retro-player="defender"]{transform:translateX(-62%)!important}
+.awards-grid{margin-bottom:var(--space-3)}

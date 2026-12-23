@@ -89,6 +89,12 @@ if ROLE=='qb':     # cocked to throw, front arm out
       neck_01=dict(rel=rot([0,0,1],18)),head=dict(rel=rot([0,0,1],26)@rot([1,0,0],0)),
       thigh_l=dict(dir=(.40,-.26,-.88)),calf_l=dict(dir=(.16,.16,-1)),foot_l=dict(dir=(.45,-.80,-.40)),
       thigh_r=dict(dir=(-.40,-.05,-.92)),calf_r=dict(dir=(-.20,.38,-.92)),foot_r=dict(dir=(-.55,-.70,-.42)))
+elif ROLE=='defender':   # linebacker breakdown: wide base, hips down, hands up and open
+    yaw=18
+    sp=dict(pelvis=dict(rel=rot([1,0,0],20)@rot([0,0,1],6)),spine_01=dict(rel=rot([1,0,0],8)),spine_02=dict(rel=rot([1,0,0],6)@rot([0,0,1],-4)),spine_03=dict(rel=rot([1,0,0],3)),
+      neck_01=dict(rel=rot([1,0,0],-14)),head=dict(rel=rot([1,0,0],-16)@rot([0,0,1],6)),
+      thigh_l=dict(dir=(.46,-.56,-.69)),calf_l=dict(dir=(.12,.40,-.91)),foot_l=dict(dir=(.38,-.84,-.38)),
+      thigh_r=dict(dir=(-.56,-.34,-.76)),calf_r=dict(dir=(-.16,.44,-.88)),foot_r=dict(dir=(-.52,-.75,-.40)))
 else:              # runner: ball tucked, free arm driving, high knee
     yaw=20
     sp=dict(pelvis=dict(rel=rot([1,0,0],12)@rot([0,0,1],10)),spine_01=dict(rel=rot([1,0,0],7)),spine_02=dict(rel=rot([0,0,1],-8)),spine_03=dict(rel=rot([0,0,1],-10)@rot([1,0,0],4)),
@@ -117,6 +123,10 @@ if ROLE=='qb':
     reach('r',BC+rt*.105-BA*.12+np.array([0,.03,0]),(-.8,.1,-.7),BA+rt*.10,-rt)
     reach('l',N['upperarm_l']+np.array([.27,-.34,-.06]),(.55,.2,-.8),(.25,-.70,.55),(-.35,-.55,-.75))
     CU=(20,14)
+elif ROLE=='defender':
+    reach('l',N['upperarm_l']+np.array([.27,-.36,-.06]),(.75,.25,-.6),(-.05,-.50,.86),(-.25,-.95,-.25))
+    reach('r',N['upperarm_r']+np.array([-.20,-.38,-.17]),(-.75,.25,-.6),(.10,-.55,.83),(.25,-.95,-.25))
+    CU=(16,16)
 else:
     R0=R['spine_03'];BC=R0@(np.array([-.235,-.20,.56])-J['spine_03'])+N['spine_03'];BA=np.array([.10,-.80,.55]);BA/=np.linalg.norm(BA)
     out=np.array([-.85,-.35,-.40]);out-=BA*(out@BA);out/=np.linalg.norm(out)
@@ -223,7 +233,7 @@ if True:
     JER=bpy.data.objects['jersey'];SKN=None
     mesh('pants',sk(pY),fsel(ps),Mpan.m,dict(rest=pY,lat=lat),solid=.003)
     mesh('sock',sk(sY),fsel(ss),Msock.m,rest);pass
-    if ROLE=='runner':mesh('glove',sk(gY),fsel(gs),Mglv.m,rest)
+    if ROLE!='qb':mesh('glove',sk(gY),fsel(gs),Mglv.m,rest)
     mesh('band',sk(bY),fsel(bs),Mwr.m,rest,solid=.003)
 tw=[];tf=[];pb=R['pelvis'];P0=lambda q:pb@(np.array(q)-J['pelvis'])+N['pelvis']
 for i in range(9):
@@ -319,10 +329,10 @@ def ball(center,axis,up):
     L_=lambda p:c+(np.array(p)@M.T)
     tube([(-.045,.0855,0),(0,.0890,0),(.045,.0855,0)],.0028,Mlace,L_)
     for t in np.linspace(-.036,.036,6):tube([(t,.0868,-.012),(t,.0895,0),(t,.0868,.012)],.0026,Mlace,L_)
-ball(BC,BA,(0,-1,.2))
+if ROLE!='defender':ball(BC,BA,(0,-1,.2))
 # ---- ground contact, camera, light
 pts=np.concatenate([sk(V)]);zmin=pts[:,2].min()
-W_,H_=dict(qb=(640,960),runner=(640,960))[ROLE];S.render.resolution_x=int(W_*SC);S.render.resolution_y=int(H_*SC);S.render.film_transparent=True
+W_,H_=dict(qb=(640,960),runner=(640,960),defender=(640,960))[ROLE];S.render.resolution_x=int(W_*SC);S.render.resolution_y=int(H_*SC);S.render.film_transparent=True
 cam=bpy.data.cameras.new('c');co=bpy.data.objects.new('c',cam);S.collection.objects.link(co);S.camera=co;cam.lens=85
 from mathutils import Vector
 zc=(pts[:,2].min()+pts[:,2].max())/2+.02;ht=pts[:,2].max()-pts[:,2].min()+.14

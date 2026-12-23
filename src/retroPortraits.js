@@ -9,7 +9,7 @@ import {uniformDesign,NUMBER_SHAPES,colorAt} from './uniformDesign.js';
 /* hero: neutral beauty render. mask: R jersey, G helmet, B pants. detail: R collar
  * trim, G facemask, B socks. chart: lossless design coordinates (see CHART). */
 const PARTS=['hero','mask','detail','chart'];
-const URLS=Object.freeze(Object.fromEntries(['qb','runner'].map(role=>[role,PARTS.map(part=>`./public/assets/${role}-${part}.webp`)])));
+const URLS=Object.freeze(Object.fromEntries(['qb','runner','defender'].map(role=>[role,PARTS.map(part=>`./public/assets/${role}-${part}.webp`)])));
 const sourceCache=new Map();
 const tintCache=new Map();
 const rgbCache=new Map();

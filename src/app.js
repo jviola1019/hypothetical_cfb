@@ -24,6 +24,8 @@ import {mountRetroPortraits} from './retroPortraits.js';
 import {tournamentReport,scoreboxFor} from './tournamentHonors.js';
 import {SHOWCASE,ceremonyTimeline} from './dynastyCeremony.js';
 import {freshSimulationSeed} from './runSeeds.js';
+import {driveTracker,driveView} from './driveTracker.js';
+import {INTRO,introMode,introCard} from './gamedayIntro.js';
 import {COMMITTEE_2026,CFP_SCHEDULE_2026,committeeRank,provisionalEliteGap} from './committee2026.js';
 
 const root=document.querySelector('#app');
@@ -34,7 +36,8 @@ let pendingChange=0,changeCount=0;
 const state={screen:'title',menuIndex:0,gameListIndex:0,hubPane:'overview',hubTeam:null,hubLoading:null,teamFilter:{a:{conference:'all',query:''},b:{conference:'all',query:''}},motionPref:'system',motion:'full',tickerPaused:false,tickerPage:0,attractPaused:false,loadSettled:0,loadTotal:7,tipIndex:0,freshness:null,tournamentRuns:0,tab:'game',consolePane:'box',config:{...DEFAULT_CONFIG,seed:firstGameSeed},game:null,forecast:null,runNumber:1,running:false,progress:0,
   worker:null,task:0,error:'',loading:true,datasets:[],selectedProp:null,format:'fbs12',
   tournament:createTournament('fbs12',undefined,firstBracketSeed),tournamentMC:null,lastTitleStudySeed:null,selectedMatch:null,playoffBusy:false,mcBusy:false,
-  sourcesReady:false,bracketViewRound:0,bracketViewPage:0,bracketQuadrant:'all',seedFrom:0,seedTo:1,finale:null,finaleTimer:null,bracketMode:'atlas',showcase:null,showcaseToken:0,showcaseTimers:[],showcaseTicker:null,report:null};
+  sourcesReady:false,bracketViewRound:0,bracketViewPage:0,bracketQuadrant:'all',seedFrom:0,seedTo:1,finale:null,finaleTimer:null,bracketMode:'atlas',showcase:null,showcaseToken:0,showcaseTimers:[],showcaseTicker:null,report:null,
+  driveGame:null,driveStep:0,driveTimer:null,introSeen:new Set()};
 const fbs=TEAMS.filter(t=>t.division==='fbs');
 const esc=x=>String(x??'').replace(/[&<>"']/g,y=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[y]));
 const name=id=>TEAM_MAP[id]?.name||'Unknown team';
@@ -287,7 +290,55 @@ function consoleGameShell(g){
  return `<section class="era-console-board era-game-board nc-team-select" aria-label="Team select and game simulation console"><aside class="era-left-rail nc-side">${sideList({title:'Team select',titleId:'nc-team-select-title',items:GAME_LIST,current:state.gameListIndex,label:'Team select'})}<div class="nc-conditions" id="nc-conditions"><label class="nc-field"><span>Conditions: game site</span>${ctl('venue',venues,c.venue)}</label></div></aside><div class="era-stage-main"><div class="era-hero-grid retro-stadium-hero">${consoleScorecard(g)}${consolePlayerArt(g)}</div><div class="nc-team-split" id="nc-matchup">${teamCard('a')}${teamCard('b')}</div>${consoleGameTabs()}${consoleGamePane(g)}</div>${consoleGameContext(g)}</section>${consoleFoot('game')}`;
 }
 
-function gamePage(){const g=state.game;return `${consoleGameShell(g)}<div class="era-reports"><div class="era-report-heading"><span>THE FILM ROOM</span><strong>COMPLETE GAME REPORTS</strong></div>${gamedayHud()}${gamedayNav()}${errorBox()}<div id="broadcast-result" class="game-canvas"><div class="lead-section"><span class="eyebrow">02 / THE GENERATED RESULT</span><div class="lead-actions"><span class="narrative-dot"></span><span>ONE POSSIBLE OUTCOME</span></div></div>${scoreboard(g)}${g?gameScorebox(g):''}<div class="result-buttons">${button('new-game','Play it again <span aria-hidden="true">↗</span>','primary')}<a class="jump-link" href="#game-details">Jump to box score ↓</a></div></div><div id="nc-compare">${matchupForecast()}</div>${gameDetail(g)}${injuryTicker()}${propTable()}${rosterCoverageCard(g)}${personnelDesk()}${syntheticDistribution()}${historyTable()}</div>`;}
+/* ---------- drive tracker: steps through the canonical log of the current game ---------- */
+const driveNames=g=>({a:name(g.config.a),b:name(g.config.b),shortA:short(g.config.a),shortB:short(g.config.b)});
+function stopDrives(){if(state.driveTimer)clearInterval(state.driveTimer);state.driveTimer=null;}
+/** A new game always opens on its own last drive, stopped, so two games never mix.
+ * Compared by object, not id: a seed replayed after the ratings load keeps its id but has other drives. */
+function driveDesk(g){
+ if(!g)return '';
+ if(state.driveGame!==g){stopDrives();state.driveGame=g;state.driveStep=g.drives.length-1;}
+ return driveTracker(g,{step:state.driveStep,playing:Boolean(state.driveTimer),names:driveNames(g)});
+}
+/** Moves the tracker in place: rebuilding the page for every drive would stall phones. */
+function showDrive(step){
+ const g=state.game,v=driveView(g,step,driveNames(g)),el=root.querySelector('#drive-tracker');if(!v)return;
+ state.driveStep=v.index;if(v.index===v.count-1)stopDrives();
+ if(!el)return;
+ const playing=Boolean(state.driveTimer),had=document.activeElement;
+ el.dataset.side=v.side;el.querySelector('.dt-line').setAttribute('aria-live',playing?'off':'polite');
+ for(const node of el.querySelectorAll('[data-dt]'))node.textContent=v[node.dataset.dt];
+ const at=x=>`translateX(${x}%)`,ball=el.querySelector('.dt-ball');
+ el.querySelector('.dt-from').style.transform=at(v.from);ball.style.transform=at(v.to);
+ if(state.motion==='full')ball.animate?.([{transform:at(v.from)},{transform:at(v.to)}],{duration:600,easing:'cubic-bezier(.65,0,.35,1)'});
+ const control=id=>el.querySelector(`[data-action="${id}"]`);
+ control('drive-prev').disabled=v.index===0;control('drive-next').disabled=v.index===v.count-1;
+ control('drive-play').textContent=playing?'Pause drives':'Play drives';
+ if(had?.disabled)control('drive-play').focus({preventScroll:true});
+}
+function driveAction(a){
+ if(a==='drive-play'&&!state.driveTimer){
+  state.driveTimer=setInterval(()=>{if(state.screen!=='game'){stopDrives();return;}if(!document.hidden)showDrive(state.driveStep+1);},1400);
+  showDrive(state.driveStep>=state.game.drives.length-1?0:state.driveStep);return;
+ }
+ stopDrives();showDrive(state.driveStep+(a==='drive-next'?1:a==='drive-prev'?-1:0));
+}
+/* ---------- Game Day intro: sits over a game that is already generated ---------- */
+let closeIntro=null;
+function playIntro(index){
+ const c=state.config,g=state.game,key=[c.a,c.b,c.venue].join('|'),mode=introMode(state.motion,state.introSeen.has(key));
+ state.introSeen.add(key);if(mode==='none')return;
+ const e=evaluatedMatchup(c.a,c.b,c.venue),side=(id,i,variant)=>({name:name(id),style:kitStyle(id,variant),chance:e?percent(i?e.pB:e.pA):null,score:integer(g.final[i])});
+ const host=document.createElement('div');host.innerHTML=introCard({a:side(c.a,0,'home'),b:side(c.b,1,jerseyClash(c.a,c.b)),mode,site:locationName(c),seed:g.seed});
+ const keys=ev=>{if(ev.key==='Tab'){ev.preventDefault();return;}if(['Escape','Enter',' '].includes(ev.key)){ev.preventDefault();ev.stopPropagation();closeIntro?.();}};
+ const timer=setTimeout(()=>closeIntro?.(),INTRO.totalMs);
+ closeIntro=()=>{closeIntro=null;clearTimeout(timer);document.removeEventListener('keydown',keys,true);host.remove();root.inert=false;
+  root.querySelectorAll('[data-action="new-game"]')[index]?.focus({preventScroll:true});};
+ document.addEventListener('keydown',keys,true);host.addEventListener('click',()=>closeIntro?.());
+ document.body.append(host);root.inert=true;host.querySelector('[data-intro-skip]').focus({preventScroll:true});
+}
+
+function gamePage(){const g=state.game;return `${consoleGameShell(g)}<div class="era-reports"><div class="era-report-heading"><span>THE FILM ROOM</span><strong>COMPLETE GAME REPORTS</strong></div>${gamedayHud()}${gamedayNav()}${errorBox()}<div id="broadcast-result" class="game-canvas"><div class="lead-section"><span class="eyebrow">02 / THE GENERATED RESULT</span><div class="lead-actions"><span class="narrative-dot"></span><span>ONE POSSIBLE OUTCOME</span></div></div>${scoreboard(g)}${driveDesk(g)}${g?gameScorebox(g):''}<div class="result-buttons">${button('new-game','Play it again <span aria-hidden="true">↗</span>','primary')}<a class="jump-link" href="#game-details">Jump to box score ↓</a></div></div><div id="nc-compare">${matchupForecast()}</div>${gameDetail(g)}${injuryTicker()}${propTable()}${rosterCoverageCard(g)}${personnelDesk()}${syntheticDistribution()}${historyTable()}</div>`;}
 function safeTournamentReport(t){
  try{return tournamentReport(t)}catch(e){return {error:e.message,complete:false,played:0,audited:0,failed:1,scores:[],awards:null}}
 }
@@ -356,11 +407,16 @@ function playoffTheater(){
   </div><div class="theater-bottom"><span>100% SIMULATED · NOT A LIVE GAME</span><span>${done?'TITLE DECIDED':'BRACKET CONTROL / ACTIVE'}</span></div>
  </section>`;
 }
+/** The figure follows what the winner did in this bracket, so a runner is never drawn passing. */
+const awardPose=(award,p)=>award==='DPOY'?'defender':p.pass>p.rush+p.receiving?'qb':'runner';
+const AWARD_POSITIONS={QB:'Quarterback',RB:'Running back',WR:'Wide receiver',TE:'Tight end',K:'Kicker'};
+const awardPosition=(award,p)=>award==='DPOY'?'Defense':AWARD_POSITIONS[p.role]||'Offense';
 function awardsShowcase(awards,compact=false){
  if(!awards)return '';
  const rows=[['MVP',awards.mvp,'Tournament Most Valuable Player'],['OPOY',awards.opoy,'Offensive Player of the Year'],['DPOY',awards.dpoy,'Defensive Player of the Year'],['TITLE GAME MVP',awards.titleMvp,'National Championship standout']];
  return `<section class="awards-showcase ${compact?'awards-in-ceremony':''}" aria-label="Simulated tournament awards"><div class="awards-head"><span>THE DYNASTY HONORS</span><strong>2026 NATIONAL AWARDS</strong></div>
- <div class="awards-grid">${rows.map(([shortName,p,explain],i)=>`<article class="award-card" ${p?.team?`data-uniform-team="${esc(p.team)}" style="${kitStyle(p.team)}"`:''}><span class="award-kicker">${String(i+1).padStart(2,'0')} / ${shortName}</span><div class="award-visual-model" aria-hidden="true">${p?.team?athleteModel(p.team,{role:shortName==='DPOY'?'DEF':'QB',number:'26',instance:'award-'+i,face:'right'})+'<img class="retro-player-image" data-retro-player="'+(shortName==='OPOY'?'runner':'qb')+'" data-team="'+esc(p.team)+'" data-variant="home" src="./public/assets/'+(shortName==='OPOY'?'runner':'qb')+'-hero.webp" alt="" decoding="async">':'<span class="award-unassigned">UNASSIGNED</span>'}</div><h4>${esc(p?.name||'Unassigned')}</h4><b>${esc(p?.team?name(p.team):'Data unavailable')}</b><small>${esc(explain)}</small><span class="award-stat">${p?esc(p.role==='DEF'?'SIMULATED TEAM DEFENSE':p.interceptions!==undefined?`${p.interceptions} INT · ${p.fumbleRecoveries} FUMBLE REC`:`${Math.round(p.pass)} PASS / ${Math.round(p.rush)} RUSH / ${Math.round(p.receiving)} REC YDS`):'NO PARTICIPATION DATA'}</span></article>`).join('')}</div>
+ <div class="awards-grid">${rows.map(([shortName,p,explain],i)=>`<article class="award-card" ${p?.team?`data-uniform-team="${esc(p.team)}" style="${kitStyle(p.team)}"`:''}><span class="award-kicker">${String(i+1).padStart(2,'0')} / ${shortName}</span><div class="award-visual-model" aria-hidden="true">${p?.team?athleteModel(p.team,{role:shortName==='DPOY'?'DEF':'QB',number:'26',instance:'award-'+i,face:'right'})+'<img class="retro-player-image" data-retro-player="'+awardPose(shortName,p)+'" data-team="'+esc(p.team)+'" data-variant="home" src="./public/assets/'+awardPose(shortName,p)+'-hero.webp" alt="" decoding="async">':'<span class="award-unassigned">UNASSIGNED</span>'}</div><h4>${esc(p?.team?name(p.team):'Unassigned')}</h4><b>${esc(p?awardPosition(shortName,p):'Data unavailable')}</b><small>${esc(explain)}</small><span class="award-stat">${p?esc(p.role==='DEF'?'SIMULATED TEAM DEFENSE':p.interceptions!==undefined?`${p.interceptions} INT · ${p.fumbleRecoveries} FUMBLE REC`:`${Math.round(p.pass)} PASS / ${Math.round(p.rush)} RUSH / ${Math.round(p.receiving)} REC YDS`):'NO PARTICIPATION DATA'}</span></article>`).join('')}</div>
+ <div class="table-scroll"><table class="stat-table award-ledger"><caption>Award winners in this simulated bracket</caption><thead><tr><th scope="col">Award</th><th scope="col">Player</th><th scope="col">School</th></tr></thead><tbody>${rows.map(([shortName,p])=>`<tr><th scope="row">${shortName}</th><td>${esc(p?.name||'Unassigned')}</td><td>${esc(p?.team?name(p.team):'—')}</td></tr>`).join('')}</tbody></table></div>
  <p class="award-disclosure">FICTIONAL TOURNAMENT AWARDS — calculated only from simulated box scores, not observed season totals. Defensive credited takeaways are explicitly synthetic allocations to roster-listed candidates, not verified starts or individual plays. Replays can change every winner. Player figures are stylized team-color concepts, NOT verified athlete likenesses or game-day uniforms.</p></section>`;
 }
 
@@ -721,7 +777,7 @@ function beginFullShowcase(){
  const tick=()=>{if(token!==state.showcaseToken||!state.showcase)return;
   const elapsed=Math.max(0,performance.now()-state.showcase.startedAt);
   const v=root.querySelector('#showcase-timecode');
-  if(v)v.textContent=(elapsed/1000).toFixed(1)+'s / '+(SHOWCASE.finishMs/1000).toFixed(1)+'s';
+  if(v)v.textContent=(Math.min(elapsed,SHOWCASE.finishMs)/1000).toFixed(1)+'s / '+(SHOWCASE.finishMs/1000).toFixed(1)+'s';
  };
  state.showcaseTicker=setInterval(tick,100);
  for(const item of timeline.slice(1)){
@@ -800,10 +856,10 @@ function titleMCFallback(task,t,base){
  };
  setTimeout(pump,0);
 }
-function action(a){if(a.startsWith('hub-pane-')){const p=a.slice(9);if(HUB_PANES.some(([id])=>id===p)){state.hubPane=p;render();}return;}
+function action(a,el){if(a.startsWith('drive-')){if(state.game)driveAction(a);return;}if(a.startsWith('hub-pane-')){const p=a.slice(9);if(HUB_PANES.some(([id])=>id===p)){state.hubPane=p;render();}return;}
  if(a==='hub-play'){const id=hubTeam();if(state.config.a!==id)changeField('a',id);navigate('game');return;}
  if(a==='mode-prev'||a==='mode-next'){if(!state.showcase)navigate(adjacentMode(state.tab,a==='mode-prev'?-1:1));return;}
- if(a.startsWith('era-nav-')){const n=a.slice(8);if(tabNames[n])navigate(n);return;}if(a.startsWith('era-pane-')){const n=a.slice(9);if(['box','players','drives','ledger'].includes(n)){state.consolePane=n;render();}return;}if(a==='showcase-cancel'){stopShowcase(true);render();return;}if(a==='showcase-dismiss'){if(state.showcase?.phase!=='finish')return;stopShowcase(false);state.bracketMode='full';render();const honors=root.querySelector('.awards-showcase');if(honors){honors.tabIndex=-1;honors.focus({preventScroll:true});honors.scrollIntoView({block:'start',behavior:'smooth'});}return;}if(state.showcase)return;if(a.startsWith('tab-')){const next=a.slice(4);if(!tabNames[next])return;navigate(next);return;}if(a==='new-game'){newGame();return;}if(a==='playoff-run'||a==='playoff-next'){if(!state.sourcesReady){state.error='2026 data is still loading';render();return;}runTournament(a==='playoff-next');return;}if(a==='playoff-mc'){titleMC();return;}if(a==='playoff-reset'){state.report=null;state.finale=null;if(state.finaleTimer)clearTimeout(state.finaleTimer);state.tournament=createTournament(state.format,state.tournament.participants,freshSimulationSeed(state.tournament.seed));state.bracketViewRound=0;state.bracketViewPage=0;state.bracketQuadrant='all';state.tournamentMC=null;state.selectedMatch=null;render();return;}
+ if(a.startsWith('era-nav-')){const n=a.slice(8);if(tabNames[n])navigate(n);return;}if(a.startsWith('era-pane-')){const n=a.slice(9);if(['box','players','drives','ledger'].includes(n)){state.consolePane=n;render();}return;}if(a==='showcase-cancel'){stopShowcase(true);render();return;}if(a==='showcase-dismiss'){if(state.showcase?.phase!=='finish')return;stopShowcase(false);state.bracketMode='full';render();const honors=root.querySelector('.awards-showcase');if(honors){honors.tabIndex=-1;honors.focus({preventScroll:true});honors.scrollIntoView({block:'start',behavior:'smooth'});}return;}if(state.showcase)return;if(a.startsWith('tab-')){const next=a.slice(4);if(!tabNames[next])return;navigate(next);return;}if(a==='new-game'){const i=[...root.querySelectorAll('[data-action="new-game"]')].indexOf(el);newGame();playIntro(Math.max(0,i));return;}if(a==='playoff-run'||a==='playoff-next'){if(!state.sourcesReady){state.error='2026 data is still loading';render();return;}runTournament(a==='playoff-next');return;}if(a==='playoff-mc'){titleMC();return;}if(a==='playoff-reset'){state.report=null;state.finale=null;if(state.finaleTimer)clearTimeout(state.finaleTimer);state.tournament=createTournament(state.format,state.tournament.participants,freshSimulationSeed(state.tournament.seed));state.bracketViewRound=0;state.bracketViewPage=0;state.bracketQuadrant='all';state.tournamentMC=null;state.selectedMatch=null;render();return;}
  if(a==='restore-ranked'){state.report=null;state.finale=null;if(state.finaleTimer)clearTimeout(state.finaleTimer);state.tournament=createTournament(state.format,undefined,freshSimulationSeed(state.tournament.seed));state.bracketViewRound=0;state.bracketViewPage=0;state.bracketQuadrant='all';state.tournamentMC=null;state.selectedMatch=null;render();return;}
  if(a==='swap-seeds'){try{state.tournament=swapTournamentSeeds(state.tournament,state.seedFrom,state.seedTo);state.report=null;state.tournamentMC=null;state.selectedMatch=null;state.error='';}catch(e){state.error=e.message;}render();return;}
  if(a==='bracket-full'||a==='bracket-atlas'){state.bracketMode=a==='bracket-full'?'full':'atlas';render();return;}if(a.startsWith('round:')){const n=Number(a.slice(6));if(Number.isInteger(n)&&n>=0&&n<=state.tournament.rounds.length){state.bracketViewRound=n;state.bracketViewPage=0;state.bracketQuadrant='all';render();}return;}
@@ -823,6 +879,7 @@ function focusScreen(from){
 let activeTransition=null;
 function navigate(screen,{push=true}={}){
  if(state.showcase)return;
+ closeIntro?.();
  if(!ROUTES[screen])screen='menu';
  const from=state.screen;
  if(screen==='menu'&&from!=='title'){const i=MENU_ITEMS.findIndex(m=>m.id===from);if(i>=0)state.menuIndex=i;}
@@ -914,7 +971,7 @@ state.motionPref=readMotionPref();applyMotion();
 reducedQuery?.addEventListener?.('change',()=>{applyMotion();render();});
 {const s=parseRoute(location.hash);state.screen=s||'title';if(isContentScreen(state.screen))state.tab=state.screen;
  if(!s||location.hash!==hashFor(state.screen))history.replaceState({screen:state.screen},'',hashFor(state.screen));}
-root.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(b){e.preventDefault();action(b.dataset.action);}});
+root.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(b){e.preventDefault();action(b.dataset.action,b);}});
 root.addEventListener('change',e=>{const b=e.target.closest('[data-field]');if(b)changeField(b.dataset.field,b.value);});
 root.addEventListener('input',e=>{const b=e.target.closest?.('[data-field^="search-"]');if(b)filterTeamOptions(b.dataset.field.slice(7),b.value);});
 // Immediately render an independently seeded hypothetical game even if the source
