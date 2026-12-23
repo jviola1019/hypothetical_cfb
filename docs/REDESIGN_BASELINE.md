@@ -172,3 +172,18 @@ indicative.
 
 The game screen's LCP got worse. The larger module graph and the player portraits, which
 appear only after their kit is painted, are the likely causes; that was not isolated. Phase 7 should shrink the first-load module graph before more art is added.
+
+## 9. Phase 4b measurement (Game Day, Postseason, Film Room, drive tracker, intro)
+
+Three alternating local Chromium runs of `main` (6c20f0b) and the branch, same throttled
+profile, nothing else running. Medians. `main` itself now measures 8.32 s here, against the
+7.15 s recorded in section 8, so compare the two columns with each other, not with section 8.
+
+| Metric | `main` | Phase 4b | Budget |
+|---|---|---|---|
+| Game screen LCP | 8.32 s | 8.40 s | ≤ 2.5 s, not met |
+| Title screen LCP | 4.83 s | 4.87 s | ≤ 2.5 s, not met |
+| First-load JS | 111.0 KB gzip, 30 files | 115.3 KB gzip, 32 files (adds `driveTracker.js` and `gamedayIntro.js`) | ≤ +10% of the 89.0 KB baseline, **not met** (+30%) |
+| First-load CSS | 44.7 KB gzip | 45.2 KB gzip (45,198 bytes) | ≤ 45 KiB (46,080 bytes), met |
+| Player art on disk, 12 files | 106,928 bytes, 8 files | 149,372 bytes | ≤ 150 KB, met with almost no room left |
+| Images at first load | 189.3 KB | 189.3 KB (the defender loads only with an awards card) | no increase |
