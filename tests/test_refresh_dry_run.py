@@ -42,6 +42,18 @@ class RefreshDryRunTests(unittest.TestCase):
         self.assertLess(personnel, audit)
         self.assertIn("--out public/data/personnel-audit-2026.json --strict", self.script)
 
+    def test_refresh_job_installs_what_its_own_tests_import(self):
+        # This file imports yaml and the refresh job runs it on a clean Python. Without the
+        # install, every scheduled refresh stopped at its test step and published nothing.
+        runs = [s.get("run", "") for s in self.steps]
+        tests = next(i for i, r in enumerate(runs) if "unittest discover" in r)
+        self.assertTrue(any(re.search(r"pip install .*pyyaml==", r) for r in runs[:tests]))
+
+    def test_ci_replay_does_not_lend_the_job_its_own_parser(self):
+        ci = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8"))
+        replay = next(s["run"] for j in ci["jobs"].values() for s in j["steps"] if "bash /tmp/refresh-dry-run.sh" in s.get("run", ""))
+        self.assertRegex(replay, r"(?s)refresh_dry_run\.py.*pip uninstall .*pyyaml.*bash /tmp/refresh-dry-run\.sh")
+
     def test_refuses_a_workflow_without_the_known_publish_step(self):
         original = mod.PUBLISH_STEP
         try:

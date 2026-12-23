@@ -75,6 +75,8 @@ jobs:
           set -euo pipefail
           mkdir -p /tmp/gridiron-ingest
           python scripts/refresh_dry_run.py --ingest-dir /tmp/gridiron-ingest --out /tmp/refresh-dry-run.sh
+          # The real job starts without this; the replay must install what it needs.
+          python -m pip uninstall --yes --disable-pip-version-check pyyaml
           bash /tmp/refresh-dry-run.sh
       - name: Before/after model metrics (committed snapshot vs today's data)
         if: always()
