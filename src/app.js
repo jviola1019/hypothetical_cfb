@@ -29,6 +29,8 @@ import {COMMITTEE_2026,CFP_SCHEDULE_2026,committeeRank,provisionalEliteGap} from
 const root=document.querySelector('#app');
 const firstGameSeed=freshSimulationSeed();
 const firstBracketSeed=freshSimulationSeed(firstGameSeed);
+// Set while a screen change is waiting to be drawn, so a late result cannot draw it early without its focus.
+let pendingChange=0,changeCount=0;
 const state={screen:'title',menuIndex:0,gameListIndex:0,hubPane:'overview',hubTeam:null,hubLoading:null,teamFilter:{a:{conference:'all',query:''},b:{conference:'all',query:''}},motionPref:'system',motion:'full',tickerPaused:false,tickerPage:0,attractPaused:false,loadSettled:0,loadTotal:7,tipIndex:0,freshness:null,tournamentRuns:0,tab:'game',consolePane:'box',config:{...DEFAULT_CONFIG,seed:firstGameSeed},game:null,forecast:null,runNumber:1,running:false,progress:0,
   worker:null,task:0,error:'',loading:true,datasets:[],selectedProp:null,format:'fbs12',
   tournament:createTournament('fbs12',undefined,firstBracketSeed),tournamentMC:null,lastTitleStudySeed:null,selectedMatch:null,playoffBusy:false,mcBusy:false,
@@ -599,6 +601,7 @@ function seasonScreen(){
  ${frameFoot(FRAME_HINTS)}</main>`;
 }
 function render(){
+ if(pendingChange)return;
  const previousOverlay=root.querySelector('#dynasty-showcase');
  const previousOverlayTop=previousOverlay?.scrollTop||0;
  const previousOverlayPhase=previousOverlay?.dataset?.phase||null;
@@ -826,16 +829,17 @@ function navigate(screen,{push=true}={}){
  state.screen=screen;if(isContentScreen(screen))state.tab=screen;
  if(push&&location.hash!==hashFor(screen))history.pushState({screen},'',hashFor(screen));
  const update=()=>{render();if(from!==screen)window.scrollTo?.(0,0);focusScreen(from);};
- if(from===screen||state.motion==='off'){update();return;}
+ if(from===screen||state.motion==='off'){pendingChange=0;update();return;}
  if(typeof document.startViewTransition==='function'){
   // A newer navigation interrupts the running transition instead of queueing behind it.
   activeTransition?.skipTransition();
-  const vt=document.startViewTransition(update);activeTransition=vt;
+  const change=pendingChange=++changeCount;
+  const vt=document.startViewTransition(()=>{if(pendingChange===change)pendingChange=0;update();});activeTransition=vt;
   for(const p of [vt.ready,vt.finished,vt.updateCallbackDone])p?.catch(()=>{});
   vt.finished?.finally(()=>{if(activeTransition===vt)activeTransition=null;if(document.activeElement===document.body&&state.screen===screen)focusScreen(from);});
   return;
  }
- update();root.querySelector('main')?.classList.add('ng-enter');
+ pendingChange=0;update();root.querySelector('main')?.classList.add('ng-enter');
 }
 function loadText(pct){const cut=seasonCutoff();return `${pct>=100?'2026 data loaded':`Loading 2026 data… ${pct}%`}${cut?` <span class="ng-cutoff">Data through ${esc(cut)}</span>`:''}`;}
 function updateLoad(){

@@ -172,6 +172,53 @@ def keyboard_walk(browser, engine):
     return perf
 
 
+def late_result_during_change(browser, engine):
+    """A result that lands between a screen change starting and being drawn must
+    not draw the next screen early: focus would still be on the old page and the
+    first arrow keys would be lost. Hold the drawing until the result is in."""
+    ctx = browser.new_context(viewport={'width': 1366, 'height': 900})
+    ctx.add_init_script("""(() => {
+      const start = document.startViewTransition?.bind(document), Real = window.Worker;
+      if (!start) return;
+      window.Worker = function (...args) {
+        const w = new Real(...args);
+        w.addEventListener('message', (e) => { if (window.__hold && e.data.type !== 'progress') setTimeout(() => window.__draw?.(), 150); });
+        return w;
+      };
+      document.startViewTransition = (update) => window.__hold
+        ? start(() => new Promise((done) => { window.__draw = () => { window.__draw = null; window.__held = true; update(); done(); }; }))
+        : start(update);
+    })()""")
+    page = ctx.new_page()
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.goto(BASE + '#/play', wait_until='domcontentloaded', timeout=30000)
+    on_screen(page, '.fixture-score-number', 'play')
+    poll(page, "() => !document.querySelector('.loading-panel')", timeout=30, what='first forecast')
+    if not page.evaluate("typeof document.startViewTransition === 'function'"):
+        ctx.close()
+        return False
+    page.evaluate("""() => {
+      window.__hold = true;
+      new MutationObserver((_, o) => {
+        if (!document.querySelector('.ng-slab')) return;
+        o.disconnect();
+        window.__first = document.activeElement.className || document.activeElement.tagName;
+      }).observe(document, {childList: true, subtree: true});
+      document.querySelector('[data-action="new-game"]').click();
+      document.querySelector('a[href="#/menu"]').click();
+    }""")
+    poll(page, "() => !!window.__first && window.__held === true", timeout=30, what='menu drawn')
+    first = page.evaluate('window.__first')
+    assert 'ng-slab' in first, f'{engine}: the menu was drawn with focus on {first}, so arrow keys were lost'
+    page.keyboard.press('Home')
+    page.keyboard.press('ArrowDown')
+    assert page.evaluate("document.activeElement.querySelector('.ng-slab-label')?.textContent") == 'Season hub'
+    assert not errors, f'{engine} late result: {errors}'
+    ctx.close()
+    return True
+
+
 def shell_long_tasks(browser):
     """Chromium only: no long task over 50 ms on title/menu/settings transitions."""
     ctx = browser.new_context(viewport={'width': 1366, 'height': 900})
@@ -381,6 +428,7 @@ def main():
             try:
                 r = {'keyboard': keyboard_walk(browser, engine)}
                 deep_links(browser, engine)
+                r['lateResultHeld'] = late_result_during_change(browser, engine)
                 motion(browser, engine)
                 ticker(browser, engine)
                 ceremony_guard(browser, engine)

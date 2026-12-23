@@ -528,8 +528,18 @@ def kept_features(browser, engine):
     for width, height in ((1448, 1086), (1100, 900), (390, 844)):
         page.set_viewport_size({'width': width, 'height': height})
         page.wait_for_timeout(150)
-        cover = page.evaluate("""() => { const card = document.querySelector('.era-score-card').getBoundingClientRect(), out = {card: card.top};
-          for (const [side, low] of [['left', .432], ['right', .45]]) { const b = document.querySelector('.era-athlete-' + side + ' img').getBoundingClientRect(); out[side] = b.top + b.height * low; } return out; }""")
+        # Players slide up as they fade in, again on every redraw: measure them at rest, never mid-slide.
+        measure = """() => { const imgs = ['left', 'right'].map(s => document.querySelector('.era-athlete-' + s + ' img'));
+          if (imgs.some(i => !i.classList.contains('retro-loaded') || i.getAnimations().some(a => a.playState !== 'finished'))) return null;
+          const card = document.querySelector('.era-score-card').getBoundingClientRect(), out = {card: card.top};
+          for (const [n, [side, low]] of [['left', .432], ['right', .45]].entries()) { const b = imgs[n].getBoundingClientRect(); out[side] = b.top + b.height * low; } return out; }"""
+        cover = None
+        for _ in range(100):
+            cover = page.evaluate(measure)
+            if cover:
+                break
+            page.wait_for_timeout(100)
+        assert cover, f'{engine} players never came to rest at {width}'
         assert max(cover['left'], cover['right']) <= cover['card'], f'{engine} scoreboard covers the jersey numbers at {width}: {cover}'
     page.set_viewport_size({'width': 1448, 'height': 1086})
     # Player outputs: generated lines and props for both teams.
