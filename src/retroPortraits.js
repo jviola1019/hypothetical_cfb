@@ -109,13 +109,13 @@ export function encodeWebp(canvas){
  return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
   if(!blob){resolve(sync());return;}
   const reader=new FileReader(),leaving=['beforeunload','pagehide'];
-  // WebKit reports a read that a reload cuts off as a page error, so cancel it first.
+  // Nobody needs the read once the page goes, so cancel it then.
   const leave=()=>reader.abort(),settle=done=>()=>{leaving.forEach(e=>window.removeEventListener(e,leave));done();};
   leaving.forEach(e=>window.addEventListener(e,leave));
+  // A cancelled or failed read encodes directly, so a page that stays still gets its portrait.
+  const direct=settle(()=>setTimeout(()=>{try{resolve(sync());}catch(e){reject(e);}},0));
   reader.onload=settle(()=>resolve(String(reader.result)));
-  reader.onerror=settle(()=>reject(reader.error||Error('Portrait encode failed')));
-  // If the page stays after all, encode directly instead of losing the portrait.
-  reader.onabort=settle(()=>setTimeout(()=>resolve(sync()),0));
+  reader.onerror=direct;reader.onabort=direct;
   reader.readAsDataURL(blob);
  },'image/webp',.86));
 }

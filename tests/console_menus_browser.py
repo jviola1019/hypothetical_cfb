@@ -454,8 +454,21 @@ def season_hub(browser, engine):
     poll(p2, settled, what=f'{engine} roster fallback')
     assert all(r.lower().endswith('roster only') for r in p2.evaluate(rows)), p2.evaluate(rows)
     fresh.close()
+    assert not errors, f'{engine} JS errors before the width loop: {errors}'
+    # Report only, on a page of its own: does this engine reload on opening the URL it is already on?
+    probe_errors, reloads = [], 0
+    probe = fresh_page(ctx, BASE + '#/season', probe_errors)
+    for _ in range(6):
+        on_screen(probe, '.nc-hub', 'probe')
+        probe.wait_for_timeout(200)
+        probe.evaluate('window.__same = 1')
+        probe.goto(BASE + '#/season', wait_until='domcontentloaded')
+        reloads += not probe.evaluate('window.__same === 1')
+    print(f'{engine} opening the same URL: {reloads}/6 reloads, page errors {probe_errors}', flush=True)
+    probe.close()
     for width in (320, 390, 768, 900, 1100, 1448):
-        page.goto(BASE + '#/season', wait_until='domcontentloaded')
+        # A fresh page per width: some engines may reload a live page here (see fresh_page).
+        page = fresh_page(ctx, BASE + '#/season', errors, page)
         page.set_viewport_size({'width': width, 'height': 844})
         on_screen(page, '.nc-hub', f'hub {width}')
         page.wait_for_timeout(200)

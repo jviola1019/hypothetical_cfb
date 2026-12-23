@@ -98,5 +98,8 @@ test('leaving the page cancels an unfinished portrait read without an error, and
   assert.equal(await done,'data:image/webp;base64,read');
   page.dispatchEvent(new Event('pagehide'));
   assert.equal(reader.aborted,0,'a finished read leaves no listener behind');
+  const failed=encodeWebp(canvas);await new Promise(r=>setTimeout(r,0));
+  made.at(-1).onerror();
+  assert.equal(await failed,'data:image/webp;base64,direct','a failed read must still give a portrait, not the fallback figure');
  }finally{Object.assign(globalThis,saved);}
 });
