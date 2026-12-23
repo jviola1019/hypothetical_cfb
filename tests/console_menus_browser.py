@@ -143,10 +143,24 @@ def menu_composition(browser, engine):
     assert g['shortcuts'] == 3, f'three shortcuts: {label}'
     assert g['keys'] >= 3, f'key hints: {label}'
     assert not g['small'], f'targets under 44px: {g["small"]}'
-    look = page.evaluate("""() => ({wordmark: getComputedStyle(document.querySelector('.nc-wordmark')).fontStyle + '/' + getComputedStyle(document.querySelector('.nc-side-title')).fontStyle,
-      masks: [...document.querySelectorAll('.nc-figure .retro-player-image')].map(i => { const c = getComputedStyle(i); return c.maskImage || c.webkitMaskImage || ''; })})""")
+    look = page.evaluate("""() => ({wordmark: getComputedStyle(document.querySelector('.nc-wordmark')).fontStyle + '/' + getComputedStyle(document.querySelector('.nc-side-title')).fontStyle})""")
     assert look['wordmark'] == 'italic/italic', f'reference wordmark and section title are heavy italic: {look}'
-    assert len(look['masks']) == 2 and all('gradient' in m for m in look['masks']), f'figure crops must fade out, not show asset edges: {look}'
+    # Whole players, cleats included: nothing touches the edge of the art, nothing fades or
+    # clips it, and the feet stand above the name plate.
+    poll(page, "() => document.querySelectorAll('.nc-figure img.retro-loaded').length === 2", what=f'{engine} figures dressed')
+    whole = page.evaluate("""() => Promise.all([...document.querySelectorAll('.nc-figure')].map(async (f) => {
+      const i = f.querySelector('.retro-player-image'), cs = getComputedStyle(i); await i.decode();
+      const c = document.createElement('canvas'), w = c.width = i.naturalWidth, h = c.height = i.naturalHeight, x = c.getContext('2d'); x.drawImage(i, 0, 0);
+      const d = x.getImageData(0, 0, w, h).data, a = (px, py) => d[(py * w + px) * 4 + 3];
+      let edge = 0, last = 0; for (let n = 0; n < w; n++) edge = Math.max(edge, a(n, 0), a(n, h - 1)); for (let n = 0; n < h; n++) edge = Math.max(edge, a(0, n), a(w - 1, n));
+      for (let py = 0; py < h; py++) for (let px = 0; px < w; px += 2) if (a(px, py) > 128) { last = py; break; }
+      const b = i.getBoundingClientRect(), g = f.getBoundingClientRect(), plate = f.querySelector('.nc-plate').getBoundingClientRect();
+      return {edge, mask: cs.maskImage || cs.webkitMaskImage || 'none', feet: b.top + b.height * last / h, plate: plate.top, top: b.top - g.top};
+    }))""")
+    for f in whole:
+        assert f['edge'] < 8, f'player art is cut off at its own edge: {f}'
+        assert f['mask'] == 'none', f'the player fades out: {f}'
+        assert f['feet'] <= f['plate'] + 6 and f['top'] >= 0, f'cleats must stand above the name plate: {f}'
     # The figures follow the matchup: pick new teams on Play now and the menu re-tints.
     page.goto(BASE + '#/play', wait_until='domcontentloaded')
     on_screen(page, '.fixture-score-number', 'play')
@@ -171,6 +185,35 @@ ELO = {k: v['elo'] for k, v in json.loads((REPO / 'public/data/research-2026.jso
 
 def options(page, side):
     return page.evaluate("(s) => [...document.querySelector(`.nc-team-card [data-field=\"${s}\"]`).options].map(o => [o.value, o.textContent])", side)
+
+
+def figure_loading(browser, engine):
+    """The old line-art figure appears only if the player art cannot load, never as a first flash."""
+    state = """() => [...document.querySelectorAll('.nc-figure')].map(f => { const v = e => { const c = getComputedStyle(e); return c.display === 'none' ? 0 : Number(c.opacity); };
+      return {svg: v(f.querySelector('.uniform-athlete-svg')), art: v(f.querySelector('.retro-player-image'))}; })"""
+    for mode in ('slow', 'broken'):
+        ctx = browser.new_context(viewport={'width': 390, 'height': 844}, reduced_motion='reduce')
+        page = ctx.new_page()
+        held = []
+        page.route('**/*-chart.webp', lambda r: held.append(r) if mode == 'slow' else r.abort())
+        page.goto(BASE + '#/menu', wait_until='domcontentloaded')
+        poll(page, "() => document.querySelectorAll('.nc-figure').length === 2", what=f'{engine} menu figures')
+        if mode == 'slow':
+            for _ in range(100):
+                if held:
+                    break
+                page.wait_for_timeout(100)
+            assert held, 'the player art was never requested'
+            seen = page.evaluate(state)
+            assert all(f['svg'] == 0 and f['art'] > 0 for f in seen), f'{engine} line art flashes while the player loads: {seen}'
+            for r in held:
+                r.continue_()
+            poll(page, "() => document.querySelectorAll('.nc-figure img.retro-loaded').length === 2", what=f'{engine} figures dressed')
+        else:
+            poll(page, "() => document.querySelectorAll('.nc-figure img.retro-unavailable').length === 2", what=f'{engine} art failure noticed')
+            seen = page.evaluate(state)
+            assert all(f['svg'] == 1 and f['art'] == 0 for f in seen), f'{engine} no fallback figure: {seen}'
+        ctx.close()
 
 
 def team_select(browser, engine):
@@ -400,6 +443,14 @@ def kept_features(browser, engine):
     poll(page, "() => document.querySelectorAll('.era-uniform-stage img.retro-loaded').length === 2", what=f'{engine} models tinted')
     assert page.locator('.era-uniform-stage img[data-retro-player]').evaluate_all('(e) => e.map((x) => x.dataset.team)') == ['oregon', 'alabama']
     before = page.locator('.era-athlete-left img').get_attribute('src')
+    # The chest name and 26 stay readable: the scoreboard never covers them.
+    for width, height in ((1448, 1086), (1100, 900), (390, 844)):
+        page.set_viewport_size({'width': width, 'height': height})
+        page.wait_for_timeout(150)
+        cover = page.evaluate("""() => { const card = document.querySelector('.era-score-card').getBoundingClientRect(), out = {card: card.top};
+          for (const [side, low] of [['left', .432], ['right', .45]]) { const b = document.querySelector('.era-athlete-' + side + ' img').getBoundingClientRect(); out[side] = b.top + b.height * low; } return out; }""")
+        assert max(cover['left'], cover['right']) <= cover['card'], f'{engine} scoreboard covers the jersey numbers at {width}: {cover}'
+    page.set_viewport_size({'width': 1448, 'height': 1086})
     # Player outputs: generated lines and props for both teams.
     for table in ('.athletes', '.prop-table'):
         text = page.locator(table).first.text_content()
@@ -432,7 +483,7 @@ def kept_features(browser, engine):
     ctx.close()
 
 
-CHECKS = [mode_keys, mode_bar_layout, menu_composition, team_select, typing_stays_in_field, season_hub, rail_lists, kept_features]
+CHECKS = [mode_keys, mode_bar_layout, menu_composition, figure_loading, team_select, typing_stays_in_field, season_hub, rail_lists, kept_features]
 
 
 def main():

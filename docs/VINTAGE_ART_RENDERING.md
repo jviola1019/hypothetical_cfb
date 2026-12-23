@@ -12,12 +12,13 @@ The previous vector athletes were flat caricatures, visibly unlike the generated
 
 ## Implementation
 
-- `public/assets/qb-hero.webp`: original fictional helmeted quarterback, generated for the project; helmet and jersey are deliberately chroma-separated. `runner-hero.webp`: second original fictional ball-carrier, with distinct pose and appearance. Both are approximately 400px wide and optimized for early-console resolution.
-- Matching `*-mask.webp` files encode jersey, helmet and trouser tint areas into their R/G/B channels. They are geometry-aware paint mattes, not semantically accurate licensed 2026 uniform descriptions.
+- `public/assets/{qb,runner}-hero.webp`: two original fictional players, modelled in 3D with pads, cloth jersey, helmet, facemask and cleats, posed and pre-rendered at 640×960 in a neutral uniform. The generator is `tools/player_render/`.
+- `*-mask.webp` (jersey, helmet, pants), `*-detail.webp` (trim, facemask, socks) and the lossless `*-chart.webp` (design coordinates) come from the same 3D scene, so they fit the render exactly.
+- `src/uniformDesign.js` turns each team kit into an illustrative uniform: school name on the chest, block 26, sleeve, helmet and pants stripes, facemask and socks. These are concepts, not documented 2026 uniforms.
 - `src/retroPortraits.js` loads only local assets, maps colors through the canonical `teamKit` data, recolors uniforms with material luminance preserved, caches results, and guards against stale async image swaps. It does not read or change the simulation, predictions, rosters, games or awards.
 - `public/assets/retro-night-stadium.webp` is an original deterministic stadium texture with crowd dots, floodlights and turf (not a real university stadium).
 - `src/retroAuthentic.css` enlarges player/stadium art into a PS2-era game stage, places the genuine generated scoreboard as a desktop overlay, keeps the Playoffs and Research tabs as real tables/graphs, and preserves a readable mobile layout.
-- The original animated SVG football figures remain **only** as an asset-failure fallback and are hidden after real portraits are painted.
+- The original SVG football figures remain **only** as an asset-failure fallback. While a kit is being painted the undressed player shows as a dim silhouette, not the SVG.
 - `src/app.js` retains canonical team IDs for both actors, source scoreboxes, winner IDs, and award recipients; the art is purely derived from those values.
 
 ## Explicit limitations
@@ -35,4 +36,4 @@ These are **rendered image assets, not live rigged 3D meshes**. They cannot rota
 
 ## Roadmap beyond this release
 
-For *truly* rotatable and animatable 3D players, replace the images with an independently sourced permissive GLB athlete mesh with correct football pads/helmet, named recolorable materials, QB/RB/WR/DEF poses and skeletal animation. Do not claim that a photographic cutout is a 3D model. This future step is deliberately not shipped without suitable assets and a real browser performance budget.
+The players are now rendered from a real 3D scene, but the site still ships images. For rotatable or animated players, export a rigged mesh from that scene and render it at run time. That needs the three.js decision (D2) and a browser performance budget.

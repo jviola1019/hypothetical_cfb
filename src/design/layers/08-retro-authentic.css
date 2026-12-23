@@ -126,8 +126,8 @@ body{background:#090b10!important;color:#f3f0ed!important}
  .era-game-board .retro-stadium-hero .era-score-card .era-metal-strip{grid-column:1/-1!important;grid-row:1!important}
  .era-game-board .retro-stadium-hero .era-score-row{float:none!important;display:grid!important;width:100%!important;grid-column:auto!important;min-width:0!important;grid-row:2!important}
  .era-game-board .retro-stadium-hero .era-quarter-wrap{grid-column:1/-1!important;grid-row:3!important;min-width:0!important}
- .era-game-board .retro-stadium-hero .era-uniform-stage .era-athlete-left .retro-player-image{height:620px!important;bottom:-205px!important}
- .era-game-board .retro-stadium-hero .era-uniform-stage .era-athlete-right .retro-player-image{height:510px!important;bottom:-90px!important}
+ .era-game-board .retro-stadium-hero .era-uniform-stage .era-athlete-left .retro-player-image{height:560px!important;bottom:-125px!important}
+ .era-game-board .retro-stadium-hero .era-uniform-stage .era-athlete-right .retro-player-image{height:540px!important;bottom:-122px!important}
 }
 .era-stage-watermark{display:none!important}
 .era-athlete-panel{overflow:hidden!important}
@@ -149,7 +149,7 @@ body{background:#090b10!important;color:#f3f0ed!important}
 .retro-champion-copy>strong{font:900 clamp(26px,3vw,43px)/.96 var(--classic-ui)!important;text-shadow:2px 3px #07080b!important;text-transform:uppercase;overflow-wrap:anywhere}
 .retro-champion-copy>b{font:700 11px/1 var(--classic-ui)!important;letter-spacing:.11em;color:#f3dbd0!important}
 .retro-champion-portrait{position:relative;z-index:2;width:100%;height:100%;overflow:hidden;background:linear-gradient(90deg,color-mix(in srgb,var(--school-main) 23%,#07080c),transparent)}
-.retro-champion-portrait .retro-player-image{position:absolute;bottom:-178px;left:50%;height:410px;width:auto;max-width:none;transform:translateX(-50%);opacity:.3;filter:grayscale(1) brightness(.6)}
+.retro-champion-portrait .retro-player-image{position:absolute;bottom:-162px;left:50%;height:380px;width:auto;max-width:none;transform:translateX(-50%);opacity:.3;filter:grayscale(1) brightness(.6)}
 .retro-champion-portrait .retro-player-image.retro-loaded{opacity:1;filter:drop-shadow(5px 3px 6px #000a) contrast(1.06)}
 .dynasty-showcase.stage-awards .retro-champion-plate,.dynasty-showcase.stage-finish .retro-champion-plate{display:grid!important;grid-template-columns:260px minmax(0,1fr)!important;align-items:stretch!important;justify-content:stretch!important;gap:0!important;height:215px!important;min-height:0!important;max-width:1100px!important;margin:8px auto!important;padding:0!important}
 .dynasty-showcase.stage-awards .retro-champion-copy>strong,.dynasty-showcase.stage-finish .retro-champion-copy>strong{font-size:clamp(28px,3.1vw,46px)!important}
@@ -197,5 +197,7 @@ body{background:#090b10!important;color:#f3f0ed!important}
 .era-uniform-stage{background:linear-gradient(180deg,rgba(5,7,14,.39),rgba(8,11,17,.12) 42%,rgba(3,5,9,.8) 100%),url('../../../public/assets/retro-night-stadium.webp') center 53%/cover no-repeat!important}
 .awards-showcase .award-visual-model .retro-player-image,
 .dynasty-showcase.stage-awards .award-visual-model .retro-player-image,
-.dynasty-showcase.stage-finish .award-visual-model .retro-player-image{left:-35%!important;right:auto!important;top:-10%!important;bottom:auto!important;height:155%!important}
-@media(max-width:720px){.awards-showcase .award-visual-model .retro-player-image{left:-29%!important;top:-6%!important;height:144%!important}}
+.dynasty-showcase.stage-finish .award-visual-model .retro-player-image{left:57%!important;right:auto!important;top:0!important;bottom:auto!important;height:134%!important;transform:translateX(-46%)!important}
+.awards-showcase .award-visual-model .retro-player-image[data-retro-player="runner"],
+.dynasty-showcase.stage-awards .award-visual-model .retro-player-image[data-retro-player="runner"],
+.dynasty-showcase.stage-finish .award-visual-model .retro-player-image[data-retro-player="runner"]{transform:translateX(-56%)!important}

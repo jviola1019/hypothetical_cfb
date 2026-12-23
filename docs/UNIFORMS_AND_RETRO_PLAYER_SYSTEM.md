@@ -11,6 +11,7 @@ The previous release used a single hardcoded red generic quarterback and a parti
 - All **138 named 2026 FBS programs**, plus **five FCS reference programs**, have a static curated presentation kit: base jersey color, contrasting accent, helmet shell and stripe grammar in `src/teamKits.js`.
 - 80 distinctive programs have explicit visual overrides; the rest use an institutional color source paired with the multi-color cross-reference. These are **artistic uniform concepts**, not documented 2026 game-worn jersey combinations.
 - `src/playerArtwork.js`: two original vector pseudo-3D athlete models, a generic QB and RB pose, layered helmet highlights, facemasks, jersey fabric shading, shoulder bars, trouser stripes, and vector football. The team palettes drive all fills. Generic jersey **26** is a season-art motif and is NOT the real athlete's uniform number.
+- `src/uniformDesign.js` and `src/retroPortraits.js`: the main player figures are pre-rendered 3D players dressed per team at run time, each with the school name, block 26, stripes and matching facemask. The SVG figures above are the fallback when those images cannot load.
 - `src/branding.js`: all 138 programs now share the same identity palette for the pregame HUD, detailed scoreboard and roster scouting accents. Previously only 32 names were covered.
 - The Game screen renders the actual two selected teams' uniforms, not Ohio State/Georgia images baked into the page. Similar home colors automatically generate an **illustrative contrasting away kit** for the second team.
 - Playoff preview and full 138-school bracket derive team colors from the same IDs as the canonical standings. Existing results/seed geometry are unchanged; no future winners are fabricated.
@@ -26,7 +27,7 @@ School identity sources:
 - Real-world uniform research reference: https://cfbuniform.com/about/
 - Period UI research reference: https://adrian-peterson.com/ncaa_2006.html
 
-These sources do not validate each team's exact 2026 helmet/jersey/pants combinations, nor player numbers or likenesses. The site must not claim that they do. No photographs, EA/NCAA marks, mascot logos, real athlete likenesses, or uniform scans are embedded. SVG models are original **stylized console-era characters**, not imported 3D models or photorealistic renders.
+These sources do not validate each team's exact 2026 helmet/jersey/pants combinations, nor player numbers or likenesses. The site must not claim that they do. No photographs, EA/NCAA marks, mascot logos, real athlete likenesses, or uniform scans are embedded. The SVG figures and the pre-rendered 3D players are original **stylized console-era characters** with generic faces. The 3D body shape starts from a CC0 base mesh; see `docs/DATA_PROVENANCE.md`.
 
 Player projections remain synthetic. A graphic cannot turn fictional season totals into calibrated player props; source-grade disclosures and the replay-model activation gate remain intact.
 

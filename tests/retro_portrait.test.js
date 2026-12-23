@@ -51,6 +51,9 @@ test('jersey matte repair recolors green source gaps without affecting skin or h
 test('photo stadium and visible full portrait heads rather than clipped award shoulders',()=>{
  const css=legacyCss('retroAuthentic');
  assert.ok(css.includes('retro-night-stadium.webp'));
- assert.ok(css.includes('left:-35%!important'));
+ // Award framing is centred on each player's chest, so helmet, name and 26 show at any
+ // card size; console_visual_browser.py measures the visible helmet, name and number.
+ assert.match(css,/\.award-visual-model \.retro-player-image\{left:57%!important[^}]*translateX\(-46%\)/);
+ assert.match(css,/data-retro-player="runner"\]\{transform:translateX\(-56%\)!important\}/);
  assert.ok(css.includes('jersey matte repair')===false); // correction lives in JS, not CSS filtering
 });
