@@ -46,7 +46,8 @@ def mode_keys(browser, engine):
          what=f'{engine} active tab after back')
     active = page.locator('.nc-modes .nav-item.active')
     assert active.count() == 1 and active.inner_text().strip().lower() == 'playoff simulation', active.all_inner_texts()
-    bg = active.evaluate('(e) => getComputedStyle(e).backgroundImage')
+    # One page call: a data-load re-render between lookup and read leaves a detached node.
+    bg = page.evaluate("() => getComputedStyle(document.querySelector('.nc-modes .nav-item.active')).backgroundImage")
     assert 'linear-gradient' in bg and ORANGE in bg, f'active mode tab must be the reference orange gradient: {bg}'
     keys = page.locator('.nc-modes .nc-mode-key')
     assert [k.get_attribute('aria-keyshortcuts') for k in keys.all()] == ['Q', 'E']
@@ -212,9 +213,9 @@ def team_select(browser, engine):
     assert vals[0] == str(round(ELO['oregon'])), (vals, ELO['oregon'])
     assert vals[1] == f"{o['wins']}–{o['losses']}", (vals, o)
     assert vals[3] == o['conference'], (vals, o)
-    # Side list: six entries, roving cursor, Run simulation reruns the game.
+    # Side list: seven entries, roving cursor, Run simulation reruns the game.
     items = page.locator('.era-left-rail .nc-item')
-    assert [t.strip() for t in items.all_text_contents()] == ['Matchup', 'Conditions', 'Run simulation', 'Results', 'Player props', 'Compare'], items.all_text_contents()
+    assert [t.strip() for t in items.all_text_contents()] == ['Matchup', 'Conditions', 'Run simulation', 'Results', 'Player props', 'Spreads & totals', 'Compare'], items.all_text_contents()
     items.first.focus()
     for _ in range(2):
         page.keyboard.press('ArrowDown')
@@ -348,7 +349,90 @@ def season_hub(browser, engine):
     ctx.close()
 
 
-CHECKS = [mode_keys, mode_bar_layout, menu_composition, team_select, typing_stays_in_field, season_hub]
+def rail_lists(browser, engine):
+    """Postseason and Film room rails: a title, one orange current item, and
+    the up/down keys that the hint row promises."""
+    ctx = browser.new_context(viewport={'width': 1366, 'height': 900})
+    errors = []
+    page = None
+    for route, title in (('#/postseason', 'Postseason'), ('#/film', 'Film room')):
+        page = fresh_page(ctx, BASE + route, errors, page)
+        on_screen(page, '.era-left-rail .nc-list', route)
+        poll(page, "(t) => document.querySelector('.era-left-rail .nc-side-title')?.textContent === t", title, what=f'{engine} {route} title')
+        items = page.locator('.era-left-rail .nc-list').first.locator('.nc-item')
+        current = page.locator('.era-left-rail .nc-item[aria-current="page"]')
+        assert current.count() == 1 and current.text_content().strip() == title, f'{engine} {route} current item'
+        bg = page.evaluate("() => getComputedStyle(document.querySelector('.era-left-rail .nc-item[aria-current=page]'), '::before').backgroundImage")
+        assert ORANGE in bg, f'{engine} {route} current item is not the orange slab: {bg}'
+        items.first.focus()
+        page.keyboard.press('ArrowDown')
+        assert page.evaluate("() => document.activeElement.dataset.ncIndex") == '1', f'{engine} {route} ArrowDown'
+        page.keyboard.press('ArrowUp')
+        assert page.evaluate("() => document.activeElement.dataset.ncIndex") == '0', f'{engine} {route} ArrowUp'
+        for width in (320, 390, 768, 1366):
+            page.set_viewport_size({'width': width, 'height': 900})
+            page.wait_for_timeout(150)
+            no_overflow(page, f'{engine} {route} {width}')
+            # The rail may never cover the board (a negative margin once hid bracket names).
+            cover = page.evaluate('''() => { const r = document.querySelector('.era-left-rail').getBoundingClientRect(),
+                m = document.querySelector('.era-stage-main').getBoundingClientRect();
+              return Math.min(r.right, m.right) - Math.max(r.left, m.left) > 1 && Math.min(r.bottom, m.bottom) - Math.max(r.top, m.top) > 1; }''')
+            assert not cover, f'{engine} {route} {width}: rail covers the board'
+            small = page.evaluate("() => [...document.querySelectorAll('.era-left-rail .nc-item')].filter(e => e.getBoundingClientRect().height < 44).length")
+            assert small == 0, f'{engine} {route} {width}: {small} rail targets under 44 px'
+    assert not errors, f'{engine} JS errors: {errors}'
+    ctx.close()
+
+
+def kept_features(browser, engine):
+    """The redesign keeps the simulator's outputs: team-coloured player models,
+    player lines and props for both teams, reconciled spreads and totals, and
+    every tournament format up to all 138 teams."""
+    ctx = browser.new_context(viewport={'width': 1366, 'height': 900})
+    errors = []
+    page = fresh_page(ctx, BASE + '#/play', errors)
+    on_screen(page, '.fixture-score-number', 'play')
+    for side, team in (('a', 'oregon'), ('b', 'alabama')):
+        page.locator(f'[data-field="{side}"]').select_option(team)
+    on_screen(page, '.market-ledger', 'spread ledger')
+    names = [page.locator(f'[data-field="{s}"] option:checked').text_content().strip() for s in 'ab']
+    # Player models belong to the two selected teams, and the art itself differs by team.
+    poll(page, "() => document.querySelectorAll('.era-uniform-stage img.retro-loaded').length === 2", what=f'{engine} models tinted')
+    assert page.locator('.era-uniform-stage img[data-retro-player]').evaluate_all('(e) => e.map((x) => x.dataset.team)') == ['oregon', 'alabama']
+    before = page.locator('.era-athlete-left img').get_attribute('src')
+    # Player outputs: generated lines and props for both teams.
+    for table in ('.athletes', '.prop-table'):
+        text = page.locator(table).first.text_content()
+        assert all(n in text for n in names), f'{engine} {table} must list both teams {names}'
+    assert page.locator('.player-card').count() >= 2
+    # Spreads and totals: opposite lines for the two teams, counts that add up to the sample.
+    rows = page.locator('.market-ledger table').first.locator('tbody tr')
+    lines = [float(rows.nth(i).locator('th').text_content().split('covers ')[1]) for i in (2, 3)]
+    assert lines[0] == -lines[1], f'{engine} spreads must mirror: {lines}'
+    counts = [[int(x.replace(',', '')) for x in rows.nth(i).locator('strong').text_content().split(' / ')] for i in range(5)]
+    n = counts[0][1]
+    assert n > 0 and counts[0][0] + counts[1][0] == n and sum(c[0] for c in counts[2:5]) == n, counts
+    link = page.locator('.nc-team-select .nc-item', has_text='Spreads & totals')
+    assert link.get_attribute('href') == '#game-sim-outcomes'
+    link.click()
+    poll(page, "() => { const r = document.querySelector('#game-sim-outcomes').getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }", what=f'{engine} spreads link scrolls')
+    page.locator('[data-field="a"]').select_option('texas')
+    poll(page, "(b) => { const i = document.querySelector('.era-athlete-left img.retro-loaded'); return i && i.dataset.team === 'texas' && i.src !== b; }", before, what=f'{engine} model re-tints for the new team')
+    # Full tournament: every format, up to all 138 FBS teams.
+    page.goto(BASE + '#/postseason', wait_until='domcontentloaded')
+    on_screen(page, '[data-field="format"]', 'formats')
+    formats = page.locator('[data-field="format"] option').evaluate_all('(e) => e.map((x) => x.value)')
+    want = {'fbs12', 'fbs24', 'fullFbs138', *(f'custom{k}' for k in (2, 4, 8, 16, 32, 48, 64, 68, 96, 128))}
+    assert want <= set(formats), f'{engine} missing formats {want - set(formats)}'
+    page.locator('[data-field="format"]').select_option('fullFbs138')
+    poll(page, "() => /0 \\/ 137/.test(document.querySelector('.tournament-overview')?.textContent || '')", what=f'{engine} 138-team field')
+    for action in ('playoff-run', 'playoff-next', 'playoff-mc', 'playoff-reset'):
+        assert page.locator(f'[data-action="{action}"]').first.count() == 1, action
+    assert not errors, f'{engine} JS errors: {errors}'
+    ctx.close()
+
+
+CHECKS = [mode_keys, mode_bar_layout, menu_composition, team_select, typing_stays_in_field, season_hub, rail_lists, kept_features]
 
 
 def main():

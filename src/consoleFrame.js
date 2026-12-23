@@ -41,7 +41,7 @@ export function sideList({title,titleTag='h2',titleId,items,current=0,label}){
  const t=titleTag==='h1'?'h1':'h2';
  const head=title?`<${t} class="nc-side-title"${titleId?` id="${esc(titleId)}"`:''}>${esc(title)}</${t}>`:'';
  const rows=items.map((it,i)=>{
-  const on=i===current,attrs=`class="nc-item${on?' is-current':''}" data-nc-index="${i}" tabindex="${on?0:-1}"`;
+  const on=i===current,attrs=`class="nc-item${on?' is-current':''}" data-nc-index="${i}" tabindex="${on?0:-1}"${it.page?' aria-current="page"':''}`;
   const inner=`<span class="nc-item-cursor" aria-hidden="true"></span><span class="nc-item-label">${esc(it.label)}</span>`;
   return `<li>${it.action?`<button type="button" ${attrs} data-action="${esc(it.action)}">${inner}</button>`:`<a href="${esc(it.href)}" ${attrs}>${inner}</a>`}</li>`;
  }).join('');
