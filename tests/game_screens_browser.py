@@ -71,6 +71,8 @@ def readable(browser, engine):
             if route == '#/postseason':  # after a played round, when winners and scores are showing
                 page.locator('[data-action="playoff-next"]').click()
                 poll(page, "() => document.querySelector('.fixture-bracket.is-final')", what='round played')
+                page.locator('.fixture-bracket.is-final').first.click()  # and with one full playoff game report open
+                poll(page, "() => document.querySelector('#game-inspector .score-table')", what='playoff game report')
             got = page.evaluate(CONTRAST)
             assert got['nodes'] > 60, f'{engine} {route} at {width}: only {got["nodes"]} text nodes measured'
             groups = {}
