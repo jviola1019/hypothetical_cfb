@@ -388,6 +388,46 @@ def season_hub(browser, engine):
     hash_is(page, '#/play', f'{engine} hub play')
     on_screen(page, '.fixture-score-number', 'play from hub')
     assert page.locator('[data-field="a"]').input_value() == 'oregon'
+    # The roster pane must not depend on whether Play now loaded the school first.
+    rows = "() => [...document.querySelectorAll('.nc-hub-pane .nc-grades li')].map(li => [...li.children].map(c => c.textContent.trim()).join('|'))"
+    settled = "() => document.querySelector('.nc-hub-pane .nc-grades') && !document.querySelector('.nc-hub-pane [data-loading]')"
+    rosters = {}
+    for route in ('hub', 'play'):
+        fresh = browser.new_context(viewport={'width': 1366, 'height': 900})
+        p2 = fresh_page(fresh, BASE + '#/play', errors)
+        on_screen(p2, '.fixture-score-number', 'roster play')
+        if route == 'play':
+            with p2.expect_response(lambda r: r.url.endswith('/players-2026/air-force.json')):
+                p2.select_option('[data-field="a"]', 'air-force')
+        p2.goto(BASE + '#/season', wait_until='domcontentloaded')
+        on_screen(p2, '.nc-hub .nc-hub-pane', 'roster hub')
+        hub_pane(p2, 'Roster evidence')
+        if route == 'hub':
+            held = []
+            p2.route('**/players-2026/air-force.json', lambda r: held.append(r))
+            p2.select_option('[data-field="hub-team"]', 'air-force')
+            assert p2.locator('.nc-hub-pane [data-loading]').count() == 1, f'{engine} hub must say the roster evidence is loading, not grade it early'
+            for _ in range(50):
+                if held:
+                    break
+                p2.wait_for_timeout(50)
+            assert held, f'{engine} hub never asked for the school evidence file'
+            held[0].continue_()
+        poll(p2, settled, what=f'{engine} roster settled')
+        p2.wait_for_timeout(300)
+        rosters[route] = p2.evaluate(rows)
+        fresh.close()
+    assert rosters['hub'] and rosters['hub'] == rosters['play'], f'{engine} hub roster differs by route: {rosters}'
+    # A missing evidence file falls back to the roster-only grades, never a stuck loader.
+    fresh = browser.new_context(viewport={'width': 1366, 'height': 900})
+    p2 = fresh_page(fresh, BASE + '#/season', [])
+    on_screen(p2, '.nc-hub .nc-hub-pane', 'fallback hub')
+    hub_pane(p2, 'Roster evidence')
+    p2.route('**/players-2026/air-force.json', lambda r: r.fulfill(status=404, body=''))
+    p2.select_option('[data-field="hub-team"]', 'air-force')
+    poll(p2, settled, what=f'{engine} roster fallback')
+    assert all(r.lower().endswith('roster only') for r in p2.evaluate(rows)), p2.evaluate(rows)
+    fresh.close()
     for width in (320, 390, 768, 900, 1100, 1448):
         page.goto(BASE + '#/season', wait_until='domcontentloaded')
         page.set_viewport_size({'width': width, 'height': 844})

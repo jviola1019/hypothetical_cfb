@@ -29,7 +29,7 @@ import {COMMITTEE_2026,CFP_SCHEDULE_2026,committeeRank,provisionalEliteGap} from
 const root=document.querySelector('#app');
 const firstGameSeed=freshSimulationSeed();
 const firstBracketSeed=freshSimulationSeed(firstGameSeed);
-const state={screen:'title',menuIndex:0,gameListIndex:0,hubPane:'overview',hubTeam:null,teamFilter:{a:{conference:'all',query:''},b:{conference:'all',query:''}},motionPref:'system',motion:'full',tickerPaused:false,tickerPage:0,attractPaused:false,loadSettled:0,loadTotal:7,tipIndex:0,freshness:null,tournamentRuns:0,tab:'game',consolePane:'box',config:{...DEFAULT_CONFIG,seed:firstGameSeed},game:null,forecast:null,runNumber:1,running:false,progress:0,
+const state={screen:'title',menuIndex:0,gameListIndex:0,hubPane:'overview',hubTeam:null,hubLoading:null,teamFilter:{a:{conference:'all',query:''},b:{conference:'all',query:''}},motionPref:'system',motion:'full',tickerPaused:false,tickerPage:0,attractPaused:false,loadSettled:0,loadTotal:7,tipIndex:0,freshness:null,tournamentRuns:0,tab:'game',consolePane:'box',config:{...DEFAULT_CONFIG,seed:firstGameSeed},game:null,forecast:null,runNumber:1,running:false,progress:0,
   worker:null,task:0,error:'',loading:true,datasets:[],selectedProp:null,format:'fbs12',
   tournament:createTournament('fbs12',undefined,firstBracketSeed),tournamentMC:null,lastTitleStudySeed:null,selectedMatch:null,playoffBusy:false,mcBusy:false,
   sourcesReady:false,bracketViewRound:0,bracketViewPage:0,bracketQuadrant:'all',seedFrom:0,seedTo:1,finale:null,finaleTimer:null,bracketMode:'atlas',showcase:null,showcaseToken:0,showcaseTimers:[],showcaseTicker:null,report:null};
@@ -556,6 +556,11 @@ function settingsScreen(){
 const HUB_PANES=[['overview','Overview'],['record','Record'],['dates','Data dates'],['roster','Roster evidence'],['trophy','Trophy room']];
 const HUB_ROLES=['QB','QB2','RB','WR1','WR2','TE'];
 const hubTeam=()=>TEAM_MAP[state.hubTeam]?.division==='fbs'?state.hubTeam:state.config.a;
+// Roster names and grades depend on the school's evidence file, so load it here too, not only on Play now.
+function loadHubEvidence(id){
+ state.hubLoading=getPlayerEvidence(id)?null:id;
+ if(state.hubLoading)loadPlayerEvidence(id).then(()=>{if(state.hubLoading!==id)return;state.hubLoading=null;if(state.screen==='season')render();});
+}
 function hubTeamPicker(){
  const id=hubTeam();
  return `<label class="nc-hub-pick"><small>Your team</small><select data-field="hub-team">${fbs.map(t=>`<option value="${esc(t.id)}"${t.id===id?' selected':''}>${esc(t.name)}</option>`).join('')}</select></label>`;
@@ -572,6 +577,7 @@ function hubPane(pane){
   <p class="nc-honest">Every number in Gridiron Lab comes from these files. Nothing here is a live feed.</p>`;
  }
  if(pane==='roster'){
+  if(state.hubLoading===id)return `<h2 class="nc-hub-h">Roster evidence</h2><p class="nc-hub-empty" data-loading>Loading roster evidence for ${esc(name(id))}.</p>`;
   const rows=HUB_ROLES.map(role=>{const p=namedPlayer(id,role,2026);return p?`<li><span class="nc-grade-role">${esc(role)}</span><b>${esc(p.name)}</b><span class="nc-grade">${esc(evidenceGrade(p))}</span></li>`:'';}).filter(Boolean);
   return `<h2 class="nc-hub-h">Roster evidence</h2>${rows.length?`<ul class="nc-grades">${rows.join('')}</ul>`:`<p class="nc-hub-empty">No named roster players are loaded for ${esc(name(id))}.</p>`}
   <p class="nc-honest">Grades say how each listed role is supported, from source-referenced starters down to roster-only names. They are not verified game-day lineups.</p>`;
@@ -673,7 +679,7 @@ function newGame(){state.runNumber++;state.config.seed=freshSimulationSeed(state
 function changeField(field,value){if(field==='motion'){setMotionPref(value);return;}
  if(/^search-[ab]$/.test(field)){filterTeamOptions(field.slice(7),value);return;}
  if(/^conf-[ab]$/.test(field)){const side=field.slice(5);state.teamFilter[side].conference=value==='all'||conferencesOf(teamCatalog()).includes(value)?value:'all';render();return;}
- if(field==='hub-team'){if(TEAM_MAP[value]?.division==='fbs')state.hubTeam=value;render();return;}
+ if(field==='hub-team'){if(TEAM_MAP[value]?.division==='fbs'){state.hubTeam=value;loadHubEvidence(value);}render();return;}
 try{state.error='';if(field==='a'||field==='b'){if(!TEAM_MAP[value]||TEAM_MAP[value].division!=='fbs')throw Error('Select a supported FBS team');const other=field==='a'?'b':'a';if(state.config[other]===value)state.config[other]=state.config[field];state.config[field]=value;state.runNumber=1;state.config.seed=freshSimulationSeed(state.config.seed);state.game=simulateGame(state.config,state.config.seed);refreshForecast();const selected=[state.config.a,state.config.b];Promise.allSettled(selected.map(id=>loadPlayerEvidence(id))).then(()=>{if(state.config.a===selected[0]&&state.config.b===selected[1]){state.game=simulateGame(state.config,state.config.seed);refreshForecast();}});}
  else if(field==='venue'){if(!['a','b','neutral'].includes(value))throw Error('Invalid venue');state.config.venue=value;state.runNumber=1;state.config.seed=freshSimulationSeed(state.config.seed);state.game=simulateGame(state.config,state.config.seed);refreshForecast();}
  else if(field==='format'){if(!FORMAT_MAP[value])throw Error('Unknown bracket format');stopTask();state.format=value;state.bracketMode='atlas';state.report=null;state.finale=null;if(state.finaleTimer)clearTimeout(state.finaleTimer);state.tournament=createTournament(value,undefined,freshSimulationSeed(state.tournament.seed));state.bracketViewRound=0;state.bracketViewPage=0;state.bracketQuadrant='all';state.seedFrom=0;state.seedTo=1;state.selectedMatch=null;state.tournamentMC=null;render();}
