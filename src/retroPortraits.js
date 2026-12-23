@@ -12,7 +12,9 @@ const PARTS=['hero','mask','detail','chart'];
 const URLS=Object.freeze(Object.fromEntries(['qb','runner'].map(role=>[role,PARTS.map(part=>`./public/assets/${role}-${part}.webp`)])));
 const sourceCache=new Map();
 const tintCache=new Map();
-const hexRgb=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
+const rgbCache=new Map();
+/** Memoised: called several times per pixel with a handful of kit colours. */
+const hexRgb=s=>{let v=rgbCache.get(s);if(!v){v=[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));rgbCache.set(s,v);}return v;};
 function loadImage(url){
  return new Promise((resolve,reject)=>{
   const image=new Image();image.decoding='async';
@@ -23,12 +25,14 @@ function loadImage(url){
  });
 }
 async function readSource(role){
- if(!sourceCache.has(role))sourceCache.set(role,Promise.all(URLS[role].map(loadImage)).then(images=>{
+ if(!sourceCache.has(role))sourceCache.set(role,Promise.all(URLS[role].map(loadImage)).then(async images=>{
   const {width,height}=images[0];
   if(images.some(i=>i.width!==width||i.height!==height)||width>1024||height>1024)throw Error('Portrait source/mask dimensions inconsistent');
   const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
   const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)throw Error('2D canvas unavailable');
-  const [raw,mattes,details,chart]=images.map(image=>{ctx.clearRect(0,0,width,height);ctx.drawImage(image,0,0);return ctx.getImageData(0,0,width,height);});
+  const layers=[];
+  for(const image of images){ctx.clearRect(0,0,width,height);ctx.drawImage(image,0,0);layers.push(ctx.getImageData(0,0,width,height));await yieldToEventLoop();}
+  const [raw,mattes,details,chart]=layers;
   return {raw,mattes,details,chart,width,height};
  }));
  return sourceCache.get(role);
@@ -93,10 +97,11 @@ const chestSampler=wordmark=>sampler(360,400,ctx=>{
  const fit=Math.min(1.15,236/ctx.measureText(wordmark).width),tall=Math.max(.62,Math.min(1.05,fit*1.25));
  ctx.setTransform(fit,0,0,tall,180,160);ctx.fillText(wordmark,0,0);ctx.setTransform(1,0,0,1,0,0);
 });
-/* Tinting runs in slices that yield to the event loop, and the WebP encode is
- * asynchronous, so no portrait ever blocks input or a screen change for more
- * than a few milliseconds (the shell budget is 50 ms per task). */
-const SLICE_PIXELS=24000;
+/* Painting runs in slices of a few milliseconds that yield to the event loop, and
+ * the WebP encode is asynchronous, so no portrait blocks input or a screen change
+ * (the shell budget is 50 ms per task). Slices are timed, not counted in pixels,
+ * so slow or busy phones yield just as often. */
+const SLICE_MS=8;
 const yieldToEventLoop=()=>new Promise(resolve=>setTimeout(resolve,0));
 function encodeWebp(canvas){
  const sync=()=>canvas.toDataURL('image/webp',.86);
@@ -115,20 +120,22 @@ async function makePortrait(team,role,variant){
  const promise=(async()=>{
   const [{raw,mattes,details,chart,width,height}]=await Promise.all([readSource(role),document.fonts?.load('800 72px '+WORDMARK_FONT).catch(()=>{})]);
   const design=uniformDesign(selected),base={jersey:design.jersey,helmet:design.helmet,pants:design.pants};
+  await yieldToEventLoop();
   const chest=chestSampler(design.wordmark),shoulder=shoulderSampler();
+  await yieldToEventLoop();
   const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
   const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)throw Error('2D canvas unavailable');
   const out=ctx.createImageData(width,height),s=raw.data,m=mattes.data,t=details.data,c=chart.data,d=out.data;
-  for(let start=0;start<s.length;start+=SLICE_PIXELS*4){
-   const end=Math.min(s.length,start+SLICE_PIXELS*4);
-   for(let i=start;i<end;i+=4){
+  let sliceEnd=performance.now()+SLICE_MS;
+  for(let start=0;start<s.length;start+=width*4){
+   if(performance.now()>sliceEnd){await yieldToEventLoop();sliceEnd=performance.now()+SLICE_MS;}
+   for(let i=start;i<start+width*4;i+=4){
     if(!s[i+3])continue;
     const redMask=repairJerseyMask(s[i],s[i+1],s[i+2],m[i],m[i+1],m[i+2]);
     let v=tintPixel(s[i],s[i+1],s[i+2],redMask,m[i+1],m[i+2],base);
     if(c[i+2]||t[i]>1||t[i+1]>1||t[i+2]>1)v=dressPixel(v,s[i],s[i+1],s[i+2],[t[i],t[i+1],t[i+2]],[c[i],c[i+1],c[i+2]],design,chest,shoulder);
     d[i]=v[0];d[i+1]=v[1];d[i+2]=v[2];d[i+3]=s[i+3];
    }
-   if(end<s.length)await yieldToEventLoop();
   }
   ctx.putImageData(out,0,0);
   return encodeWebp(canvas);

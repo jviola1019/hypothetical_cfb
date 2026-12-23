@@ -172,6 +172,8 @@ def menu_composition(browser, engine):
     for width in (320, 390):
         page.set_viewport_size({'width': width, 'height': 844})
         page.wait_for_timeout(200)
+        drawn = page.evaluate("() => [...document.querySelectorAll('.nc-figure img')].map(i => { const b = i.getBoundingClientRect(), f = i.closest('.nc-figure').getBoundingClientRect(); return {tall: Math.min(b.height, b.width * i.naturalHeight / i.naturalWidth), room: f.height, w: b.width}; })")
+        assert all(d['tall'] >= 0.7 * d['room'] for d in drawn), f'phone players are drawn too small at {width}: {drawn}'
         no_overflow(page, f'{engine} menu {width}')
         small = page.evaluate(MENU_GEOMETRY)['small']
         assert not small, f'{engine} {width} targets under 44px: {small}'
@@ -381,6 +383,8 @@ def season_hub(browser, engine):
         on_screen(page, '.nc-hub', f'hub {width}')
         page.wait_for_timeout(200)
         no_overflow(page, f'{engine} hub {width}')
+        drawn = page.evaluate("() => { const i = document.querySelector('.nc-hub .nc-figure img, .nc-figure img'), b = i.getBoundingClientRect(), f = i.closest('.nc-figure').getBoundingClientRect(); return {tall: Math.min(b.height, b.width * i.naturalHeight / i.naturalWidth), room: f.height}; }")
+        assert drawn['tall'] >= 0.7 * drawn['room'], f'{engine} hub player is squeezed at {width}: {drawn}'
         # Clipped content inside overflow:hidden never shows as page overflow:
         # every pane tab and the pane itself must sit inside the viewport, unclipped.
         clipped = page.evaluate('''() => [...document.querySelectorAll('.nc-hub-tabs button, .nc-hub-pane')]
