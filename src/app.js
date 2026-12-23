@@ -7,8 +7,9 @@ import {FORMATS,FORMAT_MAP,createTournament,simulateRound,simulateTournament,mon
 import {observed,loadPublicData,sourceStatus,rosterForTeam,rosterSourceForTeam,namedPlayer} from './observed.js';
 import {lineupRole,weeklySummary,currentLineup} from './weeklyLineup.js';
 import {loadManifestFreshness} from './dataFreshness.js';
+import {adjacentMode,conferencesOf,filterTeams,frameWordmark,isTextEntry,keyHints,modeTabs,ratingRow,shortcutBar,sideList} from './consoleFrame.js';
 import {ROUTES,parseRoute,hashFor,isContentScreen,MENU_ITEMS,moveCursor,MOTION_PREFS,MOTION_STORAGE_KEY,normalizeMotionPref,effectiveMotion,tickerItems,tickerPage,cutoffLabel,tipFor,loadProgress} from './shell.js';
-import {evaluatedMatchup,loadResearchSnapshot,researchStatus,researchSnapshot} from './research.js';
+import {evaluatedFbsRankings,evaluatedMatchup,loadResearchSnapshot,researchStatus,researchSnapshot} from './research.js';
 import {loadPlayableCalibration,playableCalibrationSnapshot} from './playableCalibration.js';
 import {getPlayerEvidence,loadPlayerEvidence,observedPropRows} from './playerEvidence.js';
 import {modelComparison,loadModelComparison} from './modelCompare.js';
@@ -28,7 +29,9 @@ import {COMMITTEE_2026,CFP_SCHEDULE_2026,committeeRank,provisionalEliteGap} from
 const root=document.querySelector('#app');
 const firstGameSeed=freshSimulationSeed();
 const firstBracketSeed=freshSimulationSeed(firstGameSeed);
-const state={screen:'title',menuIndex:0,motionPref:'system',motion:'full',tickerPaused:false,tickerPage:0,attractPaused:false,loadSettled:0,loadTotal:7,tipIndex:0,freshness:null,tournamentRuns:0,tab:'game',consolePane:'box',config:{...DEFAULT_CONFIG,seed:firstGameSeed},game:null,forecast:null,runNumber:1,running:false,progress:0,
+// Set while a screen change is waiting to be drawn, so a late result cannot draw it early without its focus.
+let pendingChange=0,changeCount=0;
+const state={screen:'title',menuIndex:0,gameListIndex:0,hubPane:'overview',hubTeam:null,hubLoading:null,teamFilter:{a:{conference:'all',query:''},b:{conference:'all',query:''}},motionPref:'system',motion:'full',tickerPaused:false,tickerPage:0,attractPaused:false,loadSettled:0,loadTotal:7,tipIndex:0,freshness:null,tournamentRuns:0,tab:'game',consolePane:'box',config:{...DEFAULT_CONFIG,seed:firstGameSeed},game:null,forecast:null,runNumber:1,running:false,progress:0,
   worker:null,task:0,error:'',loading:true,datasets:[],selectedProp:null,format:'fbs12',
   tournament:createTournament('fbs12',undefined,firstBracketSeed),tournamentMC:null,lastTitleStudySeed:null,selectedMatch:null,playoffBusy:false,mcBusy:false,
   sourcesReady:false,bracketViewRound:0,bracketViewPage:0,bracketQuadrant:'all',seedFrom:0,seedTo:1,finale:null,finaleTimer:null,bracketMode:'atlas',showcase:null,showcaseToken:0,showcaseTimers:[],showcaseTicker:null,report:null};
@@ -47,14 +50,13 @@ const locationName=c=>c.venue==='a'?`${name(c.a)} home`:c.venue==='b'?`${name(c.
 const subtitle=(n,title,note)=>`<div class="chapter-head"><div class="chapter-kicker"><span>${n}</span><span class="chapter-rule"></span></div><div class="chapter-heading"><h2>${title}</h2>${note?`<p>${note}</p>`:''}</div></div>`;
 const safeLink=(url,label)=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} <span aria-hidden="true">↗</span></a>`;
 
-function header(){return `<a class="skip-link" href="#main">Skip to main content</a><header class="topbar"><div class="topbar-inner"><a href="#/menu" class="brand" aria-label="GRIDIRON LAB: main menu"><span class="brand-mark" aria-hidden="true"><b>GL</b></span><span class="brand-copy"><strong>GRIDIRON<span class="brand-slash">/</span>LAB <em class="era-logo-year">26</em></strong><small>COLLEGE FOOTBALL SIMULATOR · ORIGINAL FAN PROJECT</small></span></a><nav class="navigation" aria-label="Primary">${Object.entries(tabNames).map(([id,text])=>`<button type="button" class="nav-item ${state.tab===id?'active':''}" data-action="tab-${id}" aria-current="${state.tab===id?'page':'false'}">${esc(text)}</button>`).join('')}</nav><div class="topbar-meta"><a class="menu-return" href="#/menu">Main menu</a><span class="season-marker">2026</span><span>FBS / 138 TEAMS</span>${freshnessChip()}</div></div></header>${staleBanner()}`;}
+function header(){return `<a class="skip-link" href="#main">Skip to main content</a><header class="topbar nc-topbar"><div class="topbar-inner"><a href="#/menu" class="brand" aria-label="GRIDIRON LAB: main menu"><span class="brand-mark" aria-hidden="true"><b>GL</b></span><span class="brand-copy"><strong>GRIDIRON LAB <em class="era-logo-year">26</em></strong><small>College football simulator · original fan project</small></span></a><span class="nc-speed" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="nc-rule" aria-hidden="true"></span><div class="topbar-meta"><a class="menu-return" href="#/menu">Main menu</a><span class="season-marker">2026</span><span>FBS / 138 TEAMS</span>${freshnessChip()}</div></div>${modeTabs(state.tab)}</header>${staleBanner()}`;}
 // Stale-data hook: driven only by public/data/manifest.json (see src/dataFreshness.js).
 function freshnessChip(){const f=state.freshness;if(!f?.cutoffLabel)return '';return `<span class="data-chip${f.stale?' data-chip-stale':''}" title="Published scores through ${esc(f.cutoff)}">DATA THRU ${esc(f.cutoffLabel.toUpperCase())}</span>`;}
 function staleBanner(){const f=state.freshness;if(!f?.stale)return '';const what=f.cutoffLabel?`Data through ${esc(f.cutoffLabel)}.`:'Data cutoff unknown.';return `<div class="stale-data-banner" role="status"><strong>${what} Refresh pending.</strong><span class="stale-data-detail"> Ratings and records may be out of date.</span></div>`;}
 function topper(section,title,description){return `<section class="page-intro" aria-label="${esc(section)}"><div class="page-intro-small"><span><span class="intro-pip" aria-hidden="true"></span>2026 COLLEGE FOOTBALL / ${esc(section)}</span><span>INDEPENDENT SIMULATOR · NOT NCAA-AFFILIATED</span></div><div class="page-intro-body"><div class="intro-copy"><span class="hero-edition">GRIDIRON LAB <b>SEASON 26</b></span><h1>${title}</h1><p>${description}</p></div><div class="intro-symbol" aria-hidden="true"><span class="intro-grid">I<br>II<br>III</span><span class="intro-monogram">26</span></div></div><div class="intro-stripes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></section>`;}
 function callout(message,cls=''){return `<div class="editor-note ${cls}" role="note"><span class="note-icon" aria-hidden="true">i</span><p>${message}</p></div>`;}
 function errorBox(){return state.error?`<div class="error-strip" role="alert">${esc(state.error)}</div>`:'';}
-function matchupPicker(){const c=state.config;return `<section class="play-console" aria-labelledby="match-heading"><div class="console-intro"><div><span class="eyebrow">PRE-GAME / 01</span><h2 id="match-heading">Set the matchup</h2></div><span class="console-season"><span class="console-dot" aria-hidden="true"></span>2026 · 138 FBS programs</span></div><div class="console-controls"><label class="team-control"><small><span class="team-selector-id">A</span> FIRST TEAM</small>${ctl('a',fbs.map(t=>[t.id,t.name]),c.a)}</label><span class="versus" aria-hidden="true">VS</span><label class="team-control"><small><span class="team-selector-id">B</span> SECOND TEAM</small>${ctl('b',fbs.map(t=>[t.id,t.name]),c.b)}</label><label class="venue-control"><small>GAME SITE</small>${ctl('venue',[['neutral','Neutral field'],['a',name(c.a)+' at home'],['b',name(c.b)+' at home']],c.venue)}</label></div><div class="console-footer"><span>Choose teams and home field. We handle the rest.</span>${button('new-game','SIMULATE GAME <span aria-hidden="true">→</span>','primary')}</div></section>`;}
 function matchupForecast(){
  const e=evaluatedMatchup(state.config.a,state.config.b,state.config.venue),c=state.config;
  if(!e)return `<section class="research-snapshot unavailable"><div class="snapshot-head"><span class="eyebrow">PREGAME RESEARCH ESTIMATE</span>${tag('Empirical file unavailable','warning')}</div><h3>No independently fitted projection loaded.</h3><p>The game remains playable in synthetic mode, but we withhold unsupported research probabilities and spreads.</p></section>`;
@@ -134,7 +136,7 @@ function marketLedgerView(m){
  <div class="ledger-cross"><b>Win and cover cross-check</b><span>${esc(a)} won but did not cover: <strong>${count(v.joint.winAndNoCover)}</strong></span><span>${esc(a)} lost but covered: <strong>${count(v.joint.lossAndCover)}</strong></span></div>
  <details class="disclosure ledger-method"><summary>How win and cover differ <span>Sample accounting</span></summary><p>${esc(a)} wins when its final score exceeds ${esc(b)}'s. It covers only when (${esc(a)} score − ${esc(b)} score) + (${sign(v.reference.spreadA)}) is positive. Cover counts do not have to equal win counts. Overs require the combined final score to exceed ${fmt(v.reference.totalLine)} points. A tie exactly on a line is counted as a push. Percentages use the same denominator ${integer(v.n)}; small rounding differences do not change counts.</p><p>These lines are drawn from the generated sample mean and rounded to half points. The sample is not a forecast, and the reference is not independent of the sample.${Math.abs(v.reference.spreadA)===.5?` Because the spread is only half a point, winning and covering are equivalent for these non-tied game scores.`:''}</p></details></section>`;
 }
-function syntheticDistribution(){const m=state.forecast;if(!m)return `<div class="loading-panel" aria-live="polite">${state.running?`Analyzing ${state.progress}%...`:'Preparing score distributions...'}</div>`;
+function syntheticDistribution(){const m=state.forecast;if(!m)return `<div class="loading-panel" id="game-sim-outcomes" aria-live="polite">${state.running?`Analyzing ${state.progress}%...`:'Preparing score distributions...'}</div>`;
  return `<section id="game-sim-outcomes" class="sample-outlook">${subtitle('02','What happens across replays','These are sampled fictional results, not real betting lines or a calibrated game forecast.')}<div class="sampling-line"><span>${tag('Generated games only')}</span><span>${integer(m.n)} replays · win-rate sampling error ${percent(m.mcse)}</span></div><div class="outcome-strip"><div><small>${esc(short(state.config.a))} WON</small><b>${percent(m.pA)}</b><span>Share of simulated games</span></div><div><small>AVERAGE GENERATED SCORE</small><b>${integer(m.meanA)} : ${integer(m.meanB)}</b><span>Not the same as research projection</span></div><div><small>GENERATED TOTAL</small><b>${fmt(m.totalMean)}</b><span>90% range ${m.totalInterval.join('–')}</span></div><div><small>OT RATE</small><b>${percent(m.ot)}</b><span>In the simulator only</span></div></div>${marketLedgerView(m)}<div class="two-viz"><article class="viz-sheet"><div class="viz-head"><span>OUTCOME STUDY A</span><h3>Winning margins</h3><p>Points for Team A minus points for Team B.</p></div>${histogram(m.margin,m.markets?.reference.marginThreshold??0,'margin')}</article><article class="viz-sheet"><div class="viz-head"><span>OUTCOME STUDY B</span><h3>Total scoring</h3><p>Combined points in the generated games.</p></div>${histogram(m.total,m.markets?.reference.totalLine??m.totalMean,'total')}</article></div><details class="disclosure outcome-explorer"><summary>Explore the full score map <span>7-point score cells</span></summary><div class="expanded-chart"><div class="viz-head"><span>JOINT-SCORE FREQUENCY</span><h3>Two-team outcome atlas</h3><p>Each cell shows the share of fictional results in a score range.</p></div>${atlas(m.scores,m.n)}</div></details></section>`;}
 function propTable(){
  const m=state.forecast,props=m?.props||[],observedRows=[...observedPropRows(state.config.a),...observedPropRows(state.config.b)];
@@ -161,12 +163,14 @@ function rosterCoverageCard(g){
   const colored=names.every(n=>n>0)?'roster-good':'roster-missing';
   return `<div class="roster-coverage ${colored}" aria-live="polite"><span class="roster-coverage-mark">26</span><div><b>2026 roster edition</b><p>${ids.map((id,i)=>`${esc(name(id))}: ${names[i]} listed athletes`).join(' · ')} · Data issued ${esc(active?.asOf||'not downloaded')}</p><small>Weekly depth-chart decisions are shown below. An old roster or season-long volume alone never proves who starts today.</small></div></div>`;
 }
+/** One evidence grade for a named roster player, shared by the personnel desk and the Season hub. */
+function evidenceGrade(p){return p.roleVerified?'SOURCE-REFERENCED':p.selectionBasis==='depth-chart-projected'?'DEPTH CHART / PROJECTED':p.selectionBasis==='historical-role-not-reverified'?'LAST KNOWN / NOT REVERIFIED':p.eventGames?'USAGE PROJECTED':'ROSTER ONLY';}
 function personnelDesk(){
  const week=weeklySummary(),teams=[state.config.a,state.config.b],roles=['QB','QB2','RB','WR1','WR2','TE'];
  const hasWeek=!!week;const today=new Date().toISOString().slice(0,10);
  const rows=teams.map(id=>{const picks=roles.map(role=>{
   const p=namedPlayer(id,role,2026);if(!p)return null;
-  const e=lineupRole(id,role),grade=p.roleVerified?'SOURCE-REFERENCED':p.selectionBasis==='depth-chart-projected'?'DEPTH CHART / PROJECTED':p.selectionBasis==='historical-role-not-reverified'?'LAST KNOWN / NOT REVERIFIED':p.eventGames?'USAGE PROJECTED':'ROSTER ONLY';
+  const e=lineupRole(id,role),grade=evidenceGrade(p);
   const note=role==='QB2'?'Secondary QB roster candidate only. No verified future shared snaps; the model does not fabricate backup passing volume.':p.roleVerified?'Current-week depth-chart or published starter evidence':p.selectionBasis==='depth-chart-projected'?'Third-party projected role, not a confirmed kickoff starter':p.selectionBasis==='historical-role-not-reverified'?'Last reported role retained, verification expired':p.eventGames?'Current 2026 recorded-stat workload, not a confirmed starter':'Roster-listed position, no verified usage';
   const link=p.sourceUrl?`<a href="${esc(p.sourceUrl)}" rel="noopener noreferrer" target="_blank">Source ↗</a>`:'';
   const avg=p.observedMean!==null&&p.observedMean!==undefined?`<span class="person-avg">${fmt(p.observedMean)} ${role==='QB'||role==='QB2'?'pass':role==='RB'?'rush':'receiving'} yds per recorded-stat game</span>`:'';
@@ -179,12 +183,23 @@ function personnelDesk(){
  return `<details id="game-personnel" class="personnel-desk" ${hasWeek?'':'open'}><summary><span><span class="eyebrow">WEEKLY PERSONNEL REPORT / 2026</span><b>Who is expected to play?</b><small>${status}</small></span><span class="personnel-expander">Role evidence ▾</span></summary><div class="personnel-sheet"><p class="personnel-disclosure">A depth-chart slot is not proof of kickoff availability. Injury and replacement reports can change right before the game; estimates expire at the end of the week. Source-backed identities and synthetic stat lines are different claims. Secondary QB candidates are tracked separately from synthetic QB1 stats; season-long event games do not prove a same-game passing split. External projected depth-chart directories (not official game-day certification): ${safeLink('https://www.thetwodeep.com/college/depth-charts','TWO·DEEP')} · ${safeLink('https://whosstarting.com/teams/','Who\'s Starting')}.</p><div class="personnel-columns">${rows}</div></div></details>`;
 }
 function consoleMenu(tab){
- const nav=[['game','PLAY GAME'],['playoff','PLAYOFFS'],['research','MODEL & VALIDATION']];
- return `<nav class="era-menu" aria-label="Console game modes">${nav.map(([id,label])=>`<button type="button" class="era-menu-item ${tab===id?'selected':''}" aria-current="${tab===id?'page':'false'}" data-action="era-nav-${id}"><span class="era-chevron" aria-hidden="true">${tab===id?'▶':''}</span>${label}</button>`).join('')}</nav>`;
+ const modes=[['game','Play game'],['playoff','Postseason'],['research','Film room']],current=modes.findIndex(([id])=>id===tab);
+ return `<nav class="era-menu" aria-label="Console game modes">${sideList({title:modes[current][1],items:modes.map(([id,label])=>({label,action:'era-nav-'+id,page:id===tab})),current,label:'Game modes'})}</nav>`;
 }
 
-function consoleKeys(kind){
- return `<div class="era-keybar" aria-label="Console navigation hints"><span><b class="era-key a">A</b>SELECT</span><span><b class="era-key b">B</b>MENU</span><span><b class="era-key x">X</b>${kind==='playoff'?'NEXT ROUND':'GAME DETAILS'}</span><span><b class="era-key y">Y</b>${kind==='playoff'?'FULL TOURNAMENT':'NEW SIMULATION'}</span><small>GRIDIRON LAB 26 · INDEPENDENT SIMULATION</small></div>`;
+const CONSOLE_SHORTCUTS={
+ game:[{icon:'bracket',label:'Bracket room',href:'#/postseason'},{icon:'trophy',label:'Trophy room',href:'#/season'},{icon:'film',label:'Film room',href:'#/film'}],
+ playoff:[{icon:'field',label:'Field preview',href:'#/play'},{icon:'trophy',label:'Trophy room',href:'#/season'},{icon:'film',label:'Film room',href:'#/film'}],
+ research:[{icon:'field',label:'Field preview',href:'#/play'},{icon:'bracket',label:'Bracket room',href:'#/postseason'},{icon:'trophy',label:'Trophy room',href:'#/season'}]
+};
+/* Key hints name only real bindings: tests/console_frame_hints.test.js checks each against the keydown handler. */
+const CONTENT_HINTS=[['Q','Previous mode'],['E','Next mode'],['↑↓','Move'],['Enter','Select'],['Esc','Main menu']];
+const MENU_HINTS=[['↑↓','Move'],['Enter','Select'],['Esc','Title']];
+const SETTINGS_HINTS=[['Tab','Next'],['Space','Choose'],['Esc','Main menu']];
+const FRAME_HINTS=[['Tab','Next'],['Enter','Select'],['Esc','Main menu']];
+/** Shortcut bar and key hints under a content screen. */
+function consoleFoot(kind){
+ return `<div class="nc-foot nc-console-foot">${shortcutBar(CONSOLE_SHORTCUTS[kind]||CONSOLE_SHORTCUTS.game)}${keyHints(CONTENT_HINTS)}</div>`;
 }
 
 function consoleMiniDrive(g){
@@ -236,11 +251,43 @@ function consoleGameContext(g){
  return `<aside class="era-right-rail" aria-label="Model and data context"><section class="era-context-card"><div class="era-red-strip">MODEL CONTEXT</div><div class="era-pane-title">PRE-GAME WIN ESTIMATE</div>${e?`<div class="era-prob-row"><span>${esc(short(c.a))}</span><strong>${percent(e.pA)}</strong></div><div class="era-prob-row"><span>${esc(short(c.b))}</span><strong>${percent(e.pB)}</strong></div>`:`<div class="era-empty">Independent historical forecast unavailable.</div>`}<p>Research reference only. Generated outcomes are separate and not calibrated odds.</p></section><section class="era-context-card"><div class="era-pane-title">ROSTER & SOURCE STATUS</div><dl><dt>SEASON</dt><dd>2026</dd><dt>FBS SCHOOLS</dt><dd>${integer(fbs.length)}</dd><dt>ROSTER NAMES</dt><dd>${roster?integer(roster.players):'Unavailable'}</dd><dt>ACTIVE STARTERS</dt><dd>Not universally verified</dd></dl><p>Source grades are provided in the detailed personnel report below.</p></section><div class="era-simulation-chip">FICTIONAL SCOREBOOK · NOT ACTUAL RESULTS</div></aside>`;
 }
 
-function consoleGameShell(g,pickerHTML){
- return `<section class="era-console-board era-game-board" aria-label="Retro game simulation console"><aside class="era-left-rail">${consoleMenu('game')}${pickerHTML}<div class="era-rail-note">SELECT A SCHOOL AND SITE, THEN RUN ONE NEW SEEDED GAME.</div></aside><div class="era-stage-main"><div class="era-hero-grid retro-stadium-hero">${consoleScorecard(g)}${consolePlayerArt(g)}</div>${consoleGameTabs()}${consoleGamePane(g)}</div>${consoleGameContext(g)}</section>${consoleKeys('game')}`;
+/* ---------- Team Select (Phase 4a): published data only ---------- */
+const GAME_LIST=[{label:'Matchup',href:'#nc-matchup'},{label:'Conditions',href:'#nc-conditions'},{label:'Run simulation',action:'new-game'},{label:'Results',href:'#broadcast-result'},{label:'Player props',href:'#game-player-props'},{label:'Spreads & totals',href:'#game-sim-outcomes'},{label:'Compare',href:'#nc-compare'}];
+/** FBS schools with the conference from the published 2026 season file ('' until it loads). */
+function teamCatalog(){return fbs.map(t=>({id:t.id,name:t.name,conference:observed(t.id,2026)?.conference||''}));}
+const teamCountText=n=>`${n} of ${fbs.length} FBS teams shown`;
+/** Options for one side's school select: the filter result, with the current pick always kept. */
+function teamOptions(side){
+ const f=state.teamFilter[side],keep=state.config[side];
+ const list=filterTeams(teamCatalog(),{conference:f.conference,query:f.query,keep});
+ return {html:list.map(t=>`<option value="${esc(t.id)}"${t.id===keep?' selected':''}>${esc(t.name)}${t.outside?' (outside filter)':''}</option>`).join(''),shown:list.filter(t=>!t.outside).length};
+}
+/** Ratings from the published files only, each labelled with its source and date. */
+function ratingsCard(id){
+ const o=observed(id,2026),r=evaluatedFbsRankings(),elo=r?.scores?.[id],cut=seasonCutoff(),eloCut=r?cutoffLabel(r.asOf):'';
+ return `<dl class="nc-ratings">${ratingRow('Elo rating',Number.isFinite(elo)?String(Math.round(elo)):'Not loaded',r?`Research rating${eloCut?`, games through ${eloCut}`:''}`:'Research file not loaded')}${ratingRow('2026 record',o?`${o.wins}–${o.losses}`:'Not loaded',cut?`Through ${cut}`:'Season file')}${ratingRow('Points per game',o?`${fmt(o.pointsFor)}–${fmt(o.pointsAgainst)}`:'Not loaded','Scored–allowed')}${ratingRow('Conference',o?.conference||'Not loaded','2026 season file')}</dl>`;
+}
+function teamCard(side){
+ const c=state.config,id=c[side],f=state.teamFilter[side],opts=teamOptions(side),confs=conferencesOf(teamCatalog());
+ const confOptions=[['all','All conferences'],...confs.map(x=>[x,x])].map(([v,l])=>`<option value="${esc(v)}"${v===f.conference?' selected':''}>${esc(l)}</option>`).join('');
+ return `<article class="nc-team-card" data-side="${side}" style="${kitStyle(id)}" aria-labelledby="nc-team-${side}"><h3 id="nc-team-${side}" class="nc-team-card-title"><small>Team ${side.toUpperCase()}</small><b>${esc(name(id))}</b></h3>
+ <div class="nc-team-filters"><label class="nc-field"><span>Conference</span><select data-field="conf-${side}">${confOptions}</select></label><label class="nc-field"><span>Search</span><input type="search" data-field="search-${side}" value="${esc(f.query)}" maxlength="40" autocomplete="off" spellcheck="false" placeholder="School name"></label></div>
+ <label class="nc-field nc-field-school"><span>School</span><select id="${side}" data-field="${side}">${opts.html}</select></label>
+ <p class="nc-team-count" aria-live="polite">${esc(teamCountText(opts.shown))}</p>${ratingsCard(id)}</article>`;
+}
+/** Search narrows one side's options in place, so typing never loses focus or the pick. */
+function filterTeamOptions(side,query){
+ state.teamFilter[side].query=String(query||'').slice(0,40);
+ const card=root.querySelector(`.nc-team-card[data-side="${side}"]`),select=card?.querySelector(`[data-field="${side}"]`);if(!select)return;
+ const opts=teamOptions(side);select.innerHTML=opts.html;select.value=state.config[side];
+ const count=card.querySelector('.nc-team-count');if(count)count.textContent=teamCountText(opts.shown);
+}
+function consoleGameShell(g){
+ const c=state.config,venues=[['neutral','Neutral field'],['a',name(c.a)+' at home'],['b',name(c.b)+' at home']];
+ return `<section class="era-console-board era-game-board nc-team-select" aria-label="Team select and game simulation console"><aside class="era-left-rail nc-side">${sideList({title:'Team select',titleId:'nc-team-select-title',items:GAME_LIST,current:state.gameListIndex,label:'Team select'})}<div class="nc-conditions" id="nc-conditions"><label class="nc-field"><span>Conditions: game site</span>${ctl('venue',venues,c.venue)}</label></div></aside><div class="era-stage-main"><div class="era-hero-grid retro-stadium-hero">${consoleScorecard(g)}${consolePlayerArt(g)}</div><div class="nc-team-split" id="nc-matchup">${teamCard('a')}${teamCard('b')}</div>${consoleGameTabs()}${consoleGamePane(g)}</div>${consoleGameContext(g)}</section>${consoleFoot('game')}`;
 }
 
-function gamePage(){const g=state.game;const pickerHTML=`${matchupPicker()}`;return `${consoleGameShell(g,pickerHTML)}<div class="era-reports"><div class="era-report-heading"><span>THE FILM ROOM</span><strong>COMPLETE GAME REPORTS</strong></div>${gamedayHud()}${gamedayNav()}${errorBox()}<div id="broadcast-result" class="game-canvas"><div class="lead-section"><span class="eyebrow">02 / THE GENERATED RESULT</span><div class="lead-actions"><span class="narrative-dot"></span><span>ONE POSSIBLE OUTCOME</span></div></div>${scoreboard(g)}${g?gameScorebox(g):''}<div class="result-buttons">${button('new-game','Play it again <span aria-hidden="true">↗</span>','primary')}<a class="jump-link" href="#game-details">Jump to box score ↓</a></div></div>${matchupForecast()}${gameDetail(g)}${injuryTicker()}${propTable()}${rosterCoverageCard(g)}${personnelDesk()}${syntheticDistribution()}${historyTable()}</div>`;}
+function gamePage(){const g=state.game;return `${consoleGameShell(g)}<div class="era-reports"><div class="era-report-heading"><span>THE FILM ROOM</span><strong>COMPLETE GAME REPORTS</strong></div>${gamedayHud()}${gamedayNav()}${errorBox()}<div id="broadcast-result" class="game-canvas"><div class="lead-section"><span class="eyebrow">02 / THE GENERATED RESULT</span><div class="lead-actions"><span class="narrative-dot"></span><span>ONE POSSIBLE OUTCOME</span></div></div>${scoreboard(g)}${g?gameScorebox(g):''}<div class="result-buttons">${button('new-game','Play it again <span aria-hidden="true">↗</span>','primary')}<a class="jump-link" href="#game-details">Jump to box score ↓</a></div></div><div id="nc-compare">${matchupForecast()}</div>${gameDetail(g)}${injuryTicker()}${propTable()}${rosterCoverageCard(g)}${personnelDesk()}${syntheticDistribution()}${historyTable()}</div>`;}
 function safeTournamentReport(t){
  try{return tournamentReport(t)}catch(e){return {error:e.message,complete:false,played:0,audited:0,failed:1,scores:[],awards:null}}
 }
@@ -404,7 +451,7 @@ function consoleBracketBoard(){
 
 function consolePlayoffShell(f,explanation){
  const t=state.tournament;
- return `<section class="era-console-board era-playoff-board" aria-label="Retro playoff console"><aside class="era-left-rail">${consoleMenu('playoff')}<section class="playoff-console era-format-menu"><div class="era-metal-strip">TOURNAMENT SETUP</div><label for="format"><span>BRACKET FORMAT</span>${ctl('format',FORMATS.filter(x=>x.kind!=='fcs-inspired').map(x=>[x.id,x.label]),state.format)}</label><div class="era-playoff-actions">${state.sourcesReady?button('playoff-run',state.playoffBusy?'SIMULATING…':'SIMULATE TO END','primary'):'<button disabled class="action primary">LOADING RATINGS…</button>'}${state.sourcesReady?button('playoff-next',t.champion?'NEW FIRST ROUND':'SIMULATE ROUND','outline'):'<button disabled class="action outline">NEXT ROUND</button>'}${state.sourcesReady?button('playoff-mc',state.mcBusy?'CALCULATING…':'TITLE SHARE STUDY','outline'):'<button disabled class="action outline">TITLE STUDY</button>'}${button('playoff-reset','RESET BRACKET','subtle')}</div></section><p class="era-rail-note">SEED SWAPS, FORMAT RULES AND ALL SCORES APPEAR BELOW THIS BOARD.</p></aside><div class="era-stage-main">${consoleBracketBoard()}</div><aside class="era-right-rail"><section class="era-context-card"><div class="era-red-strip">TITLE CHASE</div><div class="era-playoff-metrics"><span>FIELD</span><strong>${f.size}</strong><span>GAMES PLAYED</span><strong>${t.rounds.reduce((n,r)=>n+r.matches.filter(m=>m.game).length,0)} / ${f.size-1}</strong><span>CHAMPION</span><strong class="era-champion-name">${t.champion?esc(name(t.champion)):'UNDECIDED'}</strong></div></section><section class="era-context-card"><div class="era-pane-title">BRACKET SOURCE</div><p>${esc(t.seedingSource||'Source unavailable')}</p><p>Results are fictional. Participants are not the final announced playoff field.</p></section></aside></section><p class="era-rules-note">${esc(explanation)}</p>${consoleKeys('playoff')}`;
+ return `<section class="era-console-board era-playoff-board" aria-label="Retro playoff console"><aside class="era-left-rail nc-side">${consoleMenu('playoff')}<section class="playoff-console era-format-menu"><div class="era-metal-strip">TOURNAMENT SETUP</div><label for="format"><span>BRACKET FORMAT</span>${ctl('format',FORMATS.filter(x=>x.kind!=='fcs-inspired').map(x=>[x.id,x.label]),state.format)}</label><div class="era-playoff-actions">${state.sourcesReady?button('playoff-run',state.playoffBusy?'SIMULATING…':'SIMULATE TO END','primary'):'<button disabled class="action primary">LOADING RATINGS…</button>'}${state.sourcesReady?button('playoff-next',t.champion?'NEW FIRST ROUND':'SIMULATE ROUND','outline'):'<button disabled class="action outline">NEXT ROUND</button>'}${state.sourcesReady?button('playoff-mc',state.mcBusy?'CALCULATING…':'TITLE SHARE STUDY','outline'):'<button disabled class="action outline">TITLE STUDY</button>'}${button('playoff-reset','RESET BRACKET','subtle')}</div></section><p class="era-rail-note">SEED SWAPS, FORMAT RULES AND ALL SCORES APPEAR BELOW THIS BOARD.</p></aside><div class="era-stage-main">${consoleBracketBoard()}</div><aside class="era-right-rail"><section class="era-context-card"><div class="era-red-strip">TITLE CHASE</div><div class="era-playoff-metrics"><span>FIELD</span><strong>${f.size}</strong><span>GAMES PLAYED</span><strong>${t.rounds.reduce((n,r)=>n+r.matches.filter(m=>m.game).length,0)} / ${f.size-1}</strong><span>CHAMPION</span><strong class="era-champion-name">${t.champion?esc(name(t.champion)):'UNDECIDED'}</strong></div></section><section class="era-context-card"><div class="era-pane-title">BRACKET SOURCE</div><p>${esc(t.seedingSource||'Source unavailable')}</p><p>Results are fictional. Participants are not the final announced playoff field.</p></section></aside></section><p class="era-rules-note">${esc(explanation)}</p>${consoleFoot('playoff')}`;
 }
 
 function playoffPage(){
@@ -433,7 +480,7 @@ function consoleResearchShell(){
  const comparison=modelComparison(),season=sourceStatus.seasons[2026],roster=sourceStatus.rosters[2026],record=researchStatus();
  const selected=comparison?.modelSelectedOn2025;
  const status=comparison?'HISTORICAL RESEARCH LOADED':'RESEARCH DATA UNAVAILABLE';
- return `<section class="era-console-board era-research-board" id="research-overview" aria-label="Retro model validation console"><aside class="era-left-rail">${consoleMenu('research')}<nav class="era-research-menu" aria-label="Model detail sections"><a href="#research-overview" aria-current="location">OVERVIEW</a><a href="#research-calibration">CALIBRATION</a><a href="#research-uncertainty">BACKTESTING</a><a href="#research-player">PLAYER USAGE</a><a href="#research-methods">DATA QUALITY</a></nav><div class="era-research-watermark" aria-hidden="true">GL<br>26</div></aside><div class="era-stage-main"><div class="era-red-strip"><span>MODEL & VALIDATION · OVERVIEW</span><small>${status}</small></div><div class="era-research-grid"><article class="era-research-panel"><div class="era-metal-strip">PREDICTED VS OBSERVED</div><div class="era-plot">${reliabilityPlot()}</div><small>Observed historical win frequency · research only</small></article><article class="era-research-panel"><div class="era-metal-strip">HISTORICAL MODEL COMPARISON</div>${calibrationGraphic()}</article><article class="era-research-panel"><div class="era-metal-strip">SCORE INTERVAL COVERAGE</div>${scoreEvaluation()}</article></div><div class="era-research-bottom"><article class="era-research-panel"><div class="era-metal-strip">EVIDENCE COVERAGE · 2026</div><dl><dt>FBS PROGRAM INDEX</dt><dd>${integer(fbs.length)}</dd><dt>REPORTED SCORES</dt><dd>${season?.gamesWithScores!=null?integer(season.gamesWithScores):'UNAVAILABLE'}</dd><dt>ROSTER NAMES</dt><dd>${roster?integer(roster.players):'UNAVAILABLE'}</dd><dt>OBSERVATION CUTOFF</dt><dd>${esc(String(record?.lastScoredGame||'Not available').slice(0,10))}</dd></dl></article><article class="era-research-panel"><div class="era-metal-strip">MODEL NOTES</div><p>${selected?`2025-selected research baseline: <strong>${esc(selected)}</strong>.`:'No independently selected research baseline available.'}</p><p>Historical research is not the fictional drive generator. 2026 was previously inspected and is not a pristine holdout.</p></article></div></div></section>${consoleKeys('research')}`;
+ return `<section class="era-console-board era-research-board" id="research-overview" aria-label="Retro model validation console"><aside class="era-left-rail nc-side">${consoleMenu('research')}<nav class="era-research-menu" aria-label="Model detail sections"><a href="#research-overview" aria-current="location">OVERVIEW</a><a href="#research-calibration">CALIBRATION</a><a href="#research-uncertainty">BACKTESTING</a><a href="#research-player">PLAYER USAGE</a><a href="#research-methods">DATA QUALITY</a></nav><div class="era-research-watermark" aria-hidden="true">GL<br>26</div></aside><div class="era-stage-main"><div class="era-red-strip"><span>MODEL & VALIDATION · OVERVIEW</span><small>${status}</small></div><div class="era-research-grid"><article class="era-research-panel"><div class="era-metal-strip">PREDICTED VS OBSERVED</div><div class="era-plot">${reliabilityPlot()}</div><small>Observed historical win frequency · research only</small></article><article class="era-research-panel"><div class="era-metal-strip">HISTORICAL MODEL COMPARISON</div>${calibrationGraphic()}</article><article class="era-research-panel"><div class="era-metal-strip">SCORE INTERVAL COVERAGE</div>${scoreEvaluation()}</article></div><div class="era-research-bottom"><article class="era-research-panel"><div class="era-metal-strip">EVIDENCE COVERAGE · 2026</div><dl><dt>FBS PROGRAM INDEX</dt><dd>${integer(fbs.length)}</dd><dt>REPORTED SCORES</dt><dd>${season?.gamesWithScores!=null?integer(season.gamesWithScores):'UNAVAILABLE'}</dd><dt>ROSTER NAMES</dt><dd>${roster?integer(roster.players):'UNAVAILABLE'}</dd><dt>OBSERVATION CUTOFF</dt><dd>${esc(String(record?.lastScoredGame||'Not available').slice(0,10))}</dd></dl></article><article class="era-research-panel"><div class="era-metal-strip">MODEL NOTES</div><p>${selected?`2025-selected research baseline: <strong>${esc(selected)}</strong>.`:'No independently selected research baseline available.'}</p><p>Historical research is not the fictional drive generator. 2026 was previously inspected and is not a pristine holdout.</p></article></div></div></section>${consoleFoot('research')}`;
 }
 
 function researchPage(){const status=researchStatus();return `${consoleResearchShell()}<div class="era-reports"><div class="era-report-heading"><span>RESEARCH FILES</span><strong>FULL METHODS & SOURCE EVIDENCE</strong></div>${topper('MODEL & VALIDATION','THE MODEL.<br><em>EXPLAINED.</em>','A separate research desk. This is where every number is challenged before it earns a place in the game.')}${callout('<strong>Read this first:</strong> Historical win predictions have empirical evaluation. The drive-by-drive engine and named-player game props remain synthetic. Monte Carlo error is not model accuracy.','important')}${subtitle('01','Evidence before precision','Real observations, fitted research and simulated outcomes are different layers.')}${actualData()}${seedingAudit()}<section id="research-calibration" class="audit-section">${subtitle('02','Which model held up?','Chronological baselines trained on older seasons; no postgame features in pregame research.')}${calibrationGraphic()}<div class="two-viz"><article class="viz-sheet"><div class="viz-head"><span>RELIABILITY STUDY</span><h3>Predicted versus observed</h3><p>Dashed diagonal = ideal calibration. Vertical lines = uncertainty.</p></div>${reliabilityPlot()}</article><article class="viz-sheet audit-explainer"><h3>How to read this chart</h3><p>If games assigned a 60% chance actually win only 45% of the time, the model is too confident in that group.</p><p><b>Brier score</b> penalizes inaccurate probability forecasts. Lower is better; 0.25 represents always predicting 50/50 in two-outcome games.</p><p><b>2026 is not pristine holdout data.</b> Earlier iterations already examined it.</p></article></div></section><section id="research-uncertainty" class="audit-section">${subtitle('03','How wide is the uncertainty?','Historical score-distribution validation, not drive or player calibration.')}${scoreEvaluation()}${replayEvaluation()}</section><section id="research-player" class="audit-section">${subtitle('04','What do player stats prove?','A recorded stat-event probability cannot be sold as a full-game player prop.')}${playerEvaluation()}</section><section id="research-methods" class="audit-section">${subtitle('05','Methods, sources & caveats','The project remains inspectable and reproducible.')}${dataSources()}</section><div class="research-stamp">MODEL VERSION ${esc(status.version||'unavailable')} · LAST RECORDED GAME ${esc(String(status.lastScoredGame||'not installed').slice(0,10))} · ${esc(ENGINE_VERSION)}</div></div>`;}
@@ -458,13 +505,18 @@ function titleScreen(){
   <button type="button" class="ng-ghost" data-action="attract-toggle" aria-pressed="${state.attractPaused}">${state.attractPaused?'Play background':'Pause background'}</button>
  </div></main>`;
 }
+/** One full-height team-kit figure on a shadow ellipse with a slanted name plate.
+ * Jersey motif 26 only; colours from teamKits via kitStyle; portrait tinted by retroPortraits. */
+function stageFigure(id,side,variant='home',caption=side==='a'?'Team A':'Team B'){
+ const runner=side==='b',role=runner?'runner':'qb';
+ return `<figure class="nc-figure" data-uniform-team="${esc(id)}" style="${kitStyle(id)}">${athleteModel(id,{role:runner?'RB':'QB',instance:'stage-'+side,face:runner?'left':'right',number:'26',variant})}<img class="retro-player-image" data-retro-player="${role}" data-team="${esc(id)}" data-variant="${esc(variant)}" src="./public/assets/${role}-hero.webp" decoding="async" alt=""/><figcaption class="nc-plate" data-team="${esc(id)}" style="${kitStyle(id)}"><small>${esc(caption)}</small><b>${esc(name(id))}</b></figcaption></figure>`;
+}
 function menuStage(){
  const c=state.config,g=state.game;
- const side=(id,label)=>`<div class="ng-stage-team" style="${kitStyle(id)}"><span class="ng-stage-stripe" aria-hidden="true"></span><small>${label}</small><strong>${esc(name(id))}</strong></div>`;
- return `<section class="ng-stage" aria-labelledby="ng-stage-title"><h2 id="ng-stage-title" class="ng-panel-title">Next kickoff</h2>
-  <div class="ng-stage-match">${side(c.a,'Team A')}<span class="ng-stage-vs" aria-hidden="true">vs</span>${side(c.b,'Team B')}</div>
-  <p class="ng-stage-meta">${esc(locationName(c))}${g?` · Last generated game ${esc(short(c.a))} ${g.final[0]}–${g.final[1]} ${esc(short(c.b))}, seed ${esc(c.seed)}`:''}</p>
-  <p class="ng-stage-note">Generated games are synthetic. Change the teams on the Play now screen.</p></section>`;
+ return `<section class="nc-stage" aria-labelledby="ng-stage-title"><h2 id="ng-stage-title" class="sr-only">Next kickoff: ${esc(name(c.a))} versus ${esc(name(c.b))}</h2>
+  <div class="nc-figures">${stageFigure(c.a,'a')}${stageFigure(c.b,'b',jerseyClash(c.a,c.b))}</div>
+  <div class="nc-stage-caption"><p class="ng-stage-meta">${esc(locationName(c))}${g?` · Last generated game ${esc(short(c.a))} ${g.final[0]}–${g.final[1]} ${esc(short(c.b))}, seed ${esc(c.seed)}`:''}</p>
+  <p class="ng-stage-note">Fictional figures in team colours, not real players. Generated games are synthetic. Change the teams on Play now.</p></div></section>`;
 }
 function menuSlabs(){
  return `<nav class="ng-menu" aria-label="Main menu"><ul>${MENU_ITEMS.map((m,i)=>{
@@ -485,20 +537,71 @@ function ticker(){
  }
  return `<section class="ng-ticker" aria-label="${esc(label)}" data-paused="${state.tickerPaused}">${flag}<div class="ng-ticker-viewport" tabindex="0" aria-label="Scrolling records; focus or hover pauses it"><ul class="ng-ticker-track" style="--ticker-count:${items.length}">${items.map(i=>item(i)).join('')}${items.map(i=>item(i,true)).join('')}</ul></div><button type="button" class="ng-ghost ng-ticker-toggle" data-action="ticker-toggle" aria-pressed="${state.tickerPaused}">${state.tickerPaused?'Play ticker':'Pause ticker'}</button></section>`;
 }
+const MENU_SHORTCUTS=[{icon:'field',label:'Field preview',href:'#/play'},{icon:'bracket',label:'Bracket room',href:'#/postseason'},{icon:'trophy',label:'Trophy room',href:'#/season'}];
+function frameTop(extra=''){return `<header class="nc-top">${frameWordmark('p')}<div class="ng-menu-chips">${extra}${freshnessChip()}</div></header>${staleBanner()}`;}
+function frameFoot(hints,shortcuts=MENU_SHORTCUTS){return `<div class="nc-foot">${shortcuts.length?shortcutBar(shortcuts):''}${keyHints(hints)}</div>`;}
 function menuScreen(){
- return `<main id="main" class="ng-screen ng-menu-screen" tabindex="-1"><header class="ng-menu-head">${wordmark('p')}<div class="ng-menu-chips">${freshnessChip()}</div></header>${staleBanner()}
- <h1 class="sr-only">Main menu</h1><div class="ng-menu-grid">${menuSlabs()}${menuStage()}</div>${ticker()}</main>`;
+ return `<main id="main" class="ng-screen nc-screen ng-menu-screen" tabindex="-1">${frameTop()}
+ <div class="nc-body"><section class="nc-side" aria-labelledby="nc-menu-title"><h1 id="nc-menu-title" class="nc-side-title">Main menu</h1>${menuSlabs()}</section>${menuStage()}</div>
+ ${frameFoot(MENU_HINTS)}${ticker()}</main>`;
 }
 function settingsScreen(){
  const eff=state.motion;
- return `<main id="main" class="ng-screen ng-settings" tabindex="-1"><header class="ng-menu-head">${wordmark('p')}<a class="ng-ghost ng-back" href="#/menu">Back to menu</a></header>
- <div class="ng-panel"><h1 class="ng-panel-title" tabindex="-1">Settings</h1>
- <fieldset class="ng-motion"><legend>Motion</legend>${MOTION_PREFS.map(p=>`<label class="ng-choice"><input type="radio" name="motion" value="${p}" data-field="motion" ${state.motionPref===p?'checked':''}><span><b>${esc(MOTION_LABELS[p])}</b>${p==='system'?` <i>(now ${esc(MOTION_LABELS[effectiveMotion('system',reducedQuery?.matches)])})</i>`:''}<small>${esc(MOTION_NOTES[p])}</small></span></label>`).join('')}</fieldset>
+ return `<main id="main" class="ng-screen nc-screen ng-settings" tabindex="-1">${frameTop('<a class="ng-ghost ng-back" href="#/menu">Back to menu</a>')}
+ <div class="nc-body"><section class="nc-side" aria-label="Settings sections"><h1 class="ng-panel-title" tabindex="-1">Settings</h1><ul class="nc-list"><li><a class="nc-item is-current" href="#settings-motion"><span class="nc-item-cursor" aria-hidden="true"></span><span class="nc-item-label">Motion</span></a></li><li><a class="nc-item" href="#settings-about"><span class="nc-item-cursor" aria-hidden="true"></span><span class="nc-item-label">About</span></a></li></ul></section>
+ <div class="ng-panel nc-panel"><fieldset id="settings-motion" class="ng-motion"><legend>Motion</legend>${MOTION_PREFS.map(p=>`<label class="ng-choice"><input type="radio" name="motion" value="${p}" data-field="motion" ${state.motionPref===p?'checked':''}><span><b>${esc(MOTION_LABELS[p])}</b>${p==='system'?` <i>(now ${esc(MOTION_LABELS[effectiveMotion('system',reducedQuery?.matches)])})</i>`:''}<small>${esc(MOTION_NOTES[p])}</small></span></label>`).join('')}</fieldset>
  <p class="ng-settings-now" aria-live="polite">Motion in use: <b>${esc(MOTION_LABELS[eff])}</b>.</p>
- <h2 class="ng-panel-title">About this simulator</h2><p>Games, brackets and awards are generated from source-dated 2026 data and fixed rules. They are fictional, not calibrated odds and not official NCAA results. School names are shown as plain text; there are no school or league logos.</p>
- ${dataSources()}</div></main>`;
+ <h2 class="ng-panel-title" id="settings-about">About this simulator</h2><p>Games, brackets and awards are generated from source-dated 2026 data and fixed rules. They are fictional, not calibrated odds and not official NCAA results. School names are shown as plain text; there are no school or league logos.</p>
+ ${dataSources()}</div></div>${frameFoot(SETTINGS_HINTS,[])}</main>`;
+}
+/* ---------- Season hub (Phase 4a): published files only ---------- */
+const HUB_PANES=[['overview','Overview'],['record','Record'],['dates','Data dates'],['roster','Roster evidence'],['trophy','Trophy room']];
+const HUB_ROLES=['QB','QB2','RB','WR1','WR2','TE'];
+const hubTeam=()=>TEAM_MAP[state.hubTeam]?.division==='fbs'?state.hubTeam:state.config.a;
+// Roster names and grades depend on the school's evidence file, so load it here too, not only on Play now.
+function loadHubEvidence(id){
+ state.hubLoading=getPlayerEvidence(id)?null:id;
+ if(state.hubLoading)loadPlayerEvidence(id).then(()=>{if(state.hubLoading!==id)return;state.hubLoading=null;if(state.screen==='season')render();});
+}
+function hubTeamPicker(){
+ const id=hubTeam();
+ return `<label class="nc-hub-pick"><small>Your team</small><select data-field="hub-team">${fbs.map(t=>`<option value="${esc(t.id)}"${t.id===id?' selected':''}>${esc(t.name)}</option>`).join('')}</select></label>`;
+}
+function hubPane(pane){
+ const id=hubTeam(),o=observed(id,2026),cut=seasonCutoff(),rs=researchStatus(),roster=sourceStatus.rosters[2026];
+ if(pane==='record'){
+  if(!o)return `<h2 class="nc-hub-h">2026 record</h2><p class="nc-hub-empty">The 2026 season file has not loaded yet.</p>`;
+  return `<h2 class="nc-hub-h">2026 record</h2><dl class="nc-ratings">${ratingRow('Wins–losses',`${o.wins}–${o.losses}`,cut?`Through ${cut}`:'Season file')}${ratingRow('Games with scores',String(o.games??o.wins+o.losses),'Season-to-date')}${ratingRow('Points per game',`${fmt(o.pointsFor)}–${fmt(o.pointsAgainst)}`,'Scored–allowed')}${ratingRow('Conference',o.conference||'Not listed','2026 season file')}</dl>
+  <p class="nc-honest">The published 2026 season file holds season-to-date totals for each school. It is not a game-by-game schedule, so opponents, dates and individual results are not shown here.</p>`;
+ }
+ if(pane==='dates'){
+  return `<h2 class="nc-hub-h">Data dates</h2><dl class="nc-ratings">${ratingRow('Season records',cut||'Not loaded','2026 season file')}${ratingRow('Elo ratings',rs.available?cutoffLabel(rs.lastScoredGame||rs.asOf)||String(rs.lastScoredGame||rs.asOf):'Not loaded',rs.available?`Research model ${rs.version||''}`.trim():'Research file')}${ratingRow('Rosters',roster?.asOf?cutoffLabel(roster.asOf)||String(roster.asOf):'Not loaded','Published roster file')}${ratingRow('Refresh',state.freshness?.stale?'Pending':'Current',state.freshness?.cutoffLabel?`Manifest cutoff ${state.freshness.cutoffLabel}`:'Data manifest')}</dl>
+  <p class="nc-honest">Every number in Gridiron Lab comes from these files. Nothing here is a live feed.</p>`;
+ }
+ if(pane==='roster'){
+  if(state.hubLoading===id)return `<h2 class="nc-hub-h">Roster evidence</h2><p class="nc-hub-empty" data-loading>Loading roster evidence for ${esc(name(id))}.</p>`;
+  const rows=HUB_ROLES.map(role=>{const p=namedPlayer(id,role,2026);return p?`<li><span class="nc-grade-role">${esc(role)}</span><b>${esc(p.name)}</b><span class="nc-grade">${esc(evidenceGrade(p))}</span></li>`:'';}).filter(Boolean);
+  return `<h2 class="nc-hub-h">Roster evidence</h2>${rows.length?`<ul class="nc-grades">${rows.join('')}</ul>`:`<p class="nc-hub-empty">No named roster players are loaded for ${esc(name(id))}.</p>`}
+  <p class="nc-honest">Grades say how each listed role is supported, from source-referenced starters down to roster-only names. They are not verified game-day lineups.</p>`;
+ }
+ if(pane==='trophy'){
+  const t=state.tournament,r=state.report;
+  if(!(t?.champion&&r?.complete&&r.awards&&r.champion===t.champion))return `<h2 class="nc-hub-h">Trophy room</h2><p class="nc-hub-empty">No completed bracket yet. Finish a Postseason bracket and its champion and awards appear here. Resetting the bracket clears them.</p><a class="nc-hub-link" href="#/postseason">Go to Postseason</a>`;
+  return `<h2 class="nc-hub-h">Trophy room</h2><p class="nc-trophy-champ"><small>Champion of the current simulated bracket</small><b>${esc(name(t.champion))}</b></p>${awardsShowcase(r.awards)}`;
+ }
+ return `<h2 class="nc-hub-h">${esc(name(id))}</h2>${ratingsCard(id)}<p class="nc-honest">Elo trend: the published research file has no rating history, only the current rating, so no trend line is drawn.</p>`;
+}
+function seasonScreen(){
+ const id=hubTeam(),pane=HUB_PANES.some(([p])=>p===state.hubPane)?state.hubPane:'overview';
+ const items=[`<li><button type="button" class="nc-item is-current" data-action="hub-play" data-nc-index="0" tabindex="0"><span class="nc-item-cursor" aria-hidden="true"></span><span class="nc-item-label">Play now with ${esc(name(id))}</span></button></li>`,`<li><a class="nc-item" href="#/postseason" data-nc-index="1" tabindex="-1"><span class="nc-item-cursor" aria-hidden="true"></span><span class="nc-item-label">Postseason</span></a></li>`];
+ return `<main id="main" class="ng-screen nc-screen nc-hub" tabindex="-1">${frameTop()}
+ <div class="nc-body"><section class="nc-side" aria-labelledby="nc-hub-title"><h1 id="nc-hub-title" class="nc-side-title" tabindex="-1">Season hub</h1>${hubTeamPicker()}<ul class="nc-list" aria-label="Season hub shortcuts">${items.join('')}</ul></section>
+ <section class="nc-stage nc-hub-stage" aria-label="${esc(name(id))} 2026"><div class="nc-figures nc-figures-one">${stageFigure(id,'a','home','Your team')}</div>
+ <div class="nc-hub-panel"><div class="nc-hub-tabs" role="group" aria-label="Season hub sections">${HUB_PANES.map(([p,l])=>`<button type="button" data-action="hub-pane-${p}" aria-pressed="${p===pane}">${l}</button>`).join('')}</div><section class="nc-hub-pane nc-panel" data-pane="${pane}">${hubPane(pane)}</section></div></section></div>
+ ${frameFoot(FRAME_HINTS)}</main>`;
 }
 function render(){
+ if(pendingChange)return;
  const previousOverlay=root.querySelector('#dynasty-showcase');
  const previousOverlayTop=previousOverlay?.scrollTop||0;
  const previousOverlayPhase=previousOverlay?.dataset?.phase||null;
@@ -509,11 +612,14 @@ function render(){
  const mainFocused=current?.id==='main'&&root.contains(current);
  if(!isContentScreen(state.screen)){
   const slab=root.contains(current)?current?.dataset?.slabIndex:null;
-  root.innerHTML=state.screen==='title'?titleScreen():state.screen==='settings'?settingsScreen():menuScreen();
+  const headingFocused=root.contains(current)&&current.matches?.('main h1');
+  root.innerHTML=state.screen==='title'?titleScreen():state.screen==='settings'?settingsScreen():state.screen==='season'?seasonScreen():menuScreen();
+  mountRetroPortraits(root);
   document.body.style.overflow='';
   document.title=`${ROUTES[state.screen].label} | GRIDIRON LAB`;
   const again=slab!=null?root.querySelector(`.ng-slab[data-slab-index="${slab}"]`):
-   field?root.querySelector(field==='motion'?`[data-field="motion"][value="${state.motionPref}"]`:`[data-field="${field}"]`):action?root.querySelector(`[data-action="${action}"]`):null;
+   field?root.querySelector(field==='motion'?`[data-field="motion"][value="${state.motionPref}"]`:`[data-field="${field}"]`):action?root.querySelector(`[data-action="${action}"]`):
+   headingFocused?root.querySelector('main h1'):mainFocused?root.querySelector('main'):null;
   again?.focus({preventScroll:true});
   return;
  }
@@ -573,7 +679,11 @@ function refreshForecast(){stopTask();const task=state.task;state.forecast=null;
 }
 function fallbackForecast(task){try{const value=simulateBatch(state.config,450);if(task!==state.task)return;state.forecast=value;state.running=false;render();}catch(e){state.running=false;state.error=e.message;render();}}
 function newGame(){state.runNumber++;state.config.seed=freshSimulationSeed(state.config.seed);state.game=simulateGame(state.config,state.config.seed);refreshForecast();}
-function changeField(field,value){if(field==='motion'){setMotionPref(value);return;}try{state.error='';if(field==='a'||field==='b'){if(!TEAM_MAP[value]||TEAM_MAP[value].division!=='fbs')throw Error('Select a supported FBS team');const other=field==='a'?'b':'a';if(state.config[other]===value)state.config[other]=state.config[field];state.config[field]=value;state.runNumber=1;state.config.seed=freshSimulationSeed(state.config.seed);state.game=simulateGame(state.config,state.config.seed);refreshForecast();const selected=[state.config.a,state.config.b];Promise.allSettled(selected.map(id=>loadPlayerEvidence(id))).then(()=>{if(state.config.a===selected[0]&&state.config.b===selected[1]){state.game=simulateGame(state.config,state.config.seed);refreshForecast();}});}
+function changeField(field,value){if(field==='motion'){setMotionPref(value);return;}
+ if(/^search-[ab]$/.test(field)){filterTeamOptions(field.slice(7),value);return;}
+ if(/^conf-[ab]$/.test(field)){const side=field.slice(5);state.teamFilter[side].conference=value==='all'||conferencesOf(teamCatalog()).includes(value)?value:'all';render();return;}
+ if(field==='hub-team'){if(TEAM_MAP[value]?.division==='fbs'){state.hubTeam=value;loadHubEvidence(value);}render();return;}
+try{state.error='';if(field==='a'||field==='b'){if(!TEAM_MAP[value]||TEAM_MAP[value].division!=='fbs')throw Error('Select a supported FBS team');const other=field==='a'?'b':'a';if(state.config[other]===value)state.config[other]=state.config[field];state.config[field]=value;state.runNumber=1;state.config.seed=freshSimulationSeed(state.config.seed);state.game=simulateGame(state.config,state.config.seed);refreshForecast();const selected=[state.config.a,state.config.b];Promise.allSettled(selected.map(id=>loadPlayerEvidence(id))).then(()=>{if(state.config.a===selected[0]&&state.config.b===selected[1]){state.game=simulateGame(state.config,state.config.seed);refreshForecast();}});}
  else if(field==='venue'){if(!['a','b','neutral'].includes(value))throw Error('Invalid venue');state.config.venue=value;state.runNumber=1;state.config.seed=freshSimulationSeed(state.config.seed);state.game=simulateGame(state.config,state.config.seed);refreshForecast();}
  else if(field==='format'){if(!FORMAT_MAP[value])throw Error('Unknown bracket format');stopTask();state.format=value;state.bracketMode='atlas';state.report=null;state.finale=null;if(state.finaleTimer)clearTimeout(state.finaleTimer);state.tournament=createTournament(value,undefined,freshSimulationSeed(state.tournament.seed));state.bracketViewRound=0;state.bracketViewPage=0;state.bracketQuadrant='all';state.seedFrom=0;state.seedTo=1;state.selectedMatch=null;state.tournamentMC=null;render();}
  else if(field==='swap-from'||field==='swap-to'){const i=Number(value);if(!Number.isInteger(i)||i<0||i>=state.tournament.participants.length)throw Error('Invalid swap position');state[field==='swap-from'?'seedFrom':'seedTo']=i;}
@@ -690,7 +800,10 @@ function titleMCFallback(task,t,base){
  };
  setTimeout(pump,0);
 }
-function action(a){if(a.startsWith('era-nav-')){const n=a.slice(8);if(tabNames[n])navigate(n);return;}if(a.startsWith('era-pane-')){const n=a.slice(9);if(['box','players','drives','ledger'].includes(n)){state.consolePane=n;render();}return;}if(a==='showcase-cancel'){stopShowcase(true);render();return;}if(a==='showcase-dismiss'){if(state.showcase?.phase!=='finish')return;stopShowcase(false);state.bracketMode='full';render();const honors=root.querySelector('.awards-showcase');if(honors){honors.tabIndex=-1;honors.focus({preventScroll:true});honors.scrollIntoView({block:'start',behavior:'smooth'});}return;}if(state.showcase)return;if(a.startsWith('tab-')){const next=a.slice(4);if(!tabNames[next])return;navigate(next);return;}if(a==='new-game'){newGame();return;}if(a==='playoff-run'||a==='playoff-next'){if(!state.sourcesReady){state.error='2026 data is still loading';render();return;}runTournament(a==='playoff-next');return;}if(a==='playoff-mc'){titleMC();return;}if(a==='playoff-reset'){state.report=null;state.finale=null;if(state.finaleTimer)clearTimeout(state.finaleTimer);state.tournament=createTournament(state.format,state.tournament.participants,freshSimulationSeed(state.tournament.seed));state.bracketViewRound=0;state.bracketViewPage=0;state.bracketQuadrant='all';state.tournamentMC=null;state.selectedMatch=null;render();return;}
+function action(a){if(a.startsWith('hub-pane-')){const p=a.slice(9);if(HUB_PANES.some(([id])=>id===p)){state.hubPane=p;render();}return;}
+ if(a==='hub-play'){const id=hubTeam();if(state.config.a!==id)changeField('a',id);navigate('game');return;}
+ if(a==='mode-prev'||a==='mode-next'){if(!state.showcase)navigate(adjacentMode(state.tab,a==='mode-prev'?-1:1));return;}
+ if(a.startsWith('era-nav-')){const n=a.slice(8);if(tabNames[n])navigate(n);return;}if(a.startsWith('era-pane-')){const n=a.slice(9);if(['box','players','drives','ledger'].includes(n)){state.consolePane=n;render();}return;}if(a==='showcase-cancel'){stopShowcase(true);render();return;}if(a==='showcase-dismiss'){if(state.showcase?.phase!=='finish')return;stopShowcase(false);state.bracketMode='full';render();const honors=root.querySelector('.awards-showcase');if(honors){honors.tabIndex=-1;honors.focus({preventScroll:true});honors.scrollIntoView({block:'start',behavior:'smooth'});}return;}if(state.showcase)return;if(a.startsWith('tab-')){const next=a.slice(4);if(!tabNames[next])return;navigate(next);return;}if(a==='new-game'){newGame();return;}if(a==='playoff-run'||a==='playoff-next'){if(!state.sourcesReady){state.error='2026 data is still loading';render();return;}runTournament(a==='playoff-next');return;}if(a==='playoff-mc'){titleMC();return;}if(a==='playoff-reset'){state.report=null;state.finale=null;if(state.finaleTimer)clearTimeout(state.finaleTimer);state.tournament=createTournament(state.format,state.tournament.participants,freshSimulationSeed(state.tournament.seed));state.bracketViewRound=0;state.bracketViewPage=0;state.bracketQuadrant='all';state.tournamentMC=null;state.selectedMatch=null;render();return;}
  if(a==='restore-ranked'){state.report=null;state.finale=null;if(state.finaleTimer)clearTimeout(state.finaleTimer);state.tournament=createTournament(state.format,undefined,freshSimulationSeed(state.tournament.seed));state.bracketViewRound=0;state.bracketViewPage=0;state.bracketQuadrant='all';state.tournamentMC=null;state.selectedMatch=null;render();return;}
  if(a==='swap-seeds'){try{state.tournament=swapTournamentSeeds(state.tournament,state.seedFrom,state.seedTo);state.report=null;state.tournamentMC=null;state.selectedMatch=null;state.error='';}catch(e){state.error=e.message;}render();return;}
  if(a==='bracket-full'||a==='bracket-atlas'){state.bracketMode=a==='bracket-full'?'full':'atlas';render();return;}if(a.startsWith('round:')){const n=Number(a.slice(6));if(Number.isInteger(n)&&n>=0&&n<=state.tournament.rounds.length){state.bracketViewRound=n;state.bracketViewPage=0;state.bracketQuadrant='all';render();}return;}
@@ -702,7 +815,7 @@ function applyMotion(){state.motion=effectiveMotion(state.motionPref,Boolean(red
 function setMotionPref(value){state.motionPref=normalizeMotionPref(value);try{localStorage.setItem(MOTION_STORAGE_KEY,state.motionPref);}catch{}applyMotion();render();}
 function focusScreen(from){
  const el=state.screen==='menu'?root.querySelector('.ng-slab[tabindex="0"]'):state.screen==='title'?root.querySelector('.ng-start'):
-  state.screen==='settings'?root.querySelector('.ng-settings h1'):(!isContentScreen(from)?root.querySelector('main'):null);
+  state.screen==='settings'?root.querySelector('.ng-settings h1'):state.screen==='season'?root.querySelector('.nc-hub h1'):(!isContentScreen(from)?root.querySelector('main'):null);
  el?.focus({preventScroll:true});
 }
 /** Move to a screen. Same-document View Transition (slab sweep, or a 120 ms
@@ -716,16 +829,17 @@ function navigate(screen,{push=true}={}){
  state.screen=screen;if(isContentScreen(screen))state.tab=screen;
  if(push&&location.hash!==hashFor(screen))history.pushState({screen},'',hashFor(screen));
  const update=()=>{render();if(from!==screen)window.scrollTo?.(0,0);focusScreen(from);};
- if(from===screen||state.motion==='off'){update();return;}
+ if(from===screen||state.motion==='off'){pendingChange=0;update();return;}
  if(typeof document.startViewTransition==='function'){
   // A newer navigation interrupts the running transition instead of queueing behind it.
   activeTransition?.skipTransition();
-  const vt=document.startViewTransition(update);activeTransition=vt;
+  const change=pendingChange=++changeCount;
+  const vt=document.startViewTransition(()=>{if(pendingChange===change)pendingChange=0;update();});activeTransition=vt;
   for(const p of [vt.ready,vt.finished,vt.updateCallbackDone])p?.catch(()=>{});
   vt.finished?.finally(()=>{if(activeTransition===vt)activeTransition=null;if(document.activeElement===document.body&&state.screen===screen)focusScreen(from);});
   return;
  }
- update();root.querySelector('main')?.classList.add('ng-enter');
+ pendingChange=0;update();root.querySelector('main')?.classList.add('ng-enter');
 }
 function loadText(pct){const cut=seasonCutoff();return `${pct>=100?'2026 data loaded':`Loading 2026 data… ${pct}%`}${cut?` <span class="ng-cutoff">Data through ${esc(cut)}</span>`:''}`;}
 function updateLoad(){
@@ -766,9 +880,22 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();navigate('title');}
   return;
  }
- if(state.screen==='settings'&&e.key==='Escape'){e.preventDefault();navigate('menu');}
+ const item=t?.closest('.nc-list .nc-item');
+ if(item&&['ArrowDown','ArrowUp','Home','End'].includes(e.key)){
+  e.preventDefault();const list=[...item.closest('.nc-list').querySelectorAll('.nc-item')],n=list.length,i=list.indexOf(item);
+  const next=e.key==='Home'?0:e.key==='End'?n-1:(i+(e.key==='ArrowDown'?1:-1)+n)%n;
+  list[next].focus();return;
+ }
+ const typing=isTextEntry(t);
+ if((state.screen==='settings'||state.screen==='season')&&e.key==='Escape'&&!typing){e.preventDefault();navigate('menu');return;}
+ if(isContentScreen(state.screen)&&!state.showcase&&!typing&&!e.shiftKey){
+  if(e.key==='Escape'){e.preventDefault();navigate('menu');return;}
+  const k=e.key.toLowerCase();
+  if(k==='q'||k==='e'){e.preventDefault();navigate(adjacentMode(state.tab,k==='q'?-1:1));}
+ }
 });
-root.addEventListener('focusin',e=>{const slab=e.target.closest?.('.ng-slab');if(!slab)return;state.menuIndex=Number(slab.dataset.slabIndex);for(const el of root.querySelectorAll('.ng-slab'))el.tabIndex=el===slab?0:-1;});
+root.addEventListener('focusin',e=>{const item=e.target.closest?.('.nc-list .nc-item');if(item){const list=[...item.closest('.nc-list').querySelectorAll('.nc-item')];list.forEach(el=>{el.tabIndex=el===item?0:-1;el.classList.toggle('is-current',el===item);});if(item.closest('.era-game-board'))state.gameListIndex=list.indexOf(item);return;}
+ const slab=e.target.closest?.('.ng-slab');if(!slab)return;state.menuIndex=Number(slab.dataset.slabIndex);for(const el of root.querySelectorAll('.ng-slab'))el.tabIndex=el===slab?0:-1;});
 root.addEventListener('click',e=>{
  const link=e.target.closest('a[href^="#"]');
  if(link&&!(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)){
@@ -789,6 +916,7 @@ reducedQuery?.addEventListener?.('change',()=>{applyMotion();render();});
  if(!s||location.hash!==hashFor(state.screen))history.replaceState({screen:state.screen},'',hashFor(state.screen));}
 root.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(b){e.preventDefault();action(b.dataset.action);}});
 root.addEventListener('change',e=>{const b=e.target.closest('[data-field]');if(b)changeField(b.dataset.field,b.value);});
+root.addEventListener('input',e=>{const b=e.target.closest?.('[data-field^="search-"]');if(b)filterTeamOptions(b.dataset.field.slice(7),b.value);});
 // Immediately render an independently seeded hypothetical game even if the source
 // artifacts have not downloaded. Loading metadata never blocks the core game.
 state.game=simulateGame(state.config,state.config.seed);

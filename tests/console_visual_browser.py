@@ -29,7 +29,9 @@ def check(browser_type, engine, width):
         assert response and response.ok
         page.locator('.era-game-board').wait_for(timeout=30000)
         page.locator('.fixture-score-number').wait_for(timeout=30000)
-        assert page.locator('.era-left-rail .era-menu-item').count()==3
+        # The three game modes moved from the left rail to the Q/E tab bar; the rail is now Team Select.
+        assert page.locator('.topbar .nc-modes .nav-item').count()==3
+        assert [t.strip() for t in page.locator('.era-game-board .era-left-rail .nc-item').all_text_contents()]==['Matchup','Conditions','Run simulation','Results','Player props','Spreads & totals','Compare']
         assert page.locator('.era-game-board .era-score-row').count()==2
         assert page.locator('.era-game-board .era-quarter-wrap .score-table').count()==1
         assert page.locator('.era-game-board .era-action-art .uniform-athlete-svg').count()==2
@@ -149,6 +151,10 @@ def check(browser_type, engine, width):
             assert page.locator('#dynasty-showcase .award-card').count()==4
             page.locator('#dynasty-showcase .award-card img.retro-loaded').first.wait_for(timeout=10000)
             assert page.locator('#dynasty-showcase .award-card img.retro-player-image.retro-loaded').count()==4, 'MVP/offense/defense/title art must all load as rendered photos'
+            # Helmet, chest name and 26 all sit inside each award card, clear of its left fade.
+            shown=page.locator('#dynasty-showcase .award-card').evaluate_all("""es=>es.map(e=>{const i=e.querySelector('.retro-player-image'),b=i.getBoundingClientRect(),v=e.querySelector('.award-visual-model').getBoundingClientRect(),[l,r]=i.dataset.retroPlayer==='qb'?[.345,.57]:[.42,.70];
+              return {left:b.left+b.width*l-(v.left+v.width*.1),right:v.right-(b.left+b.width*r),top:b.top+b.height*.015-v.top,number:v.bottom-(b.top+b.height*.45)};})""")
+            assert all(min(x.values())>=-1 for x in shown), f'Award players are cropped: {shown}'
             page.locator('#dynasty-showcase .retro-champion-portrait img.retro-loaded').wait_for(timeout=10000)
             assert page.locator('#dynasty-showcase .retro-champion-portrait img.retro-loaded').count()==1, 'Featured champion portrait not shown during award ceremony'
 

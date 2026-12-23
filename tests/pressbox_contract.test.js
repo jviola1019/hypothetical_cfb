@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {assertMatchupInputs} from './helpers/matchupContract.mjs';
 import {readFileSync} from 'node:fs';
 import {DEFAULT_CONFIG,simulateBatch,simulateGame,hash32} from '../src/engine.js';
 import {createTournament,simulateTournament} from '../src/tournament.js';
@@ -10,10 +11,7 @@ const css=legacyCss('styles');
 
 test('pressbox keeps exactly three distinct top-level destinations and only three editable game selectors',()=>{
  assert.match(app,/tabNames=\{game:'Game',playoff:'Playoffs',research:'Model & validation'\}/);
- const builder=app.slice(app.indexOf('function matchupPicker(){'),app.indexOf('function matchupForecast(){'));
- const actual=[...builder.matchAll(/ctl\('(a|b|venue)'/g)].map(m=>m[1]).sort();
- assert.deepEqual(actual,['a','b','venue']);
- assert.doesNotMatch(builder,/data-field="(pace|spread|total|seed|injury|shift)"/);
+ assertMatchupInputs(app);
 });
 test('research probabilities are never substituted by fictitious sample percentages in the primary research presentation',()=>{
  const research=app.slice(app.indexOf('function matchupForecast(){'),app.indexOf('function scoreboard('));

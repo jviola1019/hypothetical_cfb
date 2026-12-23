@@ -16,6 +16,16 @@
  --amber-400:#F5B53D;
  --ticker-700:#0F2F66;
  --field-600:#1F6B3A;
+ /* Phase 4a console frame, sampled from Joe's reference Team Select screen */
+ --navy-950:#07122E;
+ --navy-900:#0B1C47;
+ --navy-800:#11295F;
+ --navy-700:#1B3B80;
+ --blue-500:#2F5DB0;
+ --cyan-400:#4CCBF2;
+ --orange-500:#F0661F;
+ --orange-600:#D2500E;
+ --cream-200:#EFE3C4;
  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-12:48px;
  --radius-0:0;--radius-1:2px;
  --target-min:44px;

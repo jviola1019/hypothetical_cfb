@@ -153,3 +153,22 @@ Phase 7 work.
 Shell rendering is covered by the computed-style equivalence check: 15 states (the 10
 above plus menu, settings, Reduced settings, Reduced menu and title), 22,197 element
 snapshots per width, 0 differences.
+
+## 8. Phase 4a measurement (console menus, Team Select, Season Hub, player renders)
+
+Same harness and profile, one local Chromium run on a shared machine, so treat timings as
+indicative.
+
+| Metric | Phase 3 | Phase 4a | Budget |
+|---|---|---|---|
+| First-load CSS | 40.5 KB gzip | **44.5 KB gzip**, 1 file | ≤ 45 KB, met with little room left |
+| First-load JS | 99.4 KB gzip, 28 files | 110.6 KB gzip, 30 files (adds `consoleFrame.js` and `uniformDesign.js`) | ≤ +10% of the 89.0 KB baseline, **not met** (+24%) |
+| Player art, 8 files | 86 KB, 4 files | **107 KB** | new art ≤ 150 KB, met |
+| Fonts at first load | 96.2 KB | 96.2 KB | ≤ 120 KB, met |
+| Game screen LCP | 5.26 s | 7.15 s | ≤ 2.5 s, not met |
+| Title screen LCP | 4.76 s | 4.96 s | ≤ 2.5 s, not met |
+| Menu tap to next paint (proxy) | 848 ms | 296 ms | — |
+| Title to menu long tasks | max 101 ms throttled | max 207 ms throttled; **0** unthrottled (asserted in `shell_browser.py`) | none over 50 ms, met unthrottled only |
+
+The game screen's LCP got worse. The larger module graph and the player portraits, which
+appear only after their kit is painted, are the likely causes; that was not isolated. Phase 7 should shrink the first-load module graph before more art is added.
