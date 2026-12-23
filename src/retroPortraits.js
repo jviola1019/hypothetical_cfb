@@ -103,14 +103,19 @@ const chestSampler=wordmark=>sampler(360,400,ctx=>{
  * so slow or busy phones yield just as often. */
 const SLICE_MS=8;
 const yieldToEventLoop=()=>new Promise(resolve=>setTimeout(resolve,0));
-function encodeWebp(canvas){
+export function encodeWebp(canvas){
  const sync=()=>canvas.toDataURL('image/webp',.86);
  if(typeof canvas.toBlob!=='function'||typeof FileReader!=='function')return Promise.resolve(sync());
  return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
   if(!blob){resolve(sync());return;}
-  const reader=new FileReader();
-  reader.onload=()=>resolve(String(reader.result));
-  reader.onerror=()=>reject(reader.error||Error('Portrait encode failed'));
+  const reader=new FileReader(),leaving=['beforeunload','pagehide'];
+  // WebKit reports a read that a reload cuts off as a page error, so cancel it first.
+  const leave=()=>reader.abort(),settle=done=>()=>{leaving.forEach(e=>window.removeEventListener(e,leave));done();};
+  leaving.forEach(e=>window.addEventListener(e,leave));
+  reader.onload=settle(()=>resolve(String(reader.result)));
+  reader.onerror=settle(()=>reject(reader.error||Error('Portrait encode failed')));
+  // If the page stays after all, encode directly instead of losing the portrait.
+  reader.onabort=settle(()=>setTimeout(()=>resolve(sync()),0));
   reader.readAsDataURL(blob);
  },'image/webp',.86));
 }

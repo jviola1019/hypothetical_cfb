@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,statSync} from 'node:fs';
 import {FBS_TEAMS,FCS_REFERENCE} from '../src/catalog.js';
 import {teamKit} from '../src/teamKits.js';
-import {tintPixel,dressPixel} from '../src/retroPortraits.js';
+import {dressPixel,encodeWebp,tintPixel} from '../src/retroPortraits.js';
 import {uniformDesign,NUMBER_SHAPES,colorAt,CHART} from '../src/uniformDesign.js';
 const root=new URL('../',import.meta.url);
 const TEAMS=[...FBS_TEAMS,...FCS_REFERENCE];
@@ -81,4 +81,22 @@ test('player renders, masks and design charts ship locally within the art budget
   total+=statSync(url).size;
  }
  assert.ok(total<=150*1024,'new art is '+total+' bytes, over the 150 KB budget');
+});
+test('leaving the page cancels an unfinished portrait read without an error, and staying still gets an image',async()=>{
+ const saved={FileReader:globalThis.FileReader,window:globalThis.window},page=globalThis.window=new EventTarget(),made=[];
+ globalThis.FileReader=class{constructor(){this.aborted=0;made.push(this);}readAsDataURL(){}abort(){this.aborted++;this.onabort?.();}};
+ const canvas={toDataURL:()=>'data:image/webp;base64,direct',toBlob:cb=>queueMicrotask(()=>cb({}))};
+ try{
+  for(const leave of ['beforeunload','pagehide']){
+   const pending=encodeWebp(canvas);await new Promise(r=>setTimeout(r,0));
+   page.dispatchEvent(new Event(leave));
+   assert.equal(made.at(-1).aborted,1,leave+' must cancel the read');
+   assert.equal(await pending,'data:image/webp;base64,direct',leave);
+  }
+  const done=encodeWebp(canvas);await new Promise(r=>setTimeout(r,0));
+  const reader=made.at(-1);reader.result='data:image/webp;base64,read';reader.onload();
+  assert.equal(await done,'data:image/webp;base64,read');
+  page.dispatchEvent(new Event('pagehide'));
+  assert.equal(reader.aborted,0,'a finished read leaves no listener behind');
+ }finally{Object.assign(globalThis,saved);}
 });

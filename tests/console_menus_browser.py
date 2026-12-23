@@ -216,6 +216,17 @@ def figure_loading(browser, engine):
             seen = page.evaluate(state)
             assert all(f['svg'] == 1 and f['art'] == 0 for f in seen), f'{engine} no fallback figure: {seen}'
         ctx.close()
+    # Reloading while a kit is being painted or encoded must stay silent.
+    ctx = browser.new_context(viewport={'width': 390, 'height': 844}, reduced_motion='reduce')
+    errors = []
+    page = fresh_page(ctx, BASE + '#/menu', errors)
+    for n in range(16):
+        poll(page, "() => document.querySelectorAll('.nc-figure').length === 2", what=f'{engine} reload {n}')
+        page.wait_for_timeout(60 + 25 * n)
+        page.reload(wait_until='domcontentloaded')
+    poll(page, "() => document.querySelectorAll('.nc-figure img.retro-loaded').length === 2", what=f'{engine} dressed after reloads')
+    assert not errors, f'{engine} reload during painting: {errors}'
+    ctx.close()
 
 
 def team_select(browser, engine):
