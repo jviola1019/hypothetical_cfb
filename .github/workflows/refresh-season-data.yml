@@ -230,7 +230,7 @@ jobs:
                   public/data/research-2026.json public/data/model-compare-2026.json \
                   public/data/score-evaluation-2026.json public/data/player-model-evaluation-2026.json \
                   public/data/players-2025/ public/data/players-2026/ \
-                  public/data/weekly-lineups-2026.json
+                  public/data/weekly-lineups-2026.json public/data/personnel-audit-2026.json
           if ! git diff --cached --quiet; then
             git commit -m 'data: refresh 2025–2026 observed FBS records and roster snapshots'
             # Safely incorporate weekly updates that arrived during the lengthy fetch.

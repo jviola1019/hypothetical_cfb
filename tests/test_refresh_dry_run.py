@@ -54,6 +54,17 @@ class RefreshDryRunTests(unittest.TestCase):
         replay = next(s["run"] for j in ci["jobs"].values() for s in j["steps"] if "bash /tmp/refresh-dry-run.sh" in s.get("run", ""))
         self.assertRegex(replay, r"(?s)refresh_dry_run\.py.*pip uninstall .*pyyaml.*bash /tmp/refresh-dry-run\.sh")
 
+    def test_every_rebuilt_data_file_is_published(self):
+        # A rebuilt file left out of the commit makes `git rebase` refuse to run, so nothing is published.
+        publish = next(s["run"] for s in self.steps if s.get("name") == mod.PUBLISH_STEP)
+        added = re.search(r"git add ((?:.*\\\n)*.*)", publish).group(1).replace("\\\n", " ").split()
+        built = "\n".join(s.get("run", "") for s in self.steps if s.get("name") != mod.PUBLISH_STEP)
+        written = {re.sub(r"\$\{year\}", y, path)
+                   for path in re.findall(r'--(?:evaluation-)?out(?:-dir)? "?(public/data/[^\s")]+)', built)
+                   for y in ("2025", "2026")}
+        self.assertIn("public/data/personnel-audit-2026.json", written)
+        self.assertEqual(sorted(w for w in written if w not in added and w + "/" not in added), [])
+
     def test_refuses_a_workflow_without_the_known_publish_step(self):
         original = mod.PUBLISH_STEP
         try:
