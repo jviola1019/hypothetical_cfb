@@ -75,7 +75,25 @@ jobs:
           set -euo pipefail
           mkdir -p /tmp/gridiron-ingest
           python scripts/refresh_dry_run.py --ingest-dir /tmp/gridiron-ingest --out /tmp/refresh-dry-run.sh
+          # The real job starts without this; the replay must install what it needs.
+          python -m pip uninstall --yes --disable-pip-version-check pyyaml
           bash /tmp/refresh-dry-run.sh
+      - name: Check the publish step would save every file the refresh changed
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Stage exactly what the real job stages, in this throwaway checkout. Anything
+          # left over would make its rebase refuse to run. Nothing is committed or pushed.
+          python - <<'PY'
+          import re, subprocess
+          text = open('.github/workflows/refresh-season-data.yml', encoding='utf-8').read()
+          add = re.search(r'git add (?:.*\\\n)*.*', text).group(0)
+          subprocess.run(['bash', '-c', add], check=True)
+          left = [l for l in subprocess.check_output(['git', 'status', '--porcelain'], text=True).splitlines() if l[1] != ' ' and (l[:2] != '??' or l[3:].startswith('public/'))]
+          staged = subprocess.check_output(['git', 'diff', '--cached', '--name-only'], text=True).split()
+          print(f'{len(staged)} files would be published')
+          assert not left, f'rebuilt but not published: {left}'
+          PY
       - name: Before/after model metrics (committed snapshot vs today's data)
         if: always()
         shell: bash
